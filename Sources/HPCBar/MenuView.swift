@@ -133,7 +133,7 @@ private struct ClusterCard: View {
 
             if let status {
                 details(status)
-            } else if feedError == nil {
+            } else if feedError == nil, cluster.source.hasFeed {
                 Text("Waiting for first update…").font(.callout).foregroundStyle(.secondary)
             }
 
@@ -244,6 +244,7 @@ private struct ClusterCard: View {
         case .jsc: "No service matches this cluster"
         case .naiss: "No recent announcements"
         case .cineca: "No maintenance scheduled"
+        case .jobsOnly: ""
         }
     }
 

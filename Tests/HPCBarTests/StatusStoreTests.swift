@@ -226,6 +226,36 @@ private actor FakeSSH {
         #expect(store.jobNotes["JUPITER"] == "Jobs unavailable: Connection timed out")
     }
 
+    @Test func aJobsOnlyClusterNeedsNoStatusFeed() async throws {
+        let cluster = Cluster(name: "Lab cluster", source: .jobsOnly, match: [], sshHost: "lab")
+        let storage = Storage(directory: directory)
+        try storage.saveClusters([cluster])
+        let feed = FakeFeed()
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { source in try await feed.data(for: source) },
+            runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
+            inspectCertificate: { _ in nil }
+        )
+        await store.refresh(manual: false)
+        await store.refreshJobs(manual: false)
+        #expect(await feed.requests.isEmpty)
+        #expect(store.errors.isEmpty)
+        #expect(store.statuses.isEmpty)
+        #expect(store.overallHealth == nil)
+        // No certificate configured means a plain key login, which is allowed.
+        #expect(await ssh.calls == ["lab"])
+        #expect(store.jobs["Lab cluster"]?.running == 1)
+    }
+
+    @Test func aJobsOnlyClusterMustHaveAnSSHHost() async throws {
+        let store = try makeStore(clusters: [])
+        let noHost = Cluster(name: "Lab", source: .jobsOnly, match: [])
+        #expect(store.validationError(for: noHost, replacing: nil) != nil)
+        let withHost = Cluster(name: "Lab", source: .jobsOnly, match: [], sshHost: "lab")
+        #expect(store.validationError(for: withHost, replacing: nil) == nil)
+    }
+
     @Test func theCertificateMarginIsASetting() async throws {
         let store = try makeStore(clusters: [cluster("JUPITER", host: "jupiter")], hoursLeft: 1.5)
         store.preferences.jobs.certificateMarginMinutes = 60

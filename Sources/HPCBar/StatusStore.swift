@@ -78,6 +78,9 @@ final class StatusStore {
     /// The clusters the user has not hidden. Only these are shown, fetched and notified about.
     var visibleClusters: [Cluster] { clusters.filter(\.isEnabled) }
 
+    /// The status feeds needed by the visible clusters. Jobs-only clusters need none.
+    private var feedsInUse: Set<Source> { Set(visibleClusters.map(\.source).filter(\.hasFeed)) }
+
     /// Starts the background loop. It wakes about once a minute, but each feed
     /// is only requested when the policy allows it.
     func start() {
@@ -128,7 +131,7 @@ final class StatusStore {
         defer { isRefreshing = false }
 
         var fetchedAny = false
-        for source in Set(visibleClusters.map(\.source)) where only?.contains(source) ?? true {
+        for source in feedsInUse where only?.contains(source) ?? true {
             let allowed = policy.shouldFetch(
                 lastAttempt: lastAttempt[source], failures: failures[source, default: 0], manual: manual, now: now
             )
@@ -152,7 +155,7 @@ final class StatusStore {
 
     private func apply(_ data: Data, from source: Source, notify: Bool) throws {
         for cluster in visibleClusters where cluster.source == source {
-            let status = try source.provider.parse(data, for: cluster, now: now)
+            guard let status = try source.provider?.parse(data, for: cluster, now: now) else { continue }
             if notify {
                 let events = StatusDiff.events(for: cluster, from: statuses[cluster.name], to: status)
                 notifier.deliver(events, preferences: preferences.notifications)
@@ -244,6 +247,9 @@ final class StatusStore {
         if cluster.name != original, clusters.contains(where: { $0.name == cluster.name }) {
             return "A cluster named “\(cluster.name)” already exists."
         }
+        if !cluster.source.hasFeed, cluster.sshHost == nil {
+            return "Without a status source, the cluster needs an SSH host."
+        }
         if let host = cluster.sshHost, !SSH.isValidHost(host) {
             return "The SSH host must be a plain alias such as “jupiter”."
         }
@@ -307,7 +313,7 @@ final class StatusStore {
         // Re-use feeds already in memory; only feeds never fetched in this run need a request.
         for (source, data) in lastData { try? apply(data, from: source, notify: false) }
         saveCache()
-        let missing = Set(visibleClusters.map(\.source)).subtracting(lastData.keys)
+        let missing = feedsInUse.subtracting(lastData.keys)
         await refresh(manual: true, only: missing)
     }
 

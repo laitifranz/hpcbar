@@ -53,6 +53,7 @@ A cluster has:
 | `jsc` | `status.jsc.fz-juelich.de/api/services/` | Per-service health, next maintenance |
 | `naiss` | NAISS flash news JSON | Announcements from the last 14 days |
 | `cineca` | CINECA maintenance calendar events API | Scheduled maintenance |
+| `none` | No status page | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
 
 ## Jobs (optional, over SSH)
 

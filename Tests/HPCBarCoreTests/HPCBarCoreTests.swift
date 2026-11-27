@@ -408,6 +408,14 @@ private func date(_ string: String) -> Date {
         #expect(cache.jobs.isEmpty)
     }
 
+    @Test func jobsOnlySourceIsStoredAsNone() throws {
+        let json = #"[{"name": "Lab", "source": "none", "sshHost": "lab"}]"#
+        let clusters = try JSONDecoder().decode([Cluster].self, from: Data(json.utf8))
+        #expect(clusters == [Cluster(name: "Lab", source: .jobsOnly, match: [], sshHost: "lab")])
+        #expect(Source.jobsOnly.provider == nil)
+        #expect(Source.feeds == [.jsc, .naiss, .cineca])
+    }
+
     @Test func sshHostRoundTrips() throws {
         let cluster = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
         #expect(try JSONDecoder().decode(Cluster.self, from: JSONEncoder().encode(cluster)) == cluster)

@@ -117,7 +117,9 @@ struct ClustersPane: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(cluster.name)
-                            Text("\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))")
+                            Text(cluster.source.hasFeed
+                                ? "\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))"
+                                : "Jobs only · \(cluster.sshHost ?? "no SSH host")")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -285,17 +287,19 @@ struct ClusterEditor: View {
                         }
                     }
                 } footer: {
-                    Text("Provides: \(source.summary).")
+                    Text(source.hasFeed ? "Provides: \(source.summary)." : "\(source.summary). Give it an SSH host below.")
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Section {
-                    TextField("Match", text: $match, prompt: Text(name.isEmpty ? "Same as name" : name))
-                } footer: {
-                    Text("Comma-separated, case-insensitive. \(source.matchHint)")
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if source.hasFeed {
+                    Section {
+                        TextField("Match", text: $match, prompt: Text(name.isEmpty ? "Same as name" : name))
+                    } footer: {
+                        Text("Comma-separated, case-insensitive. \(source.matchHint)")
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 Section {
@@ -596,7 +600,7 @@ struct AboutPane: View {
 
             Form {
                 Section("Status sources") {
-                    ForEach(Source.allCases) { source in
+                    ForEach(Source.feeds) { source in
                         LabeledContent {
                             if let page = source.defaultStatusPage {
                                 Link(page.host() ?? page.absoluteString, destination: page)

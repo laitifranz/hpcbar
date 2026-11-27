@@ -11,11 +11,13 @@ public protocol StatusProvider: Sendable {
 }
 
 extension Source {
-    public var provider: any StatusProvider {
+    /// Nil for a source without a status feed.
+    public var provider: (any StatusProvider)? {
         switch self {
         case .jsc: JSCProvider()
         case .naiss: NAISSProvider()
         case .cineca: CinecaProvider()
+        case .jobsOnly: nil
         }
     }
 }
@@ -42,7 +44,8 @@ public struct FeedClient: Sendable {
     }
 
     public func data(for source: Source) async throws -> Data {
-        let (data, response) = try await session.data(from: source.provider.url)
+        guard let provider = source.provider else { throw FeedError(message: "This source has no status feed") }
+        let (data, response) = try await session.data(from: provider.url)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
             throw FeedError(message: "HTTP \(code)")

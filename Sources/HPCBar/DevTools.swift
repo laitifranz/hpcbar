@@ -56,6 +56,7 @@ enum DevTools {
             Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
             Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
             Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], sshHost: "arrhenius"),
+            Cluster(name: "Lab cluster", source: .jobsOnly, match: [], sshHost: "lab"),
         ])
         let sample = """
         @@HPCBAR-BEGIN@@

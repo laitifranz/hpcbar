@@ -83,14 +83,23 @@ public struct ClusterStatus: Codable, Sendable, Equatable {
 /// The feed formats HPCBar understands.
 public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
     case jsc, naiss, cineca
+    /// A cluster with no status page: only its jobs and certificate are shown.
+    /// (Not called `none`, which would read as an absent optional.)
+    case jobsOnly = "none"
 
     public var id: String { rawValue }
+
+    /// The sources that have a status feed to read.
+    public static let feeds = allCases.filter(\.hasFeed)
+
+    public var hasFeed: Bool { self != .jobsOnly }
 
     public var displayName: String {
         switch self {
         case .jsc: "JSC (Jülich)"
         case .naiss: "NAISS"
         case .cineca: "CINECA"
+        case .jobsOnly: "None (jobs only)"
         }
     }
 
@@ -100,6 +109,7 @@ public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
         case .jsc: "Service health and next maintenance"
         case .naiss: "Announcements from the last 14 days"
         case .cineca: "Scheduled maintenance"
+        case .jobsOnly: "No status page; only your jobs and certificate"
         }
     }
 
@@ -109,6 +119,7 @@ public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
         case .jsc: "Matched against service names, e.g. JUPITER, JUWELS Booster, $SCRATCH."
         case .naiss: "Matched against announcement categories and titles, e.g. Arrhenius, Dardel."
         case .cineca: "Matched against maintenance titles, e.g. Leonardo, Pitagora."
+        case .jobsOnly: ""
         }
     }
 
@@ -117,6 +128,7 @@ public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
         case .jsc: URL(string: "https://status.jsc.fz-juelich.de/")
         case .naiss: URL(string: "https://user.naiss.se/basics/system_status/")
         case .cineca: URL(string: "https://www.hpc.cineca.it/user-support/maintenance-calendar/")
+        case .jobsOnly: nil
         }
     }
 }
