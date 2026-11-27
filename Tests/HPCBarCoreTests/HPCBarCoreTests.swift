@@ -413,3 +413,42 @@ private func date(_ string: String) -> Date {
         #expect(try JSONDecoder().decode(Cluster.self, from: JSONEncoder().encode(cluster)) == cluster)
     }
 }
+
+@Suite struct JobPreferencesTests {
+    @Test func defaultsAreTheOriginalFixedLimits() {
+        let preferences = Preferences()
+        #expect(preferences.jobsPolicy == RefreshPolicy(interval: 600, manualMinimum: 120, maxBackoff: 3600))
+        #expect(preferences.refreshPolicy == RefreshPolicy(interval: 900, manualMinimum: 120, maxBackoff: 7200))
+        #expect(preferences.jobs.certificateMargin == SSHAccess.minimumCertificateLifetime)
+        #expect(preferences.jobs.listedJobs == 4)
+        #expect(preferences.jobs.connectTimeoutSeconds == 10)
+    }
+
+    @Test func settingsFromBeforeJobsExistedStillLoad() throws {
+        let decoded = try JSONDecoder().decode(Preferences.self, from: Data(#"{"refreshMinutes": 30}"#.utf8))
+        #expect(decoded.jobs == JobPreferences())
+        #expect(decoded.manualRefreshSeconds == 120)
+    }
+
+    @Test func handEditsAreClampedToTheOfferedRange() throws {
+        let json = #"{"manualRefreshSeconds": 1, "jobs": {"checkMinutes": 0, "certificateMarginMinutes": -5, "listedJobs": 500, "connectTimeoutSeconds": 900}}"#
+        let decoded = try JSONDecoder().decode(Preferences.self, from: Data(json.utf8))
+        #expect(decoded.manualRefreshSeconds == 30)
+        #expect(decoded.jobs.checkMinutes == 2)
+        #expect(decoded.jobs.certificateMarginMinutes == 0)
+        #expect(decoded.jobs.listedJobs == 20)
+        #expect(decoded.jobs.connectTimeoutSeconds == 30)
+    }
+
+    @Test func aZeroMarginStillRefusesExpiredCertificates() {
+        func access(minutesLeft: Double) -> SSHAccess {
+            SSHAccess.evaluate(
+                certificateConfigured: true, validity: .until(now.addingTimeInterval(minutesLeft * 60)), now: now,
+                minimumLifetime: 0
+            )
+        }
+        #expect(access(minutesLeft: 5) == .allowed)
+        #expect(access(minutesLeft: -5) != .allowed)
+        #expect(access(minutesLeft: 0) != .allowed)
+    }
+}

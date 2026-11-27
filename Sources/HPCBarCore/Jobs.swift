@@ -117,13 +117,16 @@ public enum SSHAccess: Sendable, Equatable {
     /// by HPCBar never causes a sign-in.
     public static let minimumCertificateLifetime: TimeInterval = 2.25 * 3600
 
-    public static func evaluate(certificateConfigured: Bool, validity: CertificateValidity?, now: Date) -> SSHAccess {
+    public static func evaluate(
+        certificateConfigured: Bool, validity: CertificateValidity?, now: Date,
+        minimumLifetime: TimeInterval = minimumCertificateLifetime
+    ) -> SSHAccess {
         // Without a certificate there is no renewal to trigger; plain key logins are fine.
         guard certificateConfigured else { return .allowed }
         switch validity {
         case .forever:
             return .allowed
-        case .until(let expiry) where expiry.timeIntervalSince(now) >= minimumCertificateLifetime:
+        case .until(let expiry) where expiry > now && expiry.timeIntervalSince(now) >= minimumLifetime:
             return .allowed
         case .until(let expiry) where expiry > now:
             return .blocked("Certificate expires soon. Log in to update jobs.")
@@ -154,13 +157,16 @@ public enum SSH {
     }
 
     /// Blocking; call it off the main thread.
-    public static func run(host: String, command: String, timeout: TimeInterval = 40) throws -> String {
+    /// - Parameter connectTimeout: seconds `ssh` waits for the connection. The whole run is
+    ///   stopped 30 seconds after that at the latest.
+    public static func run(host: String, command: String, connectTimeout: Int = 10) throws -> String {
+        let timeout = TimeInterval(connectTimeout + 30)
         guard isValidHost(host) else { throw SSHError(message: "“\(host)” is not a valid SSH host") }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")
         process.arguments = [
             // BatchMode: fail instead of asking for a password, passphrase or host key confirmation.
-            "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+            "-o", "BatchMode=yes", "-o", "ConnectTimeout=\(connectTimeout)",
             "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=2",
             host, command,
         ]

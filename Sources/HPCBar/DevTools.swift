@@ -41,6 +41,7 @@ enum DevTools {
         write(GeneralPane(store: store), size: paneSize, to: folder.appending(path: "general.png"))
         write(ClustersPane(store: store), size: paneSize, to: folder.appending(path: "clusters.png"))
         write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
+        write(JobsPane(store: store), size: CGSize(width: 520, height: 480), to: folder.appending(path: "jobs.png"))
         write(AboutPane(store: store), size: paneSize, to: folder.appending(path: "about.png"))
         write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
         writeSettingsWindow(of: store, to: folder.appending(path: "settings-window.png"))
@@ -69,7 +70,7 @@ enum DevTools {
         let store = StatusStore(
             storage: storage, notifier: Notifier(available: false),
             fetch: { _ in throw FeedError(message: "sample data") },
-            runSSH: { host, _ in
+            runSSH: { host, _, _ in
                 if host == "arrhenius" { return "@@HPCBAR-BEGIN@@\n@@HPCBAR-END@@\n" }
                 return sample
             },

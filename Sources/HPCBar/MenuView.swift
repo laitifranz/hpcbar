@@ -37,6 +37,7 @@ struct MenuView: View {
                     feedError: store.errors[cluster.source],
                     jobs: store.jobs[cluster.name],
                     jobNote: store.jobNotes[cluster.name],
+                    listedJobs: store.preferences.jobs.listedJobs,
                     showServices: store.preferences.showServices,
                     now: store.now
                 )
@@ -74,7 +75,7 @@ struct MenuView: View {
                 }
             }
             .disabled(store.isPaused || store.isRefreshing || store.isRefreshingJobs)
-            .help("Each feed and each login node is contacted at most once every \(Int(store.policy.manualMinimum / 60)) minutes")
+            .help("Each feed and each login node is contacted at most once every \(duration(seconds: store.preferences.manualRefreshSeconds))")
 
             Menu("More", systemImage: "ellipsis.circle") {
                 if store.isPaused {
@@ -108,6 +109,7 @@ private struct ClusterCard: View {
     let feedError: String?
     let jobs: JobSnapshot?
     let jobNote: String?
+    let listedJobs: Int
     let showServices: Bool
     let now: Date
 
@@ -187,15 +189,12 @@ private struct ClusterCard: View {
         }
     }
 
-    /// At most this many jobs are listed; the rest are summarised.
-    private static let listedJobs = 4
-
     @ViewBuilder
     private var jobsSection: some View {
         if let jobs {
             Label(jobsSummary(jobs), systemImage: "square.stack.3d.up")
                 .font(.callout)
-            ForEach(jobs.jobs.prefix(Self.listedJobs)) { job in
+            ForEach(jobs.jobs.prefix(listedJobs)) { job in
                 HStack(spacing: 8) {
                     Text(job.name).lineLimit(1).truncationMode(.middle)
                     Spacer()
@@ -205,8 +204,8 @@ private struct ClusterCard: View {
                 .padding(.leading, 26)
                 .help("\(job.id) · \(job.partition) · \(job.state.capitalized)")
             }
-            if jobs.jobs.count > Self.listedJobs {
-                Text("and \(jobs.jobs.count - Self.listedJobs) more")
+            if jobs.jobs.count > listedJobs {
+                Text("and \(jobs.jobs.count - listedJobs) more")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.leading, 26)
@@ -301,4 +300,9 @@ private func relative(_ date: Date, to now: Date) -> String {
     let formatter = RelativeDateTimeFormatter()
     formatter.unitsStyle = .full
     return formatter.localizedString(for: date, relativeTo: now)
+}
+
+/// "30 seconds", "2 minutes", "1 hour".
+func duration(seconds: Int) -> String {
+    Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
 }

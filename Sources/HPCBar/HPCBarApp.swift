@@ -146,8 +146,9 @@ enum SettingsWindow {
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             tabs.addTabViewItem(item)
         }
-        add("General", symbol: "gearshape", height: 370, GeneralPane(store: store))
+        add("General", symbol: "gearshape", height: 420, GeneralPane(store: store))
         add("Clusters", symbol: "server.rack", height: 400, ClustersPane(store: store))
+        add("Jobs", symbol: "square.stack.3d.up", height: 480, JobsPane(store: store))
         add("Notifications", symbol: "bell.badge", height: 520, NotificationsPane(store: store))
         add("About", symbol: "info.circle", height: 500, AboutPane(store: store))
 

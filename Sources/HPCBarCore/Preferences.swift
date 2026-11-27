@@ -63,14 +63,59 @@ public struct NotificationPreferences: Codable, Sendable, Equatable {
     }
 }
 
+/// How the optional jobs check over SSH behaves. The defaults are deliberately gentle on login nodes.
+public struct JobPreferences: Codable, Sendable, Equatable {
+    public static let checkChoices = [2, 5, 10, 15, 30, 60]
+    /// 135 minutes stays clear of login helpers that renew a certificate below 2 hours.
+    public static let certificateMarginChoices = [0, 30, 60, 135, 240]
+    public static let listedChoices = [3, 4, 6, 10, 20]
+    public static let connectTimeoutChoices = [5, 10, 20, 30]
+
+    /// Minutes between checks of one cluster when the menu is opened.
+    public var checkMinutes = 10
+    /// HPCBar connects only while the certificate has at least this many minutes left.
+    public var certificateMarginMinutes = 135
+    /// How many jobs a cluster's card lists before summarising the rest.
+    public var listedJobs = 4
+    /// Seconds `ssh` waits for a connection.
+    public var connectTimeoutSeconds = 10
+
+    public init() {}
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = JobPreferences()
+        // Hand edits are clamped to the range the Settings window offers.
+        func clamped(_ key: CodingKeys, _ fallback: Int, _ choices: [Int]) throws -> Int {
+            let value = try values.decodeIfPresent(Int.self, forKey: key) ?? fallback
+            return min(max(value, choices[0]), choices[choices.count - 1])
+        }
+        checkMinutes = try clamped(.checkMinutes, defaults.checkMinutes, Self.checkChoices)
+        certificateMarginMinutes = try clamped(
+            .certificateMarginMinutes, defaults.certificateMarginMinutes, Self.certificateMarginChoices
+        )
+        listedJobs = try clamped(.listedJobs, defaults.listedJobs, Self.listedChoices)
+        connectTimeoutSeconds = try clamped(
+            .connectTimeoutSeconds, defaults.connectTimeoutSeconds, Self.connectTimeoutChoices
+        )
+    }
+
+    public var certificateMargin: TimeInterval { TimeInterval(certificateMarginMinutes) * 60 }
+}
+
 /// Everything the Settings window edits, stored in `settings.json`.
 public struct Preferences: Codable, Sendable, Equatable {
     public static let refreshChoices = [10, 15, 30, 60]
+    public static let manualRefreshChoices = [30, 60, 120, 300]
 
     /// Minutes between automatic requests of one feed.
     public var refreshMinutes = 15
     /// Whether the menu lists each watched service or only the cluster summary.
     public var showServices = true
+    /// Shortest gap, in seconds, between requests caused by the refresh button. Applies to
+    /// status feeds and to login nodes.
+    public var manualRefreshSeconds = 120
+    public var jobs = JobPreferences()
     /// While this is in the future, HPCBar makes no requests at all. `.distantFuture` means
     /// "until resumed".
     public var pausedUntil: Date?
@@ -85,6 +130,9 @@ public struct Preferences: Codable, Sendable, Equatable {
         refreshMinutes = max(minutes, Self.refreshChoices[0])
         showServices = try values.decodeIfPresent(Bool.self, forKey: .showServices) ?? true
         pausedUntil = try values.decodeIfPresent(Date.self, forKey: .pausedUntil)
+        let manual = try values.decodeIfPresent(Int.self, forKey: .manualRefreshSeconds) ?? 120
+        manualRefreshSeconds = max(manual, Self.manualRefreshChoices[0])
+        jobs = try values.decodeIfPresent(JobPreferences.self, forKey: .jobs) ?? JobPreferences()
         notifications = try values.decodeIfPresent(NotificationPreferences.self, forKey: .notifications)
             ?? NotificationPreferences()
     }
@@ -94,7 +142,16 @@ public struct Preferences: Codable, Sendable, Equatable {
     }
 
     public var refreshPolicy: RefreshPolicy {
-        RefreshPolicy(interval: TimeInterval(refreshMinutes) * 60)
+        RefreshPolicy(interval: TimeInterval(refreshMinutes) * 60, manualMinimum: TimeInterval(manualRefreshSeconds))
+    }
+
+    /// Per-cluster limits for the jobs check. After failures the wait doubles, up to an hour.
+    public var jobsPolicy: RefreshPolicy {
+        RefreshPolicy(
+            interval: TimeInterval(jobs.checkMinutes) * 60,
+            manualMinimum: TimeInterval(manualRefreshSeconds),
+            maxBackoff: 3600
+        )
     }
 }
 

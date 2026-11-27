@@ -52,6 +52,14 @@ struct GeneralPane: View {
                         Text(minutes < 60 ? "\(minutes) minutes" : "1 hour").tag(minutes)
                     }
                 }
+                Picker(selection: $store.preferences.manualRefreshSeconds) {
+                    ForEach(Preferences.manualRefreshChoices, id: \.self) { seconds in
+                        Text(duration(seconds: seconds)).tag(seconds)
+                    }
+                } label: {
+                    Text("Refresh button, at most every")
+                    Text("Applies to status feeds and to login nodes")
+                }
                 Toggle(isOn: isPaused) {
                     Text("Pause updates")
                     Text("No status feed or login node is contacted while paused")
@@ -311,7 +319,7 @@ struct ClusterEditor: View {
                 } header: {
                     Text("Jobs")
                 } footer: {
-                    Text("With a host, HPCBar runs squeue for your user there: only when you open the menu, at most every 10 minutes, and only while the certificate has more than 2 hours left, so it never triggers a sign-in.")
+                    Text("With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs.")
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -349,6 +357,84 @@ struct ClusterEditor: View {
         if panel.runModal() == .OK, let url = panel.url {
             certificate = url.path.replacingOccurrences(of: URL.homeDirectory.path, with: "~")
         }
+    }
+}
+
+// MARK: - Jobs
+
+struct JobsPane: View {
+    @Bindable var store: StatusStore
+
+    private var jobs: Binding<JobPreferences> { $store.preferences.jobs }
+    private var hostCount: Int { store.clusters.count { $0.sshHost != nil } }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(selection: jobs.checkMinutes) {
+                    ForEach(JobPreferences.checkChoices, id: \.self) { minutes in
+                        Text(duration(seconds: minutes * 60)).tag(minutes)
+                    }
+                } label: {
+                    Text("When the menu opens, check at most every")
+                    Text("Per cluster. Jobs are never checked in the background.")
+                }
+                Picker(selection: jobs.connectTimeoutSeconds) {
+                    ForEach(JobPreferences.connectTimeoutChoices, id: \.self) { seconds in
+                        Text(duration(seconds: seconds)).tag(seconds)
+                    }
+                } label: {
+                    Text("Give up connecting after")
+                }
+            } header: {
+                Text("Login nodes")
+            } footer: {
+                Text(hostCount == 0
+                    ? "No cluster has an SSH host yet. Add one in Clusters to see your jobs."
+                    : "Used by \(hostCount) cluster\(hostCount == 1 ? "" : "s") with an SSH host. After a failed check the wait doubles, up to 1 hour.")
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Section {
+                Picker(selection: jobs.certificateMarginMinutes) {
+                    ForEach(JobPreferences.certificateMarginChoices, id: \.self) { minutes in
+                        Text(minutes == 0 ? "It has not expired" : "\(duration(seconds: minutes * 60)) are left").tag(minutes)
+                    }
+                } label: {
+                    Text("Connect only while")
+                    Text("Of the cluster's SSH certificate")
+                }
+            } header: {
+                Text("Certificate")
+            } footer: {
+                Text(marginNote)
+                    .foregroundStyle(store.preferences.jobs.certificateMarginMinutes < 120 ? .orange : .secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Section("Menu") {
+                Picker("Jobs listed per cluster", selection: jobs.listedJobs) {
+                    ForEach(JobPreferences.listedChoices, id: \.self) { count in
+                        Text("\(count)").tag(count)
+                    }
+                }
+            }
+
+            Section {
+                Button("Restore Defaults") { store.preferences.jobs = JobPreferences() }
+                    .disabled(store.preferences.jobs == JobPreferences())
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var marginNote: String {
+        if store.preferences.jobs.certificateMarginMinutes < 120 {
+            return "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects."
+        }
+        return "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in."
     }
 }
 

@@ -168,7 +168,7 @@ private actor FakeSSH {
         return StatusStore(
             storage: storage, notifier: Notifier(available: false),
             fetch: { _ in throw FeedError(message: "offline") },
-            runSSH: { [ssh] host, _ in try await ssh.run(host: host) },
+            runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
             inspectCertificate: { _ in hoursLeft.map { .until(Date.now.addingTimeInterval($0 * 3600)) } }
         )
     }
@@ -226,6 +226,23 @@ private actor FakeSSH {
         #expect(store.jobNotes["JUPITER"] == "Jobs unavailable: Connection timed out")
     }
 
+    @Test func theCertificateMarginIsASetting() async throws {
+        let store = try makeStore(clusters: [cluster("JUPITER", host: "jupiter")], hoursLeft: 1.5)
+        store.preferences.jobs.certificateMarginMinutes = 60
+        await store.refreshJobs(manual: false)
+        #expect(await ssh.calls == ["jupiter"])
+        #expect(store.jobNotes["JUPITER"] == nil)
+    }
+
+    @Test func theCheckIntervalIsASetting() async throws {
+        let store = try makeStore(clusters: [cluster("JUPITER", host: "jupiter")])
+        #expect(store.preferences.jobsPolicy.interval == 600)
+        store.preferences.jobs.checkMinutes = 30
+        store.preferences.manualRefreshSeconds = 300
+        #expect(store.preferences.jobsPolicy == RefreshPolicy(interval: 1800, manualMinimum: 300, maxBackoff: 3600))
+        #expect(store.storage.loadPreferences().jobs.checkMinutes == 30)
+    }
+
     @Test func hostsThatLookLikeOptionsAreRejectedBeforeSaving() async throws {
         let store = try makeStore(clusters: [])
         #expect(store.validationError(for: cluster("X", host: "-oProxyCommand=evil"), replacing: nil) != nil)
@@ -245,7 +262,7 @@ private actor FakeSSH {
         return StatusStore(
             storage: storage, notifier: Notifier(available: false),
             fetch: { [feed] source in try await feed.data(for: source) },
-            runSSH: { [ssh] host, _ in try await ssh.run(host: host) },
+            runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
             inspectCertificate: { _ in nil }
         )
     }

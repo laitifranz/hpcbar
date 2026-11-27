@@ -38,11 +38,8 @@ final class StatusStore {
     private var lastData: [Source: Data] = [:]
     private var loop: Task<Void, Never>?
 
-    /// Login nodes are contacted at most every 10 minutes per cluster, and at most
-    /// every 2 minutes when the user presses refresh.
-    static let jobsPolicy = RefreshPolicy(interval: 10 * 60, manualMinimum: 2 * 60, maxBackoff: 3600)
     /// Runs a command on an SSH host. Injected so tests never open a connection.
-    private let runSSH: @Sendable (_ host: String, _ command: String) async throws -> String
+    private let runSSH: @Sendable (_ host: String, _ command: String, _ connectTimeout: Int) async throws -> String
     /// Reads a certificate's validity from a cluster's `certificate` setting.
     private let inspectCertificate: @Sendable (String) -> CertificateValidity?
     private var lastJobAttempt: [String: Date] = [:]
@@ -52,13 +49,15 @@ final class StatusStore {
         storage: Storage = Storage(),
         notifier: Notifier = Notifier(),
         fetch: (@Sendable (Source) async throws -> Data)? = nil,
-        runSSH: (@Sendable (String, String) async throws -> String)? = nil,
+        runSSH: (@Sendable (String, String, Int) async throws -> String)? = nil,
         inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:)
     ) {
         self.storage = storage
         self.notifier = notifier
-        self.runSSH = runSSH ?? { host, command in
-            try await Task.detached { try SSH.run(host: host, command: command) }.value
+        self.runSSH = runSSH ?? { host, command, connectTimeout in
+            try await Task.detached {
+                try SSH.run(host: host, command: command, connectTimeout: connectTimeout)
+            }.value
         }
         self.inspectCertificate = inspectCertificate
         let client = FeedClient()
@@ -180,13 +179,14 @@ final class StatusStore {
         for cluster in visibleClusters {
             guard let host = cluster.sshHost else { continue }
             let access = SSHAccess.evaluate(
-                certificateConfigured: cluster.certificate != nil, validity: certificates[cluster.name], now: now
+                certificateConfigured: cluster.certificate != nil, validity: certificates[cluster.name], now: now,
+                minimumLifetime: preferences.jobs.certificateMargin
             )
             if case .blocked(let reason) = access {
                 jobNotes[cluster.name] = reason
                 continue
             }
-            let allowed = Self.jobsPolicy.shouldFetch(
+            let allowed = preferences.jobsPolicy.shouldFetch(
                 lastAttempt: lastJobAttempt[cluster.name], failures: jobFailures[cluster.name, default: 0],
                 manual: manual, now: now
             )
@@ -198,11 +198,12 @@ final class StatusStore {
 
         // One connection and one command per cluster, all clusters at the same time.
         let runSSH = runSSH
+        let connectTimeout = preferences.jobs.connectTimeoutSeconds
         let results = await withTaskGroup(of: (String, Result<String, any Error>).self) { group in
             for (name, host) in due {
                 group.addTask {
                     do {
-                        return (name, .success(try await runSSH(host, Slurm.jobsCommand)))
+                        return (name, .success(try await runSSH(host, Slurm.jobsCommand, connectTimeout)))
                     } catch {
                         return (name, .failure(error))
                     }

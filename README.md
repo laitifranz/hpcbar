@@ -61,11 +61,17 @@ and pending Slurm jobs. This is the only part of HPCBar that touches a cluster, 
 
 - it runs one command, `squeue --me`, in one connection per cluster;
 - only when you open the menu or press refresh, never in the background;
-- at most every 10 minutes per cluster (2 minutes for the refresh button), with back-off after errors;
-- only while the cluster's certificate has more than 2 h 15 min left. Login helpers that renew
-  certificates on `ssh` usually act below 2 hours, so a connection made by HPCBar never causes a
-  sign-in. Otherwise the card says to log in;
+- by default at most every 10 minutes per cluster (2 minutes for the refresh button), with back-off
+  after errors;
+- by default only while the cluster's certificate has more than 2 h 15 min left. Login helpers that
+  renew certificates on `ssh` usually act below 2 hours, so a connection made by HPCBar never causes
+  a sign-in. Otherwise the card says to log in;
 - `ssh` runs with `BatchMode`, so it fails instead of prompting.
+
+These limits are yours to change in **Settings → Jobs**: the check interval (2 minutes to 1 hour),
+the certificate margin (from "not expired" to 4 hours), the connection timeout and how many jobs a
+card lists. The refresh-button limit (30 seconds to 5 minutes) is in **General**. **Restore
+Defaults** brings back the values above.
 
 The **SSH certificate** can be a `-cert.pub` file or `agent:<text>`, which finds a certificate held
 by the SSH agent whose details contain the text (`agent:` alone takes any).
