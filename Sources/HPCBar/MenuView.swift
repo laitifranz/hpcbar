@@ -4,7 +4,7 @@ import SwiftUI
 
 struct MenuView: View {
     let store: StatusStore
-    @Environment(\.openSettings) private var openSettings
+    let openSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -13,12 +13,12 @@ struct MenuView: View {
                     .foregroundStyle(.red)
                     .font(.callout)
             }
-            if store.clusters.isEmpty {
-                Text("No clusters yet. Add one in Settings.")
+            if store.visibleClusters.isEmpty {
+                Text(store.clusters.isEmpty ? "No clusters yet. Add one in Settings." : "All clusters are hidden. Show one in Settings.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            ForEach(store.clusters) { cluster in
+            ForEach(store.visibleClusters) { cluster in
                 ClusterCard(
                     cluster: cluster,
                     status: store.statuses[cluster.name],
@@ -33,7 +33,6 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 340)
-        .task { await store.refresh(manual: false) }
     }
 
     private var footer: some View {
@@ -57,11 +56,7 @@ struct MenuView: View {
             .help("Each feed is requested at most once every \(Int(store.policy.manualMinimum / 60)) minutes")
 
             Menu("More", systemImage: "ellipsis.circle") {
-                Button("Settings…") {
-                    openSettings()
-                    // A menu bar app is not active by default, so bring the window forward.
-                    NSApplication.shared.activate(ignoringOtherApps: true)
-                }
+                Button("Settings…", action: openSettings)
                 .keyboardShortcut(",")
                 Divider()
                 Button("Quit HPCBar") { NSApplication.shared.terminate(nil) }

@@ -3,90 +3,133 @@ import HPCBarCore
 import SwiftUI
 
 @main
-struct HPCBarApp: App {
-    @State private var store: StatusStore
-
-    init() {
-        let store = StatusStore()
-        // Development aid: `HPCBar --snapshot <folder>` renders the menu and each
-        // settings pane from cached data to PNG files and exits, with no network request.
-        if let folder = Self.argument(after: "--snapshot") {
-            Snapshot.writeAll(of: store, to: URL(fileURLWithPath: folder, isDirectory: true))
-            exit(0)
-        }
-        store.start()
-        _store = State(initialValue: store)
-    }
-
-    var body: some Scene {
-        MenuBarExtra {
-            MenuView(store: store)
-        } label: {
-            MenuBarLabel(health: store.overallHealth)
-        }
-        .menuBarExtraStyle(.window)
-
-        Settings {
-            SettingsView(store: store)
-        }
-    }
-
-    static func argument(after flag: String) -> String? {
-        let arguments = CommandLine.arguments
-        guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
-        return arguments[index + 1]
+@MainActor
+enum HPCBarApp {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
     }
 }
 
-private struct MenuBarLabel: View {
-    let health: Health?
-    @Environment(\.openSettings) private var openSettings
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var store: StatusStore?
+    private var statusItem: StatusItemController?
 
-    var body: some View {
-        Image(systemName: symbol)
-            .accessibilityLabel("HPCBar: \(health?.label ?? "no health information")")
-            .task {
-                // Development aid: `HPCBar --settings` opens the Settings window at launch.
-                guard CommandLine.arguments.contains("--settings") else { return }
-                openSettings()
-                NSApplication.shared.activate(ignoringOtherApps: true)
-            }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if DevTools.runIfRequested() { return }
+        NSApp.mainMenu = Self.mainMenu()
+        let store = StatusStore()
+        store.start()
+        self.store = store
+        statusItem = StatusItemController(store: store)
+        if CommandLine.arguments.contains("--settings") { SettingsWindow.show(store: store) }
     }
 
-    private var symbol: String {
-        switch health {
+    /// Never visible (the app has no Dock icon or menu bar), but it is what makes
+    /// ⌘C, ⌘V, ⌘W and ⌘Q work in the settings window.
+    private static func mainMenu() -> NSMenu {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        appItem.submenu = NSMenu()
+        appItem.submenu?.addItem(withTitle: "Quit HPCBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        main.addItem(appItem)
+
+        let editItem = NSMenuItem()
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        editItem.submenu = edit
+        main.addItem(editItem)
+        return main
+    }
+}
+
+/// The menu bar icon and the popover it opens.
+///
+/// This is plain AppKit rather than SwiftUI's `MenuBarExtra`, whose window kept a
+/// stale size after its content changed while it was closed. The popover gets a
+/// fresh view every time it opens and follows its content's size while open.
+@MainActor
+final class StatusItemController: NSObject {
+    private let store: StatusStore
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    let popover = NSPopover()
+
+    init(store: StatusStore) {
+        self.store = store
+        super.init()
+        popover.behavior = .transient
+        item.button?.target = self
+        item.button?.action = #selector(toggle(_:))
+        updateIcon()
+    }
+
+    @objc func toggle(_ sender: Any?) {
+        if popover.isShown {
+            popover.performClose(sender)
+        } else {
+            show()
+        }
+    }
+
+    private func show() {
+        guard let button = item.button else { return }
+        let host = NSHostingController(rootView: MenuView(store: store) { [weak self] in
+            guard let self else { return }
+            popover.performClose(nil)
+            SettingsWindow.show(store: store)
+        })
+        host.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = host
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        // A menu bar app is not active by default; activate so a click elsewhere closes the popover.
+        NSApp.activate(ignoringOtherApps: true)
+        Task { await store.refresh(manual: false) }
+    }
+
+    /// Redraws the icon now and again whenever the overall health changes.
+    private func updateIcon() {
+        let health = withObservationTracking {
+            store.overallHealth
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.updateIcon() }
+        }
+        let symbol = switch health {
         case .down: "xmark.octagon.fill"
         case .major, .degraded: "exclamationmark.triangle.fill"
         case .ok, nil: "server.rack"
         }
+        let description = "HPCBar: \(health?.label ?? "no health information")"
+        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
     }
 }
 
-/// Renders views offscreen with real AppKit controls, for checking layout without the screen.
+/// The single settings window, created on first use.
 @MainActor
-private enum Snapshot {
-    static func writeAll(of store: StatusStore, to folder: URL) {
-        _ = NSApplication.shared
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let paneSize = CGSize(width: 520, height: 460)
-        write(MenuView(store: store), size: nil, to: folder.appending(path: "menu.png"))
-        write(GeneralPane(store: store), size: paneSize, to: folder.appending(path: "general.png"))
-        write(ClustersPane(store: store), size: paneSize, to: folder.appending(path: "clusters.png"))
-        write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
-        write(AboutPane(store: store), size: paneSize, to: folder.appending(path: "about.png"))
-        write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
-    }
+enum SettingsWindow {
+    private static var window: NSWindow?
 
-    private static func write(_ view: some View, size: CGSize?, to url: URL) {
-        let host = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)))
-        host.frame = NSRect(origin: .zero, size: size ?? host.fittingSize)
-        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = host
-        // Give SwiftUI a few run loop turns to lay out lists and forms.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
-        host.layoutSubtreeIfNeeded()
-        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+    static func show(store: StatusStore) {
+        if window == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(store: store)))
+            window.title = "HPCBar Settings"
+            window.styleMask = [.titled, .closable, .miniaturizable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            self.window = window
+        }
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 }

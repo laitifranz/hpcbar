@@ -53,6 +53,9 @@ final class StatusStore {
 
     var policy: RefreshPolicy { preferences.refreshPolicy }
 
+    /// The clusters the user has not hidden. Only these are shown, fetched and notified about.
+    var visibleClusters: [Cluster] { clusters.filter(\.isEnabled) }
+
     /// Starts the background loop. It wakes about once a minute, but each feed
     /// is only requested when the policy allows it.
     func start() {
@@ -80,7 +83,7 @@ final class StatusStore {
         defer { isRefreshing = false }
 
         var fetchedAny = false
-        for source in Set(clusters.map(\.source)) where only?.contains(source) ?? true {
+        for source in Set(visibleClusters.map(\.source)) where only?.contains(source) ?? true {
             let allowed = policy.shouldFetch(
                 lastAttempt: lastAttempt[source], failures: failures[source, default: 0], manual: manual, now: now
             )
@@ -103,7 +106,7 @@ final class StatusStore {
     }
 
     private func apply(_ data: Data, from source: Source, notify: Bool) throws {
-        for cluster in clusters where cluster.source == source {
+        for cluster in visibleClusters where cluster.source == source {
             let status = try source.provider.parse(data, for: cluster, now: now)
             if notify {
                 let events = StatusDiff.events(for: cluster, from: statuses[cluster.name], to: status)
@@ -115,12 +118,12 @@ final class StatusStore {
 
     /// Worst health across all clusters, for the menu bar icon.
     var overallHealth: Health? {
-        clusters.compactMap { statuses[$0.name]?.health }.max()
+        visibleClusters.compactMap { statuses[$0.name]?.health }.max()
     }
 
     /// Fetch time of the stalest cluster shown.
     var oldestUpdate: Date? {
-        clusters.compactMap { statuses[$0.name]?.fetchedAt }.min()
+        visibleClusters.compactMap { statuses[$0.name]?.fetchedAt }.min()
     }
 
     // MARK: - Editing clusters
@@ -150,6 +153,12 @@ final class StatusStore {
         await clustersChanged(save: true)
     }
 
+    func setCluster(named name: String, enabled: Bool) async {
+        guard let index = clusters.firstIndex(where: { $0.name == name }), clusters[index].isEnabled != enabled else { return }
+        clusters[index].isEnabled = enabled
+        await clustersChanged(save: true)
+    }
+
     func removeCluster(named name: String) async {
         clusters.removeAll { $0.name == name }
         preferences.notifications.mutedClusters.remove(name)
@@ -176,11 +185,13 @@ final class StatusStore {
                 configError = "clusters.json could not be saved: \(error.localizedDescription)"
             }
         }
-        statuses = statuses.filter { name, _ in clusters.contains { $0.name == name } }
+        // Forgetting a hidden cluster's status means showing it again starts quietly, without
+        // a burst of notifications about everything that changed while it was hidden.
+        statuses = statuses.filter { name, _ in visibleClusters.contains { $0.name == name } }
         // Re-use feeds already in memory; only feeds never fetched in this run need a request.
         for (source, data) in lastData { try? apply(data, from: source, notify: false) }
         saveCache()
-        let missing = Set(clusters.map(\.source)).subtracting(lastData.keys)
+        let missing = Set(visibleClusters.map(\.source)).subtracting(lastData.keys)
         await refresh(manual: true, only: missing)
     }
 
@@ -202,7 +213,7 @@ final class StatusStore {
 
     /// Local only: runs `ssh-keygen -L` on the configured certificate files.
     private func refreshCertificates() async {
-        let paths = clusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
+        let paths = visibleClusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
         guard !paths.isEmpty else {
             certificates = [:]
             return

@@ -266,3 +266,18 @@ private func date(_ string: String) -> Date {
         #expect(try storage.loadClusters() == clusters)
     }
 }
+
+@Suite struct ClusterCodingTests {
+    @Test func clustersWithoutTheFlagAreShown() throws {
+        let json = #"[{"name": "JUPITER", "source": "jsc", "match": ["JUPITER"]}]"#
+        let clusters = try JSONDecoder().decode([Cluster].self, from: Data(json.utf8))
+        #expect(clusters.map(\.isEnabled) == [true])
+    }
+
+    @Test func hiddenFlagRoundTrips() throws {
+        let hidden = Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"], isEnabled: false)
+        let data = try JSONEncoder().encode(hidden)
+        #expect(String(decoding: data, as: UTF8.self).contains(#""enabled":false"#))
+        #expect(try JSONDecoder().decode(Cluster.self, from: data) == hidden)
+    }
+}

@@ -98,3 +98,48 @@ private actor FakeFeed {
         #expect(store.statuses["Leonardo"] == nil)
     }
 }
+
+@MainActor
+@Suite struct HiddenClusterTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+    private let feed = FakeFeed()
+    private let jupiter = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
+    private let juwels = Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"])
+
+    private func makeStore(clusters: [Cluster]) throws -> StatusStore {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters(clusters)
+        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] source in
+            try await feed.data(for: source)
+        }
+    }
+
+    @Test func hidingKeepsTheClusterButStopsShowingIt() async throws {
+        let store = try makeStore(clusters: [jupiter, juwels])
+        await store.refresh(manual: false)
+        await store.setCluster(named: "JUWELS", enabled: false)
+
+        #expect(store.clusters.map(\.name) == ["JUPITER", "JUWELS"])
+        #expect(store.visibleClusters == [jupiter])
+        #expect(store.statuses["JUWELS"] == nil)
+        #expect(store.overallHealth == .ok)
+        #expect(try store.storage.loadClusters().map(\.isEnabled) == [true, false])
+    }
+
+    @Test func showingAgainReusesTheFeedInMemory() async throws {
+        let store = try makeStore(clusters: [jupiter, juwels])
+        await store.refresh(manual: false)
+        await store.setCluster(named: "JUWELS", enabled: false)
+        await store.setCluster(named: "JUWELS", enabled: true)
+        #expect(await feed.requests == [.jsc])
+        #expect(store.statuses["JUWELS"]?.health == .down)
+    }
+
+    @Test func aFeedUsedOnlyByHiddenClustersIsNotRequested() async throws {
+        var hidden = Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"])
+        hidden.isEnabled = false
+        let store = try makeStore(clusters: [jupiter, hidden])
+        await store.refresh(manual: false)
+        #expect(await feed.requests == [.jsc])
+    }
+}

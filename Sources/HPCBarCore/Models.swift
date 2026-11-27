@@ -130,14 +130,35 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     public var statusPage: URL?
     /// Optional path to an SSH certificate (`…-cert.pub`) whose expiry should be shown.
     public var certificate: String?
+    /// A hidden cluster stays in the list but is not shown, fetched or notified about.
+    public var isEnabled: Bool
     public var id: String { name }
 
-    public init(name: String, source: Source, match: [String], statusPage: URL? = nil, certificate: String? = nil) {
+    public init(
+        name: String, source: Source, match: [String], statusPage: URL? = nil, certificate: String? = nil,
+        isEnabled: Bool = true
+    ) {
         self.name = name
         self.source = source
         self.match = match
         self.statusPage = statusPage
         self.certificate = certificate
+        self.isEnabled = isEnabled
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case name, source, match, statusPage, certificate
+        case isEnabled = "enabled"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        name = try values.decode(String.self, forKey: .name)
+        source = try values.decode(Source.self, forKey: .source)
+        match = try values.decodeIfPresent([String].self, forKey: .match) ?? []
+        statusPage = try values.decodeIfPresent(URL.self, forKey: .statusPage)
+        certificate = try values.decodeIfPresent(String.self, forKey: .certificate)
+        isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
     }
 
     public func matches(_ text: String) -> Bool {

@@ -26,7 +26,9 @@ Open **More → Settings…** in the menu (⌘,).
 
 - **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), whether the
   menu lists individual services.
-- **Clusters**: add, edit, remove and reorder clusters.
+- **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
+  without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
+  requested unless a visible cluster uses the same one.
 - **Notifications**: a master switch, one switch per kind of event (incidents, recovery, new
   maintenance, announcements, certificate expiry), one switch per cluster, and how early to warn
   about an expiring certificate.
@@ -70,6 +72,7 @@ All network access goes through `RefreshPolicy`:
 - `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with a fake feed.
 
 `build/HPCBar.app/Contents/MacOS/HPCBar --snapshot <folder>` renders the menu and every settings
-pane to PNG files from cached data, for checking layout changes.
+pane to PNG files from cached data, for checking layout changes. `--selftest-popover` opens the real
+popover, hides and shows clusters on a temporary copy of the data folder, and prints its size at each step.
 
 To add a feed: add a case to `Source`, write a `StatusProvider`, save a sample response as a fixture.

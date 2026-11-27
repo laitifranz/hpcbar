@@ -105,11 +105,20 @@ struct ClustersPane: View {
         VStack(spacing: 0) {
             List(selection: $selection) {
                 ForEach(store.clusters) { cluster in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(cluster.name)
-                        Text("\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(cluster.name)
+                            Text("\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .opacity(cluster.isEnabled ? 1 : 0.5)
+                        Spacer()
+                        Toggle("Show \(cluster.name) in menu", isOn: isShown(cluster))
+                            .toggleStyle(.switch)
+                            .controlSize(.mini)
+                            .labelsHidden()
+                            .help(cluster.isEnabled ? "Shown in the menu" : "Hidden: not shown, checked or notified about")
                     }
                     .padding(.vertical, 2)
                     .tag(cluster.name)
@@ -119,8 +128,12 @@ struct ClustersPane: View {
                 }
             }
             .contextMenu(forSelectionType: String.self) { names in
-                if let name = names.first {
+                if let name = names.first, let cluster = store.clusters.first(where: { $0.name == name }) {
                     Button("Edit…") { edit(name) }
+                    Button(cluster.isEnabled ? "Hide" : "Show") {
+                        Task { await store.setCluster(named: name, enabled: !cluster.isEnabled) }
+                    }
+                    Divider()
                     Button("Remove", role: .destructive) { remove(name) }
                 }
             } primaryAction: { names in
@@ -176,6 +189,14 @@ struct ClustersPane: View {
         }
     }
 
+    private func isShown(_ cluster: Cluster) -> Binding<Bool> {
+        Binding {
+            cluster.isEnabled
+        } set: { enabled in
+            Task { await store.setCluster(named: cluster.name, enabled: enabled) }
+        }
+    }
+
     private func edit(_ name: String) {
         guard let cluster = store.clusters.first(where: { $0.name == name }) else { return }
         editing = EditorTarget(original: cluster)
@@ -197,6 +218,7 @@ struct ClusterEditor: View {
     @State private var match: String
     @State private var statusPage: String
     @State private var certificate: String
+    @State private var isEnabled: Bool
 
     init(store: StatusStore, original: Cluster?) {
         self.store = store
@@ -208,6 +230,7 @@ struct ClusterEditor: View {
         let page = original.map { $0.statusPage?.absoluteString ?? "" } ?? source.defaultStatusPage?.absoluteString ?? ""
         _statusPage = State(initialValue: page)
         _certificate = State(initialValue: original?.certificate ?? "")
+        _isEnabled = State(initialValue: original?.isEnabled ?? true)
     }
 
     private var draft: Cluster {
@@ -223,7 +246,8 @@ struct ClusterEditor: View {
             // With no pattern, fall back to the name rather than matching the whole feed.
             match: patterns.isEmpty && !name.isEmpty ? [name] : patterns,
             statusPage: page.isEmpty ? nil : URL(string: page),
-            certificate: path.isEmpty ? nil : path
+            certificate: path.isEmpty ? nil : path,
+            isEnabled: isEnabled
         )
     }
 
@@ -262,6 +286,10 @@ struct ClusterEditor: View {
                 }
 
                 Section {
+                    Toggle("Show in menu", isOn: $isEnabled)
+                }
+
+                Section {
                     TextField("Status page", text: $statusPage, prompt: Text("https://…"))
                     LabeledContent("SSH certificate") {
                         HStack {
@@ -297,7 +325,7 @@ struct ClusterEditor: View {
             }
             .padding(12)
         }
-        .frame(width: 460, height: 430)
+        .frame(width: 460, height: 490)
     }
 
     private func chooseCertificate() {
@@ -351,9 +379,9 @@ struct NotificationsPane: View {
             }
             .disabled(!store.preferences.notifications.enabled)
 
-            if !store.clusters.isEmpty {
+            if !store.visibleClusters.isEmpty {
                 Section("Clusters") {
-                    ForEach(store.clusters) { cluster in
+                    ForEach(store.visibleClusters) { cluster in
                         Toggle(cluster.name, isOn: isOn(cluster))
                     }
                 }
