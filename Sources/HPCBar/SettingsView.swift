@@ -582,13 +582,24 @@ struct AboutPane: View {
         return build.map { "Version \(short) (\($0))" } ?? "Version \(short)"
     }
 
-    var body: some View {
-        VStack(spacing: 14) {
+    /// The bundle's icon. A bare `swift run` binary has none, so it falls back to the symbol.
+    @ViewBuilder private var appIcon: some View {
+        if Bundle.main.object(forInfoDictionaryKey: "CFBundleIconFile") != nil {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 80, height: 80)
+        } else {
             Image(systemName: "server.rack")
                 .font(.system(size: 44, weight: .light))
                 .foregroundStyle(.tint)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            appIcon
                 .accessibilityHidden(true)
-                .padding(.top, 20)
+                .padding(.top, 12)
 
             VStack(spacing: 4) {
                 Text("HPCBar").font(.title2.bold())

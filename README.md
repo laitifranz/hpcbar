@@ -20,6 +20,12 @@ Run the tests (they use saved responses, never the network):
 swift test
 ```
 
+The app icon is drawn in Figma and exported to `Resources/AppIcon.svg`. After replacing that file, regenerate `Resources/AppIcon.icns`:
+
+```bash
+swift Scripts/make_icon.swift
+```
+
 ## Settings
 
 Open **More → Settings…** in the menu (⌘,).
