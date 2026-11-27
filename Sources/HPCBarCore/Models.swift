@@ -1,0 +1,125 @@
+import Foundation
+
+/// Severity of a service, ordered from best to worst.
+public enum Health: Int, Codable, Sendable, Comparable, CaseIterable {
+    case ok, degraded, major, down
+
+    public static func < (lhs: Health, rhs: Health) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    public var label: String {
+        switch self {
+        case .ok: "Operational"
+        case .degraded: "Degraded"
+        case .major: "Major incident"
+        case .down: "Unavailable"
+        }
+    }
+}
+
+public struct ServiceStatus: Codable, Sendable, Equatable, Identifiable {
+    public var name: String
+    public var health: Health
+    public var id: String { name }
+
+    public init(name: String, health: Health) {
+        self.name = name
+        self.health = health
+    }
+}
+
+public struct Maintenance: Codable, Sendable, Equatable, Identifiable {
+    public var title: String
+    public var start: Date
+    public var end: Date?
+    public var url: URL?
+    public var id: String { "\(title)|\(Int(start.timeIntervalSince1970))" }
+
+    public init(title: String, start: Date, end: Date? = nil, url: URL? = nil) {
+        self.title = title
+        self.start = start
+        self.end = end
+        self.url = url
+    }
+}
+
+public struct NewsItem: Codable, Sendable, Equatable, Identifiable {
+    public var title: String
+    public var body: String
+    public var date: Date
+    public var id: String { "\(title)|\(Int(date.timeIntervalSince1970))" }
+
+    public init(title: String, body: String, date: Date) {
+        self.title = title
+        self.body = body
+        self.date = date
+    }
+}
+
+/// Everything one feed told us about one cluster.
+public struct ClusterStatus: Codable, Sendable, Equatable {
+    public var services: [ServiceStatus]
+    public var maintenances: [Maintenance]
+    public var news: [NewsItem]
+    public var fetchedAt: Date
+
+    public init(
+        services: [ServiceStatus] = [],
+        maintenances: [Maintenance] = [],
+        news: [NewsItem] = [],
+        fetchedAt: Date
+    ) {
+        self.services = services
+        self.maintenances = maintenances
+        self.news = news
+        self.fetchedAt = fetchedAt
+    }
+
+    /// Worst health among the watched services; nil when the feed reports no health at all.
+    public var health: Health? { services.map(\.health).max() }
+
+    public var nextMaintenance: Maintenance? { maintenances.min { $0.start < $1.start } }
+}
+
+/// The feed formats HPCBar understands.
+public enum Source: String, Codable, Sendable, CaseIterable {
+    case jsc, naiss, cineca
+}
+
+/// One entry of the user's `clusters.json`.
+public struct Cluster: Codable, Sendable, Equatable, Identifiable {
+    public var name: String
+    public var source: Source
+    /// Case-insensitive substrings selecting which services / news / events belong to this cluster.
+    public var match: [String]
+    public var statusPage: URL?
+    /// Optional path to an SSH certificate (`…-cert.pub`) whose expiry should be shown.
+    public var certificate: String?
+    public var id: String { name }
+
+    public init(name: String, source: Source, match: [String], statusPage: URL? = nil, certificate: String? = nil) {
+        self.name = name
+        self.source = source
+        self.match = match
+        self.statusPage = statusPage
+        self.certificate = certificate
+    }
+
+    public func matches(_ text: String) -> Bool {
+        match.isEmpty || match.contains { text.localizedCaseInsensitiveContains($0) }
+    }
+
+    public static let defaults: [Cluster] = [
+        Cluster(
+            name: "JUPITER", source: .jsc, match: ["JUPITER"],
+            statusPage: URL(string: "https://status.jsc.fz-juelich.de/")
+        ),
+        Cluster(
+            name: "Arrhenius", source: .naiss, match: ["Arrhenius"],
+            statusPage: URL(string: "https://user.naiss.se/basics/system_status/")
+        ),
+        Cluster(
+            name: "Leonardo", source: .cineca, match: ["Leonardo"],
+            statusPage: URL(string: "https://www.hpc.cineca.it/user-support/maintenance-calendar/")
+        ),
+    ]
+}

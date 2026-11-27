@@ -1,0 +1,170 @@
+[
+  {
+    "title": "Security maintenance of Arrhenius login nodes",
+    "category": "Arrhenius HPC",
+    "content": "Due to multiple security vulnerabilities we will upgrade and reboot the login nodes of Arrhenius\n\narrhenius3 will be restarted at 14:00 CET, arrhenius1 at 15:00 CET. No jobs will be affected.\n\nSorry for the short notice and the inconvenience.",
+    "updated": "2026-11-24T13:19:18+01:00",
+    "id": 1
+  },
+  {
+    "title": "Arrhenius HPC available again",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius-HPC is available again since around 19:30 CET.",
+    "updated": "2026-11-11T20:52:18+01:00",
+    "id": 2
+  },
+  {
+    "title": "Arrhenius HPC problems",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius-HPC is currently having problems causing logins and jobs to\nfail. We're investigating.",
+    "updated": "2026-11-11T09:26:09+01:00",
+    "id": 3
+  },
+  {
+    "title": "Arrhenius HPC up again after network problems.",
+    "category": "Arrhenius HPC",
+    "content": "We have resolved the urgent network problems in Arrhenius.\nLogins should be OK.\nExpect jobs might have broken or failed during this time. New jobs should run fine.\nThanks for your understanding.",
+    "updated": "2026-11-09T18:29:02+01:00",
+    "id": 4
+  },
+  {
+    "title": "Arrhenius HPC problems",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius-HPC is currently having network problems.\nSimilar to what we saw earlier today.\nWe're investigating and will update things here when we know more.",
+    "updated": "2026-11-09T17:31:36+01:00",
+    "id": 5
+  },
+  {
+    "title": "Arrhenius HPC returned to service",
+    "category": "Arrhenius HPC",
+    "content": "We have returned Arrhenius HPC to service.\nIt should be possible to log in, and jobs should run again.\n\nWe are continuing to investigate the issue with the vendor.",
+    "updated": "2026-11-09T17:00:02+01:00",
+    "id": 6
+  },
+  {
+    "title": "Arrhenius HPC problems",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius-HPC is currently having problems.\nWe're investigating.",
+    "updated": "2026-11-09T11:15:23+01:00",
+    "id": 7
+  },
+  {
+    "title": "Arrhenius downtime has concluded (Nov 3-5)",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius is now back in normal service.",
+    "updated": "2026-11-05T18:08:26+01:00",
+    "id": 8
+  },
+  {
+    "title": "Planned downtime of Arrhenius 2026-11-03 to 2026-11-05",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius is unavailable from 2026-11-03 8:00 CET.\nThis is due to electrical works in the computer hall.\nWe will also be performing system maintenance and make some other improvements.\n\nWe will announce when the system is available again.",
+    "updated": "2026-10-27T10:50:26+01:00",
+    "id": 9
+  },
+  {
+    "title": "Security fixes",
+    "category": "Dardel",
+    "content": "The hardware issue that was still under investigation has now been resolved. No stop will be required tomorrow (Friday) morning. All types of jobs are now allowed to run.",
+    "updated": "2026-09-18T09:01:57+02:00",
+    "id": 10
+  },
+  {
+    "title": "Security fixes",
+    "category": "Dardel",
+    "content": "The upgrades and most hardware maintenance are now finished. Dardel is running short (<=24h) jobs again. One hardware issue is still under investigation and another stop might be necessary on Friday morning.",
+    "updated": "2026-09-17T08:18:35+02:00",
+    "id": 11
+  },
+  {
+    "title": "Arrhenius HPC available again",
+    "category": "Arrhenius HPC",
+    "content": "As of 2026-09-03 ~20:40 CEST the storage system was restored.\nAs of 2026-09-04 ~09:20 CEST job starts and users were allowed on the cluster again.",
+    "updated": "2026-09-04T09:32:08+02:00",
+    "id": 12
+  },
+  {
+    "title": "Arrhenius HPC unavailable.",
+    "category": "Arrhenius HPC",
+    "content": "There are ongoing problems with the storage system on Arrhenius HPC.\nThe problems began sometime around 2026-09-03 ~15:47 CEST.\nThis could cause problems for running jobs and accessing files.\nLogins are disabled.\nNo new jobs will start until the issue has been resolved.\n\nWe will update here if something changes.",
+    "updated": "2026-09-03T16:35:46+02:00",
+    "id": 13
+  },
+  {
+    "title": "Arrhenius HPC available again",
+    "category": "Arrhenius HPC",
+    "content": "As of 2026-09-03 ~01:30 CEST the storage system was restored.\nAs of 2026-09-03 08:24 CEST job starts were allowed on the cluster again.",
+    "updated": "2026-09-03T08:41:52+02:00",
+    "id": 14
+  },
+  {
+    "title": "Arrhenius HPC experiencing problems",
+    "category": "Arrhenius HPC",
+    "content": "There are ongoing problems with the storage system on Arrhenius HPC.\nThe problems began sometime around 2026-09-02 14:30 CEST or a bit later.\nThis could cause problems for running jobs and accessing files.\nWe will update further when functionality is restored.",
+    "updated": "2026-09-02T15:40:18+02:00",
+    "id": 15
+  },
+  {
+    "title": "System upgrades and hardware maintenance",
+    "category": "Dardel",
+    "content": "Starting Monday the 14th of September, Dardel will be unavailable due to file system upgrades and hardware maintenance. The system is expected to be back before Friday the 18th.",
+    "updated": "2026-08-27T13:55:03+02:00",
+    "id": 16
+  },
+  {
+    "title": "Arrhenius HPC available again",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius HPC is available again from ~ 17:40 CEST following today's\nunplanned outage.",
+    "updated": "2026-07-31T17:49:56+02:00",
+    "id": 17
+  },
+  {
+    "title": "Arrhenius HPC not available",
+    "category": "Arrhenius HPC",
+    "content": "There are problems with the internal network on Arrhenius HPC at the\nmoment (Friday 31 July from ~ 12:50 CEST). This also causes problems\nto access the filesystems and to log in. We will update this when we\nhave news about when the system can be available again.",
+    "updated": "2026-07-31T14:01:10+02:00",
+    "id": 18
+  },
+  {
+    "title": "Security fixes",
+    "category": "Dardel",
+    "content": "Dardel is up again and running jobs since a few hours. We are sorry for the extremely long downtime. We did not want to open until we were sure we had correct fixes to all the security issues, and it took an unusually long time for the vendor to provide all fixes for the particular OS version Dardel is currently using.",
+    "updated": "2026-07-22T16:02:49+02:00",
+    "id": 19
+  },
+  {
+    "title": "Power outage affecting Arrhenius",
+    "category": "Arrhenius HPC",
+    "content": "A power outage in Linköping is affecting Arrhenius, which is currently not accessible.\nWhen power is stable we will work on bringing Arrhenius up again.",
+    "updated": "2026-07-17T20:24:08+02:00",
+    "id": 20
+  },
+  {
+    "title": "Power outage affecting Arrhenius - update 2026-07-17 15:28 CEST",
+    "category": "Arrhenius HPC",
+    "content": "Arrhenius is still unavailable. The initial problem was a short power\noutage affecting the LiU campus and multiple NAISS systems, but when\npower was restored it was not possible to restart Arrhenius due to\nproblems with its internal cooling system and network. The cooling\nsystem is now available but we are still having some problems with the\ninternal network. NAISS and the system vendor are working on solving\nthese problems. The storage system (/home, /nobackup) appears to be OK\nbut you cannot access it until the rest of Arrhenius is up\nagain. Arrhenius will be unavailable for at least a few hours longer,\npossibly until early next week.",
+    "updated": "2026-07-17T20:24:08+02:00",
+    "id": 21
+  },
+  {
+    "title": "Arrhenius mostly restored after power outage",
+    "category": "Arrhenius HPC",
+    "content": "We (NAISS and the system vendor) have brought a significant part of Arrhenius up after the power outage.\nUsers can now log in and queue jobs, and queued jobs are again scheduled on the nodes.",
+    "updated": "2026-07-17T20:24:08+02:00",
+    "id": 22
+  },
+  {
+    "title": "Emergency updates of our login nodes",
+    "category": "Arrhenius HPC",
+    "content": "We will be performing emergency updates of our login nodes today: 2026-07-09\n\nWe estimate that arrhenius1 will be rebooted around 15:20 CEST, and arrhenius3 around 16:00 CEST.\nRunning non-interactive jobs will not be affected.\nWe will try to keep the downtime to a minimum.",
+    "updated": "2026-07-17T20:24:08+02:00",
+    "id": 23
+  },
+  {
+    "title": "Security fixes",
+    "category": "Dardel",
+    "content": "Dardel will unfortunately be closed for security fixes. Currently running jobs will be allowed to finish.\nWe currently do not have any estimate for when it will be back.",
+    "updated": "2026-07-17T20:24:08+02:00",
+    "id": 24
+  }
+]

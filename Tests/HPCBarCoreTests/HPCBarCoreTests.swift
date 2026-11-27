@@ -1,0 +1,170 @@
+import Foundation
+import Testing
+@testable import HPCBarCore
+
+// Fixtures are real responses saved on 2026-11-27; tests never touch the network.
+private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
+
+private func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+    return try Data(contentsOf: url)
+}
+
+private func date(_ string: String) -> Date {
+    try! Date(string, strategy: .iso8601)
+}
+
+@Suite struct JSCProviderTests {
+    let jupiter = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
+
+    @Test func selectsOnlyMatchingServices() throws {
+        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        #expect(status.services.map(\.name) == ["JUPITER Booster", "JUPITER Cluster"])
+    }
+
+    @Test func reportsWorstHealth() throws {
+        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        #expect(status.health == .major)
+    }
+
+    @Test func readsUpcomingMaintenance() throws {
+        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        #expect(status.maintenances.map(\.title) == ["JUPITER Cluster maintenance"])
+        #expect(status.nextMaintenance?.start == date("2026-12-07T08:00:00Z"))
+    }
+
+    @Test func dropsMaintenanceInThePast() throws {
+        let later = date("2026-12-08T00:00:00Z")
+        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: later)
+        #expect(status.maintenances.isEmpty)
+    }
+
+    @Test func matchIsCaseInsensitiveAndAcceptsSeveralPatterns() throws {
+        let cluster = Cluster(name: "JUWELS", source: .jsc, match: ["juwels cluster", "$SCRATCH"])
+        let status = try JSCProvider().parse(fixture("jsc"), for: cluster, now: now)
+        #expect(status.services.map(\.name) == ["$SCRATCH", "JUWELS Cluster"])
+        #expect(status.health == .down)
+    }
+
+    @Test(arguments: [(0, Health.ok), (10, .ok), (20, .degraded), (30, .degraded), (40, .major), (50, .down)])
+    func mapsHealthScale(value: Int, expected: Health) {
+        #expect(JSCProvider.health(value) == expected)
+    }
+}
+
+@Suite struct NAISSProviderTests {
+    let arrhenius = Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"])
+
+    @Test func keepsRecentMatchingNewsNewestFirst() throws {
+        let status = try NAISSProvider().parse(fixture("naiss"), for: arrhenius, now: now)
+        #expect(status.news.first?.title == "Security maintenance of Arrhenius login nodes")
+        #expect(status.news.first?.date == date("2026-11-24T13:19:18+01:00"))
+        #expect(status.news.allSatisfy { now.timeIntervalSince($0.date) <= 14 * 86400 })
+        #expect(status.news == status.news.sorted { $0.date > $1.date })
+    }
+
+    @Test func reportsNoHealth() throws {
+        let status = try NAISSProvider().parse(fixture("naiss"), for: arrhenius, now: now)
+        #expect(status.health == nil)
+    }
+
+    @Test func excludesOtherSystems() throws {
+        var provider = NAISSProvider()
+        provider.maxAge = .infinity
+        provider.maxItems = .max
+        let status = try provider.parse(fixture("naiss"), for: arrhenius, now: now)
+        #expect(status.news.count == 19)
+    }
+}
+
+@Suite struct CinecaProviderTests {
+    let leonardo = Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"])
+
+    @Test func readsOnlyThisClustersMaintenance() throws {
+        let status = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: now)
+        #expect(status.maintenances.count == 1)
+        let maintenance = try #require(status.nextMaintenance)
+        #expect(maintenance.title == "Scheduled Maintenance of Leonardo, December 15th")
+        #expect(maintenance.start == date("2026-12-15T07:00:00Z"))
+        #expect(maintenance.end == date("2026-12-15T16:00:00Z"))
+        #expect(maintenance.url != nil)
+    }
+
+    @Test func keepsMaintenanceInProgressAndDropsFinished() throws {
+        let during = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T10:00:00Z"))
+        #expect(during.maintenances.count == 1)
+        let after = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T16:30:00Z"))
+        #expect(after.maintenances.isEmpty)
+    }
+}
+
+@Suite struct RefreshPolicyTests {
+    let policy = RefreshPolicy(interval: 900, manualMinimum: 120, maxBackoff: 7200)
+
+    @Test func firstFetchIsAlwaysAllowed() {
+        #expect(policy.shouldFetch(lastAttempt: nil, failures: 0, manual: false, now: now))
+    }
+
+    @Test func automaticRefreshWaitsForTheInterval() {
+        #expect(!policy.shouldFetch(lastAttempt: now.addingTimeInterval(-899), failures: 0, manual: false, now: now))
+        #expect(policy.shouldFetch(lastAttempt: now.addingTimeInterval(-900), failures: 0, manual: false, now: now))
+    }
+
+    @Test func manualRefreshIsRateLimitedToo() {
+        #expect(!policy.shouldFetch(lastAttempt: now.addingTimeInterval(-60), failures: 0, manual: true, now: now))
+        #expect(policy.shouldFetch(lastAttempt: now.addingTimeInterval(-120), failures: 0, manual: true, now: now))
+    }
+
+    @Test func failuresBackOffExponentiallyUpToTheCap() {
+        #expect(policy.wait(failures: 0, manual: false) == 900)
+        #expect(policy.wait(failures: 1, manual: false) == 1800)
+        #expect(policy.wait(failures: 2, manual: false) == 3600)
+        #expect(policy.wait(failures: 3, manual: false) == 7200)
+        #expect(policy.wait(failures: 50, manual: false) == 7200)
+    }
+}
+
+@Suite struct CertificateTests {
+    let utc = TimeZone(identifier: "UTC")!
+
+    @Test func parsesExpiry() {
+        let output = """
+        /tmp/id-cert.pub:
+                Type: ssh-ed25519-cert-v01@openssh.com user certificate
+                Valid: from 2026-11-27T09:12:00 to 2026-11-27T21:13:00
+                Principals:
+        """
+        #expect(CertificateInspector.parseValidity(output, timeZone: utc) == .until(date("2026-11-27T21:13:00Z")))
+    }
+
+    @Test func parsesForever() {
+        #expect(CertificateInspector.parseValidity("        Valid: forever\n", timeZone: utc) == .forever)
+    }
+
+    @Test func rejectsUnrelatedOutput() {
+        #expect(CertificateInspector.parseValidity("not a certificate", timeZone: utc) == nil)
+    }
+
+    @Test func missingFileHasNoValidity() {
+        #expect(CertificateInspector.validity(ofCertificateAt: "/nonexistent/id-cert.pub") == nil)
+    }
+}
+
+@Suite struct StorageTests {
+    @Test func writesDefaultsOnFirstRunAndRoundTripsCache() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+
+        #expect(try storage.loadClusters() == Cluster.defaults)
+        #expect(storage.loadCache() == Cache())
+
+        var cache = Cache()
+        cache.statuses["Leonardo"] = try CinecaProvider().parse(
+            fixture("cineca"), for: Cluster.defaults[2], now: now
+        )
+        cache.lastAttempt[Source.cineca.rawValue] = now
+        try storage.saveCache(cache)
+        #expect(storage.loadCache() == cache)
+    }
+}
