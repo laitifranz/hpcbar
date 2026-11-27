@@ -1,0 +1,50 @@
+# HPCBar for coding agents
+
+HPCBar is a macOS menu bar app (Swift 6, SwiftUI, Swift Package Manager, no dependencies) that
+shows the status of HPC clusters from public status feeds, and optionally the user's Slurm jobs
+over SSH.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Build | `swift build` |
+| Test | `swift test` |
+| Lint | `swift format lint --strict --recursive Sources Tests Scripts Package.swift` |
+| Format | `swift format --in-place --recursive Sources Tests Scripts Package.swift` |
+| Build the app bundle | `./Scripts/bundle.sh` |
+| Render the UI to PNG | `build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots` |
+
+Build, test and lint must pass before a change is done; CI runs the same three. After a UI change,
+build the bundle, render the snapshots and look at the PNG files.
+
+## Layout
+
+- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing,
+  SSH runner, storage. No UI. Put logic here so it can be tested.
+- `Sources/HPCBar`: the SwiftUI app. `StatusStore` owns all state and all requests.
+- `Tests/HPCBarCoreTests`, `Tests/HPCBarTests`: Swift Testing suites. `Fixtures/` holds real feed
+  responses.
+
+## Rules
+
+- Tests never touch the network or SSH. Parsers are tested against fixtures; the store is tested
+  with a fake feed and a fake SSH runner.
+- Parsers are pure. They take `now` as an argument and never call `Date()`.
+- All network access goes through `FeedClient` and `RefreshPolicy`. Do not add another path, and do
+  not lower the limits (10 minutes minimum between requests to one feed).
+- The only command run over SSH is `squeue --me`, with `BatchMode`, only on a user action.
+- No new dependencies, no telemetry.
+- `Source` raw values and the `Cluster` coding keys are stored in users' `clusters.json`. Do not
+  rename them.
+- Do not run the app against real clusters or real status pages to test a change. Use fixtures and
+  `--snapshot`.
+
+## Skills
+
+Step-by-step guides for recurring tasks are in `.skills/`. Read the matching one before you start.
+
+- [`.skills/add-status-source/SKILL.md`](.skills/add-status-source/SKILL.md): support a new site's
+  status page, maintenance calendar or announcement feed.
+
+Human-facing contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).

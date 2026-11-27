@@ -1,37 +1,73 @@
-# HPCBar
+<p align="center">
+  <img src="Resources/AppIcon.svg" width="128" height="128" alt="HPCBar icon">
+</p>
 
-A small macOS menu bar app that shows the status of the HPC clusters you use.
+<h1 align="center">HPCBar</h1>
 
-By default it reads public status feeds only. Reading your jobs over SSH is optional and off until you set a host.
+<p align="center">
+  The status of your HPC clusters, in the macOS menu bar.
+</p>
 
-## Build and run
+<p align="center">
+  <a href="https://github.com/laitifranz/hpcbar/actions/workflows/ci.yml"><img src="https://github.com/laitifranz/hpcbar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
+</p>
+
+HPCBar is a small menu bar app that tells you, at a glance, whether the clusters you use are up:
+
+- **Service health, scheduled maintenance and announcements** from each site's public status feed
+  (JSC, NAISS and CINECA so far).
+- **Your Slurm jobs**, optionally, read over SSH with one `squeue --me` per cluster.
+- **SSH certificate expiry**, so a login does not surprise you in the middle of the day.
+- **Notifications** for incidents, recovery, new maintenance and expiring certificates.
+- **A menu bar item you choose**: one coloured icon, an icon that changes shape, or a dot per
+  cluster, with optional text such as job counts or certificate time left.
+
+It is polite by design: public feeds are read at most every 10 minutes, nothing touches a cluster
+until you set an SSH host, and it never causes a sign-in prompt. No account, no telemetry, no
+dependencies.
+
+## Install
+
+Requires macOS 14 or later.
+
+### Homebrew
+
+Not available yet. The plan is a cask in a tap, installed with:
+
+```bash
+brew install --cask laitifranz/tap/hpcbar
+```
+
+Until that exists, build from source.
+
+### Build from source
+
+You need Xcode 16 or later (or a Swift 6 toolchain).
+
+```bash
+git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar
+```
 
 ```bash
 ./Scripts/bundle.sh
 ```
 
 ```bash
-open build/HPCBar.app
+cp -R build/HPCBar.app /Applications/ && open /Applications/HPCBar.app
 ```
 
-Run the tests (they use saved responses, never the network):
-
-```bash
-swift test
-```
-
-The app icon is drawn in Figma and exported to `Resources/AppIcon.svg`. After replacing that file, regenerate `Resources/AppIcon.icns`:
-
-```bash
-swift Scripts/make_icon.swift
-```
+HPCBar has no Dock icon; look for it in the menu bar. A build made on your own Mac opens without
+any Gatekeeper warning.
 
 ## Settings
 
 Open **More → Settings…** in the menu (⌘,).
 
 - **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), pausing
-  updates, whether a cluster's card lists each of its parts (e.g. Booster and Cluster) or only its worst status.
+  updates, whether a cluster's card lists each of its parts (e.g. Booster and Cluster) or only its
+  worst status.
 - **Menu Bar**: how the menu bar item looks (see [Menu bar item](#menu-bar-item)).
 - **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
   without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
@@ -64,7 +100,8 @@ A cluster has:
 
 ## Menu bar item
 
-**Settings → Menu Bar** decides what sits in the menu bar; a preview shows the result as you change it.
+**Settings → Menu Bar** decides what sits in the menu bar; a preview shows the result as you
+change it.
 
 The icon is one of:
 
@@ -81,13 +118,14 @@ The icon is one of:
 | Yellow | Degraded |
 | Orange | Major incident |
 | Red | Unavailable |
-| None | The source reports no health (`naiss`, `cineca`, `none`) |
+| None | No cluster reports health or is in maintenance (`naiss`, `cineca` and `none` never report health) |
 
 The worst health wins; a running maintenance window outranks "operational" only. Maintenance counts
 only when the source publishes when it ends, which CINECA does and JSC does not.
 
 **Show status with color** can be switched off. The single icon then stays plain and shows no
-status, the shape-changing icon keeps its shapes, and the dots are filled for clusters with a problem.
+status, the shape-changing icon keeps its shapes, and the dots are filled for clusters with a
+problem.
 
 Text can be shown beside the icon:
 
@@ -137,9 +175,10 @@ cluster share one.
 ## Pausing
 
 **More → Pause Updates** in the menu (for 1 hour, 8 hours, or until you resume) stops every request:
-no status feed and no login node is contacted. The menu bar icon is dimmed (or, in the shape-changing style, turns into a pause symbol) and the
-menu shows a banner with a Resume button. A timed pause ends by itself, and a pause survives a
-relaunch. Certificate expiry is still shown and warned about, since reading it is local.
+no status feed and no login node is contacted. The menu bar icon is dimmed (or, in the
+shape-changing style, turns into a pause symbol) and the menu shows a banner with a Resume button.
+A timed pause ends by itself, and a pause survives a relaunch. Certificate expiry is still shown
+and warned about, since reading it is local.
 
 ## Request policy
 
@@ -166,15 +205,12 @@ HPCBar installs nothing else: no helpers, background services or changes to your
 macOS may keep an HPCBar entry in **System Settings → Notifications** for a while, and may have
 created `~/Library/Preferences/dev.hpcbar.HPCBar.plist`; both are harmless and can be deleted.
 
-## Layout
+## Contributing
 
-- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing, SSH runner, storage. No UI.
-- `Sources/HPCBar`: the SwiftUI menu bar app (`StatusStore` owns all state and requests).
-- `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
-- `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with a fake feed.
+Contributions are welcome, and support for a new site's status page is the most useful one.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test and open a pull request.
 
-`build/HPCBar.app/Contents/MacOS/HPCBar --snapshot <folder>` renders the menu and every settings
-pane to PNG files from cached data, for checking layout changes. `--selftest-popover` opens the real
-popover, hides and shows clusters on a temporary copy of the data folder, and prints its size at each step.
+If you work with a coding agent, [AGENTS.md](AGENTS.md) and the skills in [`.skills/`](.skills)
+give it the steps, for example [adding a status source](.skills/add-status-source/SKILL.md).
 
-To add a feed: add a case to `Source`, write a `StatusProvider`, save a sample response as a fixture.
+Security issues: see [SECURITY.md](SECURITY.md).

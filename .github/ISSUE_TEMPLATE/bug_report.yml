@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in HPCBar is wrong or broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HPCBar version
+      description: Shown in Settings → About.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Status source involved
+      options:
+        - JSC
+        - NAISS
+        - CINECA
+        - None (jobs only)
+        - Not related to a source
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please remove user names, host names and job names you do not want public before posting.

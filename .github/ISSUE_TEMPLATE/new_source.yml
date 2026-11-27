@@ -1,0 +1,37 @@
+name: New status source
+description: Ask for (or offer to add) support for a site's status page or maintenance calendar
+labels: [new source]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site and clusters
+      placeholder: "e.g. CSC (LUMI, Puhti, Mahti)"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Public status page
+      description: The page people open to see status or maintenance.
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: Feed URL, if you know it
+      description: The JSON, RSS or calendar URL the page loads its data from. It must be readable without logging in.
+  - type: checkboxes
+    id: provides
+    attributes:
+      label: What the page shows
+      options:
+        - label: Health per service or system
+        - label: Scheduled maintenance
+        - label: Announcements or news
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to add this myself

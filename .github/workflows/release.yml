@@ -1,0 +1,28 @@
+name: Release
+
+# Pushing a tag such as v0.3.0 builds the app and publishes it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Build the app bundle
+        run: VERSION="${GITHUB_REF_NAME#v}" BUILD="${GITHUB_RUN_NUMBER}" ./Scripts/bundle.sh
+      - name: Zip
+        run: |
+          ZIP="HPCBar-${GITHUB_REF_NAME#v}.zip"
+          ditto -c -k --keepParent build/HPCBar.app "$ZIP"
+          shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" HPCBar-*.zip HPCBar-*.zip.sha256 --generate-notes

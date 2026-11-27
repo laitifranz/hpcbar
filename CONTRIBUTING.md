@@ -1,0 +1,122 @@
+# Contributing to HPCBar
+
+Thanks for helping. The most useful contribution is support for another site's status page, so
+that people at that site can use HPCBar too. Bug reports and fixes are just as welcome.
+
+## Before you start
+
+- For a bug or a small fix, open a pull request directly.
+- For a new status source or a larger change, open an issue first so we can agree on the approach.
+  The "New status source" issue form asks for what is needed.
+
+## Set up
+
+You need macOS 14 or later and Xcode 16 or later (or a Swift 6 toolchain). There are no
+dependencies to install.
+
+```bash
+git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar
+```
+
+Build the app bundle and open it:
+
+```bash
+./Scripts/bundle.sh
+```
+
+```bash
+open build/HPCBar.app
+```
+
+## Check your change
+
+CI runs these three on every pull request. Run them before you push.
+
+```bash
+swift build
+```
+
+```bash
+swift test
+```
+
+```bash
+swift format lint --strict --recursive Sources Tests Scripts Package.swift
+```
+
+To fix formatting automatically:
+
+```bash
+swift format --in-place --recursive Sources Tests Scripts Package.swift
+```
+
+The style is in [`.swift-format`](.swift-format): 4 spaces, 120 columns.
+
+Tests never touch the network. Feed parsers are tested against real responses saved in
+`Tests/HPCBarCoreTests/Fixtures`.
+
+### Checking the UI
+
+A change to the menu or the settings should be looked at, not only compiled. This renders the menu
+and every settings pane to PNG files from cached and sample data, without any network or SSH
+connection:
+
+```bash
+build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots
+```
+
+`--selftest-popover` opens the real popover, hides and shows clusters on a temporary copy of the
+data folder, and prints its size at each step.
+
+## Open a pull request
+
+1. Fork the repository and create a branch from `main`.
+2. Make the change, with tests for any new parsing or policy logic.
+3. Run the three checks above.
+4. Open the pull request and fill in the template. Add a screenshot for a UI change.
+
+Keep a pull request to one topic. Commit messages are a short imperative sentence, like
+"Allow clusters without a status page".
+
+## Ground rules
+
+These keep HPCBar safe to run against shared infrastructure. A change that breaks one of them will
+not be merged.
+
+- **Be polite to status pages.** Every request goes through `RefreshPolicy`: one request per feed
+  per interval, never more often than every 10 minutes, with back-off after failures.
+- **Public feeds only.** No logins, tokens or cookies for status data.
+- **SSH stays minimal.** One `squeue --me` per cluster, only when the user opens the menu or
+  presses refresh, always with `BatchMode`. HPCBar must never cause a sign-in prompt.
+- **No dependencies and no telemetry.**
+
+## Project layout
+
+- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing,
+  SSH runner, storage. No UI.
+- `Sources/HPCBar`: the SwiftUI menu bar app. `StatusStore` owns all state and requests.
+- `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
+- `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with
+  a fake feed.
+- `Scripts/bundle.sh`: builds `build/HPCBar.app`.
+
+## Adding a status source
+
+In short: add a case to `Source`, write a `StatusProvider`, save a sample response as a fixture and
+test against it. The full steps are in
+[`.skills/add-status-source/SKILL.md`](.skills/add-status-source/SKILL.md). It is written for
+coding agents and reads fine as a checklist for people.
+
+## The app icon
+
+The icon is drawn in Figma and exported to `Resources/AppIcon.svg`. After replacing that file,
+regenerate `Resources/AppIcon.icns`:
+
+```bash
+swift Scripts/make_icon.swift
+```
+
+## Releases
+
+Maintainers release by pushing a tag such as `v0.3.0`. The release workflow builds the app, zips it
+and attaches it to a GitHub release with its SHA-256.

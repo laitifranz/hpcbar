@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
+      - name: Build the app bundle
+        run: ./Scripts/bundle.sh
+
+  format:
+    name: Formatting
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        run: swift format lint --strict --recursive Sources Tests Scripts Package.swift
