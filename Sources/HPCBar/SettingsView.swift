@@ -73,7 +73,10 @@ struct GeneralPane: View {
             }
 
             Section("Menu") {
-                Toggle("Show individual services", isOn: $store.preferences.showServices)
+                Toggle(isOn: $store.preferences.showServices) {
+                    Text("List each part of a cluster")
+                    Text("For example JUPITER Booster and JUPITER Cluster on separate rows. When off, a cluster shows only its worst status.")
+                }
             }
         }
         .formStyle(.grouped)

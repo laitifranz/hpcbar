@@ -25,7 +25,7 @@ swift test
 Open **More → Settings…** in the menu (⌘,).
 
 - **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), pausing
-  updates, whether the menu lists individual services.
+  updates, whether a cluster's card lists each of its parts (e.g. Booster and Cluster) or only its worst status.
 - **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
   without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
   requested unless a visible cluster uses the same one.
