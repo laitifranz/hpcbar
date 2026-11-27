@@ -30,6 +30,24 @@ public struct Storage: Sendable {
         return try JSONDecoder().decode([Cluster].self, from: Data(contentsOf: configURL))
     }
 
+    public func saveClusters(_ clusters: [Cluster]) throws {
+        try write(clusters, to: configURL)
+    }
+
+    public var preferencesURL: URL { directory.appending(path: "settings.json") }
+
+    /// Falls back to the defaults when the file is missing or unreadable.
+    public func loadPreferences() -> Preferences {
+        guard let data = try? Data(contentsOf: preferencesURL),
+              let preferences = try? JSONDecoder().decode(Preferences.self, from: data)
+        else { return Preferences() }
+        return preferences
+    }
+
+    public func savePreferences(_ preferences: Preferences) throws {
+        try write(preferences, to: preferencesURL)
+    }
+
     public func loadCache() -> Cache {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601

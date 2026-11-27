@@ -168,3 +168,101 @@ private func date(_ string: String) -> Date {
         #expect(storage.loadCache() == cache)
     }
 }
+
+@Suite struct StatusDiffTests {
+    let cluster = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
+    let maintenance = Maintenance(title: "Cluster maintenance", start: now.addingTimeInterval(86400))
+
+    private func status(_ health: Health?, maintenances: [Maintenance] = [], news: [NewsItem] = []) -> ClusterStatus {
+        ClusterStatus(
+            services: health.map { [ServiceStatus(name: "JUPITER Cluster", health: $0)] } ?? [],
+            maintenances: maintenances, news: news, fetchedAt: now
+        )
+    }
+
+    @Test func firstStatusIsSilent() {
+        #expect(StatusDiff.events(for: cluster, from: nil, to: status(.down, maintenances: [maintenance])).isEmpty)
+    }
+
+    @Test func unchangedStatusIsSilent() {
+        let same = status(.major, maintenances: [maintenance])
+        #expect(StatusDiff.events(for: cluster, from: same, to: same).isEmpty)
+    }
+
+    @Test func worseningAndRecoveryAreReported() {
+        let worse = StatusDiff.events(for: cluster, from: status(.ok), to: status(.major))
+        #expect(worse.map(\.kind) == [.healthWorsened])
+        #expect(worse.first?.body == "JUPITER Cluster")
+        #expect(StatusDiff.events(for: cluster, from: status(.major), to: status(.ok)).map(\.kind) == [.healthRecovered])
+        // Improving without being fully operational is not a recovery.
+        #expect(StatusDiff.events(for: cluster, from: status(.down), to: status(.degraded)).isEmpty)
+    }
+
+    @Test func newMaintenanceAndNewsAreReportedOnce() {
+        let item = NewsItem(title: "Login nodes rebooted", body: "Details", date: now)
+        let events = StatusDiff.events(for: cluster, from: status(.ok), to: status(.ok, maintenances: [maintenance], news: [item]))
+        #expect(events.map(\.kind) == [.maintenanceScheduled, .announcement])
+        #expect(events.allSatisfy { $0.cluster == "JUPITER" })
+    }
+
+    @Test func certificateWarningOnlyInsideLeadTime() {
+        func event(minutesLeft: Double) -> NotificationEvent? {
+            StatusDiff.certificateEvent(
+                cluster: "JUPITER", validity: .until(now.addingTimeInterval(minutesLeft * 60)), now: now, leadTime: 3600
+            )
+        }
+        #expect(event(minutesLeft: 61) == nil)
+        #expect(event(minutesLeft: 30)?.kind == .certificateExpiring)
+        #expect(event(minutesLeft: -5) == nil)
+        #expect(StatusDiff.certificateEvent(cluster: "JUPITER", validity: .forever, now: now, leadTime: 3600) == nil)
+    }
+}
+
+@Suite struct PreferencesTests {
+    let event = NotificationEvent(kind: .announcement, cluster: "Arrhenius", title: "News")
+
+    @Test func notificationFiltering() {
+        var preferences = NotificationPreferences()
+        #expect(preferences.allows(event))
+        preferences.disabledKinds = [.announcement]
+        #expect(!preferences.allows(event))
+        preferences.disabledKinds = []
+        preferences.mutedClusters = ["Arrhenius"]
+        #expect(!preferences.allows(event))
+        #expect(preferences.allows(NotificationEvent(kind: .announcement, cluster: "JUPITER", title: "News")))
+        preferences.mutedClusters = []
+        preferences.enabled = false
+        #expect(!preferences.allows(event))
+    }
+
+    @Test func missingKeysFallBackToDefaults() throws {
+        let decoded = try JSONDecoder().decode(Preferences.self, from: Data(#"{"showServices": false}"#.utf8))
+        var expected = Preferences()
+        expected.showServices = false
+        #expect(decoded == expected)
+    }
+
+    @Test func refreshIntervalCannotBeEditedBelowTheMinimum() throws {
+        let decoded = try JSONDecoder().decode(Preferences.self, from: Data(#"{"refreshMinutes": 1}"#.utf8))
+        #expect(decoded.refreshMinutes == 10)
+        #expect(decoded.refreshPolicy.interval == 600)
+    }
+
+    @Test func storageRoundTripsPreferencesAndClusters() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        #expect(storage.loadPreferences() == Preferences())
+
+        var preferences = Preferences()
+        preferences.refreshMinutes = 30
+        preferences.notifications.disabledKinds = [.healthRecovered]
+        preferences.notifications.mutedClusters = ["Leonardo"]
+        try storage.savePreferences(preferences)
+        #expect(storage.loadPreferences() == preferences)
+
+        let clusters = [Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"], certificate: "~/.ssh/id-cert.pub")]
+        try storage.saveClusters(clusters)
+        #expect(try storage.loadClusters() == clusters)
+    }
+}

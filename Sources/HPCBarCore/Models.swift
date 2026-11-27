@@ -81,8 +81,44 @@ public struct ClusterStatus: Codable, Sendable, Equatable {
 }
 
 /// The feed formats HPCBar understands.
-public enum Source: String, Codable, Sendable, CaseIterable {
+public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
     case jsc, naiss, cineca
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .jsc: "JSC (Jülich)"
+        case .naiss: "NAISS"
+        case .cineca: "CINECA"
+        }
+    }
+
+    /// What this feed can tell us.
+    public var summary: String {
+        switch self {
+        case .jsc: "Service health and next maintenance"
+        case .naiss: "Announcements from the last 14 days"
+        case .cineca: "Scheduled maintenance"
+        }
+    }
+
+    /// Explains what the `match` patterns are compared against.
+    public var matchHint: String {
+        switch self {
+        case .jsc: "Matched against service names, e.g. JUPITER, JUWELS Booster, $SCRATCH."
+        case .naiss: "Matched against announcement categories and titles, e.g. Arrhenius, Dardel."
+        case .cineca: "Matched against maintenance titles, e.g. Leonardo, Pitagora."
+        }
+    }
+
+    public var defaultStatusPage: URL? {
+        switch self {
+        case .jsc: URL(string: "https://status.jsc.fz-juelich.de/")
+        case .naiss: URL(string: "https://user.naiss.se/basics/system_status/")
+        case .cineca: URL(string: "https://www.hpc.cineca.it/user-support/maintenance-calendar/")
+        }
+    }
 }
 
 /// One entry of the user's `clusters.json`.
@@ -109,17 +145,8 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     }
 
     public static let defaults: [Cluster] = [
-        Cluster(
-            name: "JUPITER", source: .jsc, match: ["JUPITER"],
-            statusPage: URL(string: "https://status.jsc.fz-juelich.de/")
-        ),
-        Cluster(
-            name: "Arrhenius", source: .naiss, match: ["Arrhenius"],
-            statusPage: URL(string: "https://user.naiss.se/basics/system_status/")
-        ),
-        Cluster(
-            name: "Leonardo", source: .cineca, match: ["Leonardo"],
-            statusPage: URL(string: "https://www.hpc.cineca.it/user-support/maintenance-calendar/")
-        ),
+        Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], statusPage: Source.jsc.defaultStatusPage),
+        Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], statusPage: Source.naiss.defaultStatusPage),
+        Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"], statusPage: Source.cineca.defaultStatusPage),
     ]
 }

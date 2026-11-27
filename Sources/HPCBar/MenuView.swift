@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MenuView: View {
     let store: StatusStore
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -12,12 +13,18 @@ struct MenuView: View {
                     .foregroundStyle(.red)
                     .font(.callout)
             }
+            if store.clusters.isEmpty {
+                Text("No clusters yet. Add one in Settings.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             ForEach(store.clusters) { cluster in
                 ClusterCard(
                     cluster: cluster,
                     status: store.statuses[cluster.name],
                     certificate: store.certificates[cluster.name],
                     feedError: store.errors[cluster.source],
+                    showServices: store.preferences.showServices,
                     now: store.now
                 )
             }
@@ -50,10 +57,15 @@ struct MenuView: View {
             .help("Each feed is requested at most once every \(Int(store.policy.manualMinimum / 60)) minutes")
 
             Menu("More", systemImage: "ellipsis.circle") {
-                Button("Edit Clusters…") { NSWorkspace.shared.open(store.storage.configURL) }
-                Button("Reload Clusters") { Task { await store.reloadConfig() } }
+                Button("Settings…") {
+                    openSettings()
+                    // A menu bar app is not active by default, so bring the window forward.
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                }
+                .keyboardShortcut(",")
                 Divider()
                 Button("Quit HPCBar") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
             }
             .menuIndicator(.hidden)
             .fixedSize()
@@ -68,6 +80,7 @@ private struct ClusterCard: View {
     let status: ClusterStatus?
     let certificate: CertificateValidity?
     let feedError: String?
+    let showServices: Bool
     let now: Date
 
     var body: some View {
@@ -110,7 +123,7 @@ private struct ClusterCard: View {
 
     @ViewBuilder
     private func details(_ status: ClusterStatus) -> some View {
-        if status.services.count > 1 {
+        if showServices, status.services.count > 1 {
             ForEach(status.services) { service in
                 HStack(spacing: 8) {
                     HealthDot(health: service.health).scaleEffect(0.7)

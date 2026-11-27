@@ -14,5 +14,6 @@ let package = Package(
             dependencies: ["HPCBarCore"],
             resources: [.copy("Fixtures")]
         ),
+        .testTarget(name: "HPCBarTests", dependencies: ["HPCBar"]),
     ]
 )

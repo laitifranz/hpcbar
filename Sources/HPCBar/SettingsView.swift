@@ -1,0 +1,476 @@
+import AppKit
+import HPCBarCore
+import ServiceManagement
+import SwiftUI
+
+struct SettingsView: View {
+    let store: StatusStore
+
+    var body: some View {
+        TabView {
+            GeneralPane(store: store)
+                .tabItem { Label("General", systemImage: "gearshape") }
+            ClustersPane(store: store)
+                .tabItem { Label("Clusters", systemImage: "server.rack") }
+            NotificationsPane(store: store)
+                .tabItem { Label("Notifications", systemImage: "bell.badge") }
+            AboutPane(store: store)
+                .tabItem { Label("About", systemImage: "info.circle") }
+        }
+        .frame(width: 520, height: 460)
+    }
+}
+
+// MARK: - General
+
+struct GeneralPane: View {
+    @Bindable var store: StatusStore
+    @State private var launchAtLogin = LoginItem.isEnabled
+    @State private var loginError: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Launch at login", isOn: $launchAtLogin)
+                    .disabled(!LoginItem.isAvailable)
+                    .onChange(of: launchAtLogin) { _, enabled in
+                        guard enabled != LoginItem.isEnabled else { return }
+                        do {
+                            try LoginItem.setEnabled(enabled)
+                            loginError = nil
+                        } catch {
+                            loginError = error.localizedDescription
+                            launchAtLogin = LoginItem.isEnabled
+                        }
+                    }
+                if !LoginItem.isAvailable {
+                    Text("Available when HPCBar runs as an app bundle.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if let loginError {
+                    Text(loginError).font(.caption).foregroundStyle(.red)
+                }
+            }
+
+            Section {
+                Picker("Check status every", selection: $store.preferences.refreshMinutes) {
+                    ForEach(Preferences.refreshChoices, id: \.self) { minutes in
+                        Text(minutes < 60 ? "\(minutes) minutes" : "1 hour").tag(minutes)
+                    }
+                }
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours.")
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Section("Menu") {
+                Toggle("Show individual services", isOn: $store.preferences.showServices)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// Thin wrapper over the system "open at login" registration.
+enum LoginItem {
+    static var isAvailable: Bool { Bundle.main.bundleIdentifier != nil }
+    static var isEnabled: Bool { isAvailable && SMAppService.mainApp.status == .enabled }
+
+    static func setEnabled(_ enabled: Bool) throws {
+        if enabled {
+            try SMAppService.mainApp.register()
+        } else {
+            try SMAppService.mainApp.unregister()
+        }
+    }
+}
+
+// MARK: - Clusters
+
+struct ClustersPane: View {
+    let store: StatusStore
+    @State private var selection: String?
+    @State private var editing: EditorTarget?
+
+    /// What the editor sheet is working on.
+    struct EditorTarget: Identifiable {
+        var original: Cluster?
+        var id: String { original?.name ?? "" }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            List(selection: $selection) {
+                ForEach(store.clusters) { cluster in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cluster.name)
+                        Text("\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                    .tag(cluster.name)
+                }
+                .onMove { offsets, destination in
+                    Task { await store.moveClusters(from: offsets, to: destination) }
+                }
+            }
+            .contextMenu(forSelectionType: String.self) { names in
+                if let name = names.first {
+                    Button("Edit…") { edit(name) }
+                    Button("Remove", role: .destructive) { remove(name) }
+                }
+            } primaryAction: { names in
+                if let name = names.first { edit(name) }
+            }
+            .overlay {
+                if store.clusters.isEmpty {
+                    ContentUnavailableView(
+                        "No Clusters", systemImage: "server.rack",
+                        description: Text("Add a cluster with the + button.")
+                    )
+                }
+            }
+
+            Divider()
+
+            HStack(spacing: 12) {
+                Button("Add Cluster", systemImage: "plus") { editing = EditorTarget() }
+                Button("Remove Cluster", systemImage: "minus") {
+                    if let selection { remove(selection) }
+                }
+                .disabled(selection == nil)
+                Button("Edit…") {
+                    if let selection { edit(selection) }
+                }
+                .labelStyle(.titleOnly)
+                .disabled(selection == nil)
+
+                Spacer()
+
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Button("Show clusters.json in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([store.storage.configURL])
+                    }
+                    Button("Reload from Disk") { Task { await store.reloadConfig() } }
+                }
+                .menuIndicator(.hidden)
+                .fixedSize()
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .padding(10)
+
+            if let error = store.configError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .padding([.horizontal, .bottom], 10)
+            }
+        }
+        .sheet(item: $editing) { target in
+            ClusterEditor(store: store, original: target.original)
+        }
+    }
+
+    private func edit(_ name: String) {
+        guard let cluster = store.clusters.first(where: { $0.name == name }) else { return }
+        editing = EditorTarget(original: cluster)
+    }
+
+    private func remove(_ name: String) {
+        if selection == name { selection = nil }
+        Task { await store.removeCluster(named: name) }
+    }
+}
+
+struct ClusterEditor: View {
+    let store: StatusStore
+    let original: Cluster?
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var name: String
+    @State private var source: Source
+    @State private var match: String
+    @State private var statusPage: String
+    @State private var certificate: String
+
+    init(store: StatusStore, original: Cluster?) {
+        self.store = store
+        self.original = original
+        let source = original?.source ?? .jsc
+        _name = State(initialValue: original?.name ?? "")
+        _source = State(initialValue: source)
+        _match = State(initialValue: original?.match.joined(separator: ", ") ?? "")
+        let page = original.map { $0.statusPage?.absoluteString ?? "" } ?? source.defaultStatusPage?.absoluteString ?? ""
+        _statusPage = State(initialValue: page)
+        _certificate = State(initialValue: original?.certificate ?? "")
+    }
+
+    private var draft: Cluster {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        let patterns = match.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let page = statusPage.trimmingCharacters(in: .whitespaces)
+        let path = certificate.trimmingCharacters(in: .whitespaces)
+        return Cluster(
+            name: name,
+            source: source,
+            // With no pattern, fall back to the name rather than matching the whole feed.
+            match: patterns.isEmpty && !name.isEmpty ? [name] : patterns,
+            statusPage: page.isEmpty ? nil : URL(string: page),
+            certificate: path.isEmpty ? nil : path
+        )
+    }
+
+    private var problem: String? {
+        store.validationError(for: draft, replacing: original?.name)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    TextField("Name", text: $name, prompt: Text("JUWELS"))
+                    Picker("Status source", selection: $source) {
+                        ForEach(Source.allCases) { source in
+                            Text(source.displayName).tag(source)
+                        }
+                    }
+                    .onChange(of: source) { old, new in
+                        // Follow the source's own page unless the user typed a different one.
+                        if statusPage.isEmpty || statusPage == old.defaultStatusPage?.absoluteString {
+                            statusPage = new.defaultStatusPage?.absoluteString ?? ""
+                        }
+                    }
+                } footer: {
+                    Text("Provides: \(source.summary).")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Section {
+                    TextField("Match", text: $match, prompt: Text(name.isEmpty ? "Same as name" : name))
+                } footer: {
+                    Text("Comma-separated, case-insensitive. \(source.matchHint)")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Section {
+                    TextField("Status page", text: $statusPage, prompt: Text("https://…"))
+                    LabeledContent("SSH certificate") {
+                        HStack {
+                            TextField("SSH certificate", text: $certificate, prompt: Text("Optional"))
+                                .labelsHidden()
+                            Button("Choose…", action: chooseCertificate)
+                        }
+                    }
+                } footer: {
+                    Text("The certificate's expiry is read on this Mac with ssh-keygen. Nothing is sent anywhere.")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .formStyle(.grouped)
+
+            Divider()
+
+            HStack {
+                if let problem, !name.isEmpty {
+                    Text(problem).font(.caption).foregroundStyle(.red)
+                }
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button(original == nil ? "Add" : "Save") {
+                    let cluster = draft
+                    Task { await store.saveCluster(cluster, replacing: original?.name) }
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(problem != nil)
+            }
+            .padding(12)
+        }
+        .frame(width: 460, height: 430)
+    }
+
+    private func chooseCertificate() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL.homeDirectory.appending(path: ".ssh")
+        panel.showsHiddenFiles = true
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose an SSH certificate (a file ending in -cert.pub)"
+        if panel.runModal() == .OK, let url = panel.url {
+            certificate = url.path.replacingOccurrences(of: URL.homeDirectory.path, with: "~")
+        }
+    }
+}
+
+// MARK: - Notifications
+
+struct NotificationsPane: View {
+    @Bindable var store: StatusStore
+    @State private var permission = Notifier.Permission.allowed
+
+    private var settings: Binding<NotificationPreferences> { $store.preferences.notifications }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Allow notifications", isOn: settings.enabled)
+                    .onChange(of: store.preferences.notifications.enabled) { _, enabled in
+                        guard enabled else { return }
+                        Task {
+                            await store.notifier.requestPermission()
+                            permission = await store.notifier.permission()
+                        }
+                    }
+                permissionNote
+            }
+
+            Section("Notify me about") {
+                ForEach(NotificationKind.allCases) { kind in
+                    Toggle(isOn: isOn(kind)) {
+                        Text(kind.title)
+                        Text(kind.detail)
+                    }
+                }
+                Picker("Warn before a certificate expires", selection: settings.certificateLeadMinutes) {
+                    Text("15 minutes").tag(15)
+                    Text("30 minutes").tag(30)
+                    Text("1 hour").tag(60)
+                    Text("2 hours").tag(120)
+                }
+                .disabled(store.preferences.notifications.disabledKinds.contains(.certificateExpiring))
+            }
+            .disabled(!store.preferences.notifications.enabled)
+
+            if !store.clusters.isEmpty {
+                Section("Clusters") {
+                    ForEach(store.clusters) { cluster in
+                        Toggle(cluster.name, isOn: isOn(cluster))
+                    }
+                }
+                .disabled(!store.preferences.notifications.enabled)
+            }
+
+            Section {
+                Button("Send Test Notification") { store.notifier.sendTest() }
+                    .disabled(permission != .allowed)
+            }
+        }
+        .formStyle(.grouped)
+        .task { permission = await store.notifier.permission() }
+    }
+
+    @ViewBuilder
+    private var permissionNote: some View {
+        switch permission {
+        case .denied:
+            HStack {
+                Label("Notifications for HPCBar are turned off in System Settings.", systemImage: "bell.slash")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Open System Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+        case .unavailable:
+            Text("Notifications are available when HPCBar runs as an app bundle.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        case .allowed, .notAsked:
+            EmptyView()
+        }
+    }
+
+    private func isOn(_ kind: NotificationKind) -> Binding<Bool> {
+        Binding {
+            !store.preferences.notifications.disabledKinds.contains(kind)
+        } set: { enabled in
+            if enabled {
+                store.preferences.notifications.disabledKinds.remove(kind)
+            } else {
+                store.preferences.notifications.disabledKinds.insert(kind)
+            }
+        }
+    }
+
+    private func isOn(_ cluster: Cluster) -> Binding<Bool> {
+        Binding {
+            !store.preferences.notifications.mutedClusters.contains(cluster.name)
+        } set: { enabled in
+            if enabled {
+                store.preferences.notifications.mutedClusters.remove(cluster.name)
+            } else {
+                store.preferences.notifications.mutedClusters.insert(cluster.name)
+            }
+        }
+    }
+}
+
+// MARK: - About
+
+struct AboutPane: View {
+    let store: StatusStore
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        guard let short = info?["CFBundleShortVersionString"] as? String else { return "Development build" }
+        let build = info?["CFBundleVersion"] as? String
+        return build.map { "Version \(short) (\($0))" } ?? "Version \(short)"
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "server.rack")
+                .font(.system(size: 44, weight: .light))
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+                .padding(.top, 20)
+
+            VStack(spacing: 4) {
+                Text("HPCBar").font(.title2.bold())
+                Text(version).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+            }
+
+            Text("The status of your HPC clusters, in the menu bar.")
+                .multilineTextAlignment(.center)
+
+            Form {
+                Section("Status sources") {
+                    ForEach(Source.allCases) { source in
+                        LabeledContent {
+                            if let page = source.defaultStatusPage {
+                                Link(page.host() ?? page.absoluteString, destination: page)
+                            }
+                        } label: {
+                            Text(source.displayName)
+                            Text(source.summary)
+                        }
+                    }
+                }
+                Section {
+                    Text("HPCBar only reads these public pages. It never logs in to a cluster, and nothing about you or your Mac is sent anywhere.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button("Show Data Folder in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([store.storage.directory])
+                    }
+                } header: {
+                    Text("Privacy")
+                }
+            }
+            .formStyle(.grouped)
+        }
+    }
+}

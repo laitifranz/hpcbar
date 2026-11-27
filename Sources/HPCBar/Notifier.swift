@@ -2,62 +2,62 @@ import Foundation
 import HPCBarCore
 import UserNotifications
 
-/// Posts a notification when something changed between two refreshes.
+/// Delivers the events `StatusDiff` produces, subject to the user's preferences.
 @MainActor
 final class Notifier {
-    /// Notifications need a real app bundle; `swift run` has none.
-    private let enabled = Bundle.main.bundleIdentifier != nil
+    enum Permission {
+        case allowed, denied, notAsked
+        /// `swift run` has no app bundle, and notifications need one.
+        case unavailable
+    }
+
+    private let available: Bool
     private var warnedCertificates: Set<String> = []
-    private let certificateWarning: TimeInterval = 3600
 
-    init() {
-        guard enabled else { return }
-        Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+    init(available: Bool = Bundle.main.bundleIdentifier != nil) {
+        self.available = available
     }
 
-    func statusChanged(for cluster: Cluster, from old: ClusterStatus?, to new: ClusterStatus) {
-        // No previous status means first launch: stay quiet.
-        guard let old else { return }
-
-        let before = old.health ?? .ok
-        if let after = new.health, after > before {
-            let affected = new.services.filter { $0.health > .ok }.map(\.name).joined(separator: ", ")
-            post(title: "\(cluster.name): \(after.label)", body: affected)
-        } else if before > .ok, new.health == .ok {
-            post(title: "\(cluster.name) is operational again", body: "")
-        }
-
-        let knownMaintenances = Set(old.maintenances.map(\.id))
-        for maintenance in new.maintenances where !knownMaintenances.contains(maintenance.id) {
-            post(
-                title: "\(cluster.name): maintenance scheduled",
-                body: "\(maintenance.title) — \(maintenance.start.formatted(date: .abbreviated, time: .shortened))"
-            )
-        }
-
-        let knownNews = Set(old.news.map(\.id))
-        for item in new.news where !knownNews.contains(item.id) {
-            post(title: "\(cluster.name): \(item.title)", body: item.body)
+    func permission() async -> Permission {
+        guard available else { return .unavailable }
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .denied: return .denied
+        case .notDetermined: return .notAsked
+        default: return .allowed
         }
     }
 
-    func certificatesChecked(_ certificates: [String: CertificateValidity], now: Date) {
+    /// Shows the system permission prompt the first time it is called.
+    func requestPermission() async {
+        guard available else { return }
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    }
+
+    func deliver(_ events: [NotificationEvent], preferences: NotificationPreferences) {
+        for event in events where preferences.allows(event) {
+            post(title: event.title, body: event.body)
+        }
+    }
+
+    /// Warns once per certificate; the warning re-arms after the certificate is renewed.
+    func certificatesChecked(_ certificates: [String: CertificateValidity], now: Date, preferences: NotificationPreferences) {
+        let leadTime = TimeInterval(preferences.certificateLeadMinutes) * 60
         for (name, validity) in certificates {
-            guard case .until(let expiry) = validity else { continue }
-            let remaining = expiry.timeIntervalSince(now)
-            if remaining > certificateWarning {
-                warnedCertificates.remove(name)  // renewed
-            } else if remaining > 0, warnedCertificates.insert(name).inserted {
-                post(
-                    title: "\(name): SSH certificate expires soon",
-                    body: "Valid until \(expiry.formatted(date: .omitted, time: .shortened))."
-                )
+            let event = StatusDiff.certificateEvent(cluster: name, validity: validity, now: now, leadTime: leadTime)
+            if let event {
+                if warnedCertificates.insert(name).inserted { deliver([event], preferences: preferences) }
+            } else if case .until(let expiry) = validity, expiry > now {
+                warnedCertificates.remove(name)
             }
         }
     }
 
+    func sendTest() {
+        post(title: "HPCBar test notification", body: "Notifications are working.")
+    }
+
     private func post(title: String, body: String) {
-        guard enabled else { return }
+        guard available else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body

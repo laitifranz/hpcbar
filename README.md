@@ -20,26 +20,31 @@ Run the tests (they use saved responses, never the network):
 swift test
 ```
 
-## Clusters
+## Settings
 
-Clusters live in `~/Library/Application Support/HPCBar/clusters.json`, created with defaults on
-first launch. Use **More → Edit Clusters…** in the menu, then **Reload Clusters**.
+Open **More → Settings…** in the menu (⌘,).
 
-```json
-{
-  "name": "JUPITER",
-  "source": "jsc",
-  "match": ["JUPITER"],
-  "statusPage": "https://status.jsc.fz-juelich.de/",
-  "certificate": "~/.ssh/id_example-cert.pub"
-}
-```
+- **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), whether the
+  menu lists individual services.
+- **Clusters**: add, edit, remove and reorder clusters.
+- **Notifications**: a master switch, one switch per kind of event (incidents, recovery, new
+  maintenance, announcements, certificate expiry), one switch per cluster, and how early to warn
+  about an expiring certificate.
+- **About**: version, status sources, privacy.
 
-- `source`: which feed to read (table below).
-- `match`: case-insensitive substrings that select the services, announcements or events belonging
-  to this cluster. Several clusters can share one source; the feed is still requested once.
-- `certificate` (optional): an SSH certificate whose expiry is shown. Read locally with
-  `ssh-keygen -L`.
+Everything is stored as plain JSON in `~/Library/Application Support/HPCBar/`: `clusters.json`,
+`settings.json` and `cache.json`. Hand edits to `clusters.json` are picked up with
+**Clusters → More → Reload from Disk**.
+
+A cluster has:
+
+- a **name**;
+- a **status source** (table below);
+- **match** patterns: case-insensitive substrings that select the services, announcements or
+  events belonging to this cluster. Several clusters can share one source; the feed is still
+  requested once;
+- optionally a **status page** to open from the menu, and an **SSH certificate** whose expiry is
+  shown. The certificate is read locally with `ssh-keygen -L`.
 
 | `source` | Feed | Provides |
 |---|---|---|
@@ -51,15 +56,20 @@ first launch. Use **More → Edit Clusters…** in the menu, then **Reload Clust
 
 All network access goes through `RefreshPolicy`:
 
-- each feed is requested at most every 15 minutes;
+- each feed is requested at most once per interval (15 minutes by default, never below 10);
 - the refresh button is limited to one request per feed every 2 minutes;
 - consecutive failures double the wait, up to 2 hours;
-- the last result is cached on disk, so relaunching does not trigger new requests.
+- the last result is cached on disk, so relaunching does not trigger new requests;
+- adding or editing a cluster re-reads the feed already in memory instead of requesting it again.
 
 ## Layout
 
 - `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, storage. No UI.
 - `Sources/HPCBar`: the SwiftUI menu bar app (`StatusStore` owns all state and requests).
-- `Tests/HPCBarCoreTests`: parser and policy tests against saved feed responses.
+- `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
+- `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with a fake feed.
+
+`build/HPCBar.app/Contents/MacOS/HPCBar --snapshot <folder>` renders the menu and every settings
+pane to PNG files from cached data, for checking layout changes.
 
 To add a feed: add a case to `Source`, write a `StatusProvider`, save a sample response as a fixture.
