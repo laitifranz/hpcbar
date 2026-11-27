@@ -35,7 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         appItem.submenu = NSMenu()
-        appItem.submenu?.addItem(withTitle: "Quit HPCBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu?.addItem(
+            withTitle: "Quit HPCBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
@@ -85,11 +86,12 @@ final class StatusItemController: NSObject {
 
     private func show() {
         guard let button = item.button else { return }
-        let host = NSHostingController(rootView: MenuView(store: store) { [weak self] in
-            guard let self else { return }
-            popover.performClose(nil)
-            SettingsWindow.show(store: store)
-        })
+        let host = NSHostingController(
+            rootView: MenuView(store: store) { [weak self] in
+                guard let self else { return }
+                popover.performClose(nil)
+                SettingsWindow.show(store: store)
+            })
         host.sizingOptions = [.preferredContentSize]
         popover.contentViewController = host
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -112,10 +114,12 @@ final class StatusItemController: NSObject {
         button.image = content.image
         button.appearsDisabled = content.isPaused
         button.imagePosition = content.text.isEmpty ? .imageOnly : .imageLeading
-        button.attributedTitle = NSAttributedString(string: content.text, attributes: [
-            .font: MenuBarContent.font,
-            .foregroundColor: content.textIsStale ? NSColor.secondaryLabelColor : NSColor.labelColor,
-        ])
+        button.attributedTitle = NSAttributedString(
+            string: content.text,
+            attributes: [
+                .font: MenuBarContent.font,
+                .foregroundColor: content.textIsStale ? NSColor.secondaryLabelColor : NSColor.labelColor,
+            ])
     }
 }
 

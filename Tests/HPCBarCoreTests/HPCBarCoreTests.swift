@@ -129,11 +129,11 @@ private func date(_ string: String) -> Date {
 
     @Test func parsesExpiry() {
         let output = """
-        /tmp/id-cert.pub:
-                Type: ssh-ed25519-cert-v01@openssh.com user certificate
-                Valid: from 2026-11-27T09:12:00 to 2026-11-27T21:13:00
-                Principals:
-        """
+            /tmp/id-cert.pub:
+                    Type: ssh-ed25519-cert-v01@openssh.com user certificate
+                    Valid: from 2026-11-27T09:12:00 to 2026-11-27T21:13:00
+                    Principals:
+            """
         #expect(CertificateInspector.parseValidity(output, timeZone: utc) == .until(date("2026-11-27T21:13:00Z")))
     }
 
@@ -193,14 +193,16 @@ private func date(_ string: String) -> Date {
         let worse = StatusDiff.events(for: cluster, from: status(.ok), to: status(.major))
         #expect(worse.map(\.kind) == [.healthWorsened])
         #expect(worse.first?.body == "JUPITER Cluster")
-        #expect(StatusDiff.events(for: cluster, from: status(.major), to: status(.ok)).map(\.kind) == [.healthRecovered])
+        #expect(
+            StatusDiff.events(for: cluster, from: status(.major), to: status(.ok)).map(\.kind) == [.healthRecovered])
         // Improving without being fully operational is not a recovery.
         #expect(StatusDiff.events(for: cluster, from: status(.down), to: status(.degraded)).isEmpty)
     }
 
     @Test func newMaintenanceAndNewsAreReportedOnce() {
         let item = NewsItem(title: "Login nodes rebooted", body: "Details", date: now)
-        let events = StatusDiff.events(for: cluster, from: status(.ok), to: status(.ok, maintenances: [maintenance], news: [item]))
+        let events = StatusDiff.events(
+            for: cluster, from: status(.ok), to: status(.ok, maintenances: [maintenance], news: [item]))
         #expect(events.map(\.kind) == [.maintenanceScheduled, .announcement])
         #expect(events.allSatisfy { $0.cluster == "JUPITER" })
     }
@@ -286,16 +288,16 @@ private func date(_ string: String) -> Date {
     let utc = TimeZone(identifier: "UTC")!
     // Sample in the format HPCBar asks squeue for, wrapped in what a login profile might print.
     let output = """
-    Welcome to the login node. Disk quota: 12% used.
+        Welcome to the login node. Disk quota: 12% used.
 
-    @@HPCBAR-BEGIN@@
-    812345|PENDING|gpu|2-00:00:00|2026-11-27T18:30:00|Priority|sweep|lr=1e-4
-    812300|RUNNING|booster|1-02:03:04|2026-11-27T08:00:00|None|train-large
-    812301_[4-9]|PENDING|booster|12:00:00|N/A|JobArrayTaskLimit|array
-    812299|RUNNING|devel|0:30|2026-11-27T11:59:00|None|debug
-    812200|SUSPENDED|batch|5:00:00|2026-11-27T07:00:00|None|paused
-    @@HPCBAR-END@@
-    """
+        @@HPCBAR-BEGIN@@
+        812345|PENDING|gpu|2-00:00:00|2026-11-27T18:30:00|Priority|sweep|lr=1e-4
+        812300|RUNNING|booster|1-02:03:04|2026-11-27T08:00:00|None|train-large
+        812301_[4-9]|PENDING|booster|12:00:00|N/A|JobArrayTaskLimit|array
+        812299|RUNNING|devel|0:30|2026-11-27T11:59:00|None|debug
+        812200|SUSPENDED|batch|5:00:00|2026-11-27T07:00:00|None|paused
+        @@HPCBAR-END@@
+        """
 
     @Test func parsesJobsAndIgnoresLoginNoise() throws {
         let jobs = try Slurm.parseJobs(output, now: now, timeZone: utc)
@@ -325,7 +327,9 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func missingEndMarkerMeansSqueueFailed() {
-        #expect(throws: SSHError.self) { try Slurm.parseJobs("@@HPCBAR-BEGIN@@\n1|RUNNING|a|1:00|N/A|None|x\n", now: now) }
+        #expect(throws: SSHError.self) {
+            try Slurm.parseJobs("@@HPCBAR-BEGIN@@\n1|RUNNING|a|1:00|N/A|None|x\n", now: now)
+        }
         #expect(throws: SSHError.self) { try Slurm.parseJobs("", now: now) }
     }
 
@@ -379,21 +383,27 @@ private func date(_ string: String) -> Date {
 
     @Test func picksOnlyCertificatesFromTheAgentListing() {
         let listing = """
-        ssh-ed25519 AAAAC3Nza plain-key
-        ssh-ed25519-cert-v01@openssh.com AAAAIHNza user@example.org
-        ecdsa-sha2-nistp256-cert-v01@openssh.com AAAAKGVjZ other
-        The agent has no identities.
-        """
+            ssh-ed25519 AAAAC3Nza plain-key
+            ssh-ed25519-cert-v01@openssh.com AAAAIHNza user@example.org
+            ecdsa-sha2-nistp256-cert-v01@openssh.com AAAAKGVjZ other
+            The agent has no identities.
+            """
         #expect(CertificateInspector.certificateLines(inAgentListing: listing).count == 2)
     }
 
     @Test func choosesTheLongestLivedMatchingCertificate() {
-        let cineca = "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-27T08:00:00 to 2026-11-27T20:00:00"
-        let stale = "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-26T08:00:00 to 2026-11-26T20:00:00"
+        let cineca =
+            "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-27T08:00:00 to 2026-11-27T20:00:00"
+        let stale =
+            "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-26T08:00:00 to 2026-11-26T20:00:00"
         let other = "Key ID: \"someone\"\n Valid: from 2026-11-27T08:00:00 to 2026-11-28T23:00:00"
         let all = [stale, cineca, other]
-        #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "CINECA") == CertificateInspector.parseValidity(cineca))
-        #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "") == CertificateInspector.parseValidity(other))
+        #expect(
+            CertificateInspector.bestValidity(amongDescriptions: all, matching: "CINECA")
+                == CertificateInspector.parseValidity(cineca))
+        #expect(
+            CertificateInspector.bestValidity(amongDescriptions: all, matching: "")
+                == CertificateInspector.parseValidity(other))
         #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "lumi") == nil)
     }
 }
@@ -417,7 +427,8 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func sshHostRoundTrips() throws {
-        let cluster = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
+        let cluster = Cluster(
+            name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
         #expect(try JSONDecoder().decode(Cluster.self, from: JSONEncoder().encode(cluster)) == cluster)
     }
 }
@@ -439,7 +450,8 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func handEditsAreClampedToTheOfferedRange() throws {
-        let json = #"{"manualRefreshSeconds": 1, "jobs": {"checkMinutes": 0, "certificateMarginMinutes": -5, "listedJobs": 500, "connectTimeoutSeconds": 900}}"#
+        let json =
+            #"{"manualRefreshSeconds": 1, "jobs": {"checkMinutes": 0, "certificateMarginMinutes": -5, "listedJobs": 500, "connectTimeoutSeconds": 900}}"#
         let decoded = try JSONDecoder().decode(Preferences.self, from: Data(json.utf8))
         #expect(decoded.manualRefreshSeconds == 30)
         #expect(decoded.jobs.checkMinutes == 2)
@@ -462,11 +474,17 @@ private func date(_ string: String) -> Date {
 }
 
 @Suite struct MenuBarStateTests {
-    private func status(_ health: Health?, maintenance: (start: TimeInterval, end: TimeInterval?)? = nil) -> ClusterStatus {
+    private func status(_ health: Health?, maintenance: (start: TimeInterval, end: TimeInterval?)? = nil)
+        -> ClusterStatus
+    {
         ClusterStatus(
             services: health.map { [ServiceStatus(name: "Cluster", health: $0)] } ?? [],
             maintenances: maintenance.map {
-                [Maintenance(title: "Maintenance", start: now.addingTimeInterval($0.start), end: $0.end.map(now.addingTimeInterval))]
+                [
+                    Maintenance(
+                        title: "Maintenance", start: now.addingTimeInterval($0.start),
+                        end: $0.end.map(now.addingTimeInterval))
+                ]
             } ?? [],
             fetchedAt: now
         )
@@ -532,7 +550,8 @@ private func date(_ string: String) -> Date {
     @Test func templateTokens() {
         let rendered = MenuBarText.render("{worst}: {status} ({problems}/{clusters}) {cert}", values: values, now: now)
         #expect(rendered == "JUWELS: Major incident (2/3) 1h 40m")
-        #expect(MenuBarText.render("{running}/{pending} {worst} {cert}", values: MenuBarValues(), now: now) == "–/– – –")
+        #expect(
+            MenuBarText.render("{running}/{pending} {worst} {cert}", values: MenuBarValues(), now: now) == "–/– – –")
         #expect(MenuBarText.render("{runing} jobs", values: values, now: now) == "{runing} jobs")
     }
 

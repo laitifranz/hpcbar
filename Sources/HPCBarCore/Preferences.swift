@@ -135,7 +135,8 @@ public struct Preferences: Codable, Sendable, Equatable {
         let manual = try values.decodeIfPresent(Int.self, forKey: .manualRefreshSeconds) ?? 120
         manualRefreshSeconds = max(manual, Self.manualRefreshChoices[0])
         jobs = try values.decodeIfPresent(JobPreferences.self, forKey: .jobs) ?? JobPreferences()
-        notifications = try values.decodeIfPresent(NotificationPreferences.self, forKey: .notifications)
+        notifications =
+            try values.decodeIfPresent(NotificationPreferences.self, forKey: .notifications)
             ?? NotificationPreferences()
     }
 
@@ -159,7 +160,9 @@ public struct Preferences: Codable, Sendable, Equatable {
 
 /// Works out what is worth telling the user after a refresh.
 public enum StatusDiff {
-    public static func events(for cluster: Cluster, from old: ClusterStatus?, to new: ClusterStatus) -> [NotificationEvent] {
+    public static func events(for cluster: Cluster, from old: ClusterStatus?, to new: ClusterStatus)
+        -> [NotificationEvent]
+    {
         // No previous status means first launch or a newly added cluster: stay quiet.
         guard let old else { return [] }
         var events: [NotificationEvent] = []
@@ -167,29 +170,34 @@ public enum StatusDiff {
         let before = old.health ?? .ok
         if let after = new.health, after > before {
             let affected = new.services.filter { $0.health > .ok }.map(\.name).joined(separator: ", ")
-            events.append(.init(
-                kind: .healthWorsened, cluster: cluster.name, title: "\(cluster.name): \(after.label)", body: affected
-            ))
+            events.append(
+                .init(
+                    kind: .healthWorsened, cluster: cluster.name, title: "\(cluster.name): \(after.label)",
+                    body: affected
+                ))
         } else if before > .ok, new.health == .ok {
-            events.append(.init(
-                kind: .healthRecovered, cluster: cluster.name, title: "\(cluster.name) is operational again"
-            ))
+            events.append(
+                .init(
+                    kind: .healthRecovered, cluster: cluster.name, title: "\(cluster.name) is operational again"
+                ))
         }
 
         let knownMaintenances = Set(old.maintenances.map(\.id))
         for maintenance in new.maintenances where !knownMaintenances.contains(maintenance.id) {
-            events.append(.init(
-                kind: .maintenanceScheduled, cluster: cluster.name,
-                title: "\(cluster.name): maintenance scheduled",
-                body: "\(maintenance.title) — \(maintenance.start.formatted(date: .abbreviated, time: .shortened))"
-            ))
+            events.append(
+                .init(
+                    kind: .maintenanceScheduled, cluster: cluster.name,
+                    title: "\(cluster.name): maintenance scheduled",
+                    body: "\(maintenance.title) — \(maintenance.start.formatted(date: .abbreviated, time: .shortened))"
+                ))
         }
 
         let knownNews = Set(old.news.map(\.id))
         for item in new.news where !knownNews.contains(item.id) {
-            events.append(.init(
-                kind: .announcement, cluster: cluster.name, title: "\(cluster.name): \(item.title)", body: item.body
-            ))
+            events.append(
+                .init(
+                    kind: .announcement, cluster: cluster.name, title: "\(cluster.name): \(item.title)", body: item.body
+                ))
         }
         return events
     }

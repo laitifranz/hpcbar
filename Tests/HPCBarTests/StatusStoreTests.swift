@@ -10,10 +10,11 @@ private actor FakeFeed {
     func data(for source: Source) throws -> Data {
         requests.append(source)
         guard source == .jsc else { throw FeedError(message: "offline") }
-        return Data("""
-        [{"name": "JUPITER Cluster", "health": 0, "next_maintenance": ""},
-         {"name": "JUWELS Cluster", "health": 50, "next_maintenance": ""}]
-        """.utf8)
+        return Data(
+            """
+            [{"name": "JUPITER Cluster", "health": 0, "next_maintenance": ""},
+             {"name": "JUWELS Cluster", "health": 50, "next_maintenance": ""}]
+            """.utf8)
     }
 }
 
@@ -147,7 +148,8 @@ private actor FakeFeed {
 /// Records SSH commands instead of opening connections.
 private actor FakeSSH {
     private(set) var calls: [String] = []
-    var output = "@@HPCBAR-BEGIN@@\n1|RUNNING|gpu|1:00:00|N/A|None|train\n2|PENDING|gpu|2:00:00|N/A|Priority|eval\n@@HPCBAR-END@@\n"
+    var output =
+        "@@HPCBAR-BEGIN@@\n1|RUNNING|gpu|1:00:00|N/A|None|train\n2|PENDING|gpu|2:00:00|N/A|Priority|eval\n@@HPCBAR-END@@\n"
 
     func run(host: String) throws -> String {
         calls.append(host)
@@ -214,7 +216,9 @@ private actor FakeSSH {
     @Test func clustersWithoutAHostOrHiddenAreSkipped() async throws {
         var hidden = cluster("Leonardo", host: "leonardo")
         hidden.isEnabled = false
-        let store = try makeStore(clusters: [cluster("JUPITER", host: nil), hidden, cluster("Arrhenius", host: "arrhenius")])
+        let store = try makeStore(clusters: [
+            cluster("JUPITER", host: nil), hidden, cluster("Arrhenius", host: "arrhenius"),
+        ])
         await store.refreshJobs(manual: false)
         #expect(await ssh.calls == ["arrhenius"])
     }

@@ -10,7 +10,9 @@ public struct RefreshPolicy: Sendable, Equatable {
     /// Upper bound for the back-off applied after consecutive failures.
     public var maxBackoff: TimeInterval
 
-    public init(interval: TimeInterval = 15 * 60, manualMinimum: TimeInterval = 2 * 60, maxBackoff: TimeInterval = 2 * 3600) {
+    public init(
+        interval: TimeInterval = 15 * 60, manualMinimum: TimeInterval = 2 * 60, maxBackoff: TimeInterval = 2 * 3600
+    ) {
         self.interval = interval
         self.manualMinimum = manualMinimum
         self.maxBackoff = maxBackoff

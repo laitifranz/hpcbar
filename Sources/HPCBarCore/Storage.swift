@@ -27,7 +27,8 @@ public struct Storage: Sendable {
     public let directory: URL
 
     public init(directory: URL? = nil) {
-        self.directory = directory
+        self.directory =
+            directory
             ?? URL.applicationSupportDirectory.appending(path: "HPCBar", directoryHint: .isDirectory)
     }
 
@@ -53,7 +54,7 @@ public struct Storage: Sendable {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: preferencesURL),
-              let preferences = try? decoder.decode(Preferences.self, from: data)
+            let preferences = try? decoder.decode(Preferences.self, from: data)
         else { return Preferences() }
         return preferences
     }

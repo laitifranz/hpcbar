@@ -39,7 +39,8 @@ enum DevTools {
         let paneSize = CGSize(width: 520, height: 460)
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu.png"))
         write(GeneralPane(store: store), size: paneSize, to: folder.appending(path: "general.png"))
-        write(MenuBarPane(store: store), size: CGSize(width: 520, height: 520), to: folder.appending(path: "menubar.png"))
+        write(
+            MenuBarPane(store: store), size: CGSize(width: 520, height: 520), to: folder.appending(path: "menubar.png"))
         write(ClustersPane(store: store), size: paneSize, to: folder.appending(path: "clusters.png"))
         write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
         write(JobsPane(store: store), size: CGSize(width: 520, height: 480), to: folder.appending(path: "jobs.png"))
@@ -55,20 +56,21 @@ enum DevTools {
         let storage = Storage(directory: directory)
         try? storage.saveClusters([
             Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
-            Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
+            Cluster(
+                name: "Leonardo", source: .cineca, match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
             Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], sshHost: "arrhenius"),
             Cluster(name: "Lab cluster", source: .jobsOnly, match: [], sshHost: "lab"),
         ])
         let sample = """
-        @@HPCBAR-BEGIN@@
-        1|RUNNING|booster|05:12:00|N/A|None|train-vit-large-patch14-run3
-        2|RUNNING|booster|00:42:10|N/A|None|eval
-        3|PENDING|booster|12:00:00|N/A|Priority|sweep-lr
-        4|PENDING|booster|12:00:00|N/A|Resources|sweep-wd
-        5|PENDING|booster|12:00:00|N/A|Resources|sweep-bs
-        6|PENDING|booster|12:00:00|N/A|Resources|sweep-seed
-        @@HPCBAR-END@@
-        """
+            @@HPCBAR-BEGIN@@
+            1|RUNNING|booster|05:12:00|N/A|None|train-vit-large-patch14-run3
+            2|RUNNING|booster|00:42:10|N/A|None|eval
+            3|PENDING|booster|12:00:00|N/A|Priority|sweep-lr
+            4|PENDING|booster|12:00:00|N/A|Resources|sweep-wd
+            5|PENDING|booster|12:00:00|N/A|Resources|sweep-bs
+            6|PENDING|booster|12:00:00|N/A|Resources|sweep-seed
+            @@HPCBAR-END@@
+            """
         let store = StatusStore(
             storage: storage, notifier: Notifier(available: false),
             fetch: { _ in throw FeedError(message: "sample data") },
@@ -100,7 +102,7 @@ enum DevTools {
         RunLoop.main.run(until: Date().addingTimeInterval(0.6))
         defer { window.close() }
         guard let frame = window.contentView?.superview,
-              let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)
+            let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)
         else { return }
         frame.cacheDisplay(in: frame.bounds, to: bitmap)
         try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
@@ -135,7 +137,9 @@ enum DevTools {
             @MainActor func pause() async { try? await Task.sleep(for: .seconds(0.8)) }
             @MainActor func report(_ label: String) {
                 let size = controller.popover.contentViewController?.view.frame.size ?? .zero
-                print("\(label): \(store.visibleClusters.count) visible, popover shown=\(controller.popover.isShown) \(Int(size.width))x\(Int(size.height))")
+                print(
+                    "\(label): \(store.visibleClusters.count) visible, popover shown=\(controller.popover.isShown) \(Int(size.width))x\(Int(size.height))"
+                )
             }
             let names = store.clusters.map(\.name)
             for name in names { await store.setCluster(named: name, enabled: true) }

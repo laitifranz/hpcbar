@@ -25,9 +25,12 @@ struct MenuView: View {
                     .font(.callout)
             }
             if store.visibleClusters.isEmpty {
-                Text(store.clusters.isEmpty ? "No clusters yet. Add one in Settings." : "All clusters are hidden. Show one in Settings.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                Text(
+                    store.clusters.isEmpty
+                        ? "No clusters yet. Add one in Settings." : "All clusters are hidden. Show one in Settings."
+                )
+                .font(.callout)
+                .foregroundStyle(.secondary)
             }
             ForEach(store.visibleClusters) { cluster in
                 ClusterCard(
@@ -75,7 +78,9 @@ struct MenuView: View {
                 }
             }
             .disabled(store.isPaused || store.isRefreshing || store.isRefreshingJobs)
-            .help("Each feed and each login node is contacted at most once every \(duration(seconds: store.preferences.manualRefreshSeconds))")
+            .help(
+                "Each feed and each login node is contacted at most once every \(duration(seconds: store.preferences.manualRefreshSeconds))"
+            )
 
             Menu("More", systemImage: "ellipsis.circle") {
                 if store.isPaused {

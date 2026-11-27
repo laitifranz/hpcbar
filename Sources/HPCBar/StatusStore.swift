@@ -54,11 +54,12 @@ final class StatusStore {
     ) {
         self.storage = storage
         self.notifier = notifier
-        self.runSSH = runSSH ?? { host, command, connectTimeout in
-            try await Task.detached {
-                try SSH.run(host: host, command: command, connectTimeout: connectTimeout)
-            }.value
-        }
+        self.runSSH =
+            runSSH ?? { host, command, connectTimeout in
+                try await Task.detached {
+                    try SSH.run(host: host, command: command, connectTimeout: connectTimeout)
+                }.value
+            }
         self.inspectCertificate = inspectCertificate
         let client = FeedClient()
         self.fetch = fetch ?? { try await client.data(for: $0) }
@@ -311,7 +312,9 @@ final class StatusStore {
     }
 
     func setCluster(named name: String, enabled: Bool) async {
-        guard let index = clusters.firstIndex(where: { $0.name == name }), clusters[index].isEnabled != enabled else { return }
+        guard let index = clusters.firstIndex(where: { $0.name == name }), clusters[index].isEnabled != enabled else {
+            return
+        }
         clusters[index].isEnabled = enabled
         await clustersChanged(save: true)
     }

@@ -48,9 +48,11 @@ public enum CertificateInspector {
     }
 
     /// Picks the longest-lived certificate whose `ssh-keygen -L` description contains `pattern`.
-    static func bestValidity(amongDescriptions descriptions: [String], matching pattern: String) -> CertificateValidity? {
+    static func bestValidity(amongDescriptions descriptions: [String], matching pattern: String) -> CertificateValidity?
+    {
         let pattern = pattern.trimmingCharacters(in: .whitespaces)
-        return descriptions
+        return
+            descriptions
             .filter { pattern.isEmpty || $0.localizedCaseInsensitiveContains(pattern) }
             .compactMap { parseValidity($0) }
             .max { lhs, rhs in

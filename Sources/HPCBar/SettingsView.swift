@@ -67,15 +67,19 @@ struct GeneralPane: View {
             } header: {
                 Text("Updates")
             } footer: {
-                Text("Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours.")
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(
+                    "Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours."
+                )
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section("Menu") {
                 Toggle(isOn: $store.preferences.showServices) {
                     Text("List each part of a cluster")
-                    Text("For example JUPITER Booster and JUPITER Cluster on separate rows. When off, a cluster shows only its worst status.")
+                    Text(
+                        "For example JUPITER Booster and JUPITER Cluster on separate rows. When off, a cluster shows only its worst status."
+                    )
                 }
             }
         }
@@ -117,11 +121,13 @@ struct ClustersPane: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(cluster.name)
-                            Text(cluster.source.hasFeed
-                                ? "\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))"
-                                : "Jobs only · \(cluster.sshHost ?? "no SSH host")")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            Text(
+                                cluster.source.hasFeed
+                                    ? "\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))"
+                                    : "Jobs only · \(cluster.sshHost ?? "no SSH host")"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         }
                         .opacity(cluster.isEnabled ? 1 : 0.5)
                         Spacer()
@@ -129,7 +135,9 @@ struct ClustersPane: View {
                             .toggleStyle(.switch)
                             .controlSize(.mini)
                             .labelsHidden()
-                            .help(cluster.isEnabled ? "Shown in the menu" : "Hidden: not shown, checked or notified about")
+                            .help(
+                                cluster.isEnabled ? "Shown in the menu" : "Hidden: not shown, checked or notified about"
+                            )
                     }
                     .padding(.vertical, 2)
                     .tag(cluster.name)
@@ -239,7 +247,8 @@ struct ClusterEditor: View {
         _name = State(initialValue: original?.name ?? "")
         _source = State(initialValue: source)
         _match = State(initialValue: original?.match.joined(separator: ", ") ?? "")
-        let page = original.map { $0.statusPage?.absoluteString ?? "" } ?? source.defaultStatusPage?.absoluteString ?? ""
+        let page =
+            original.map { $0.statusPage?.absoluteString ?? "" } ?? source.defaultStatusPage?.absoluteString ?? ""
         _statusPage = State(initialValue: page)
         _certificate = State(initialValue: original?.certificate ?? "")
         _isEnabled = State(initialValue: original?.isEnabled ?? true)
@@ -287,9 +296,12 @@ struct ClusterEditor: View {
                         }
                     }
                 } footer: {
-                    Text(source.hasFeed ? "Provides: \(source.summary)." : "\(source.summary). Give it an SSH host below.")
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(
+                        source.hasFeed
+                            ? "Provides: \(source.summary)." : "\(source.summary). Give it an SSH host below."
+                    )
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if source.hasFeed {
@@ -316,9 +328,11 @@ struct ClusterEditor: View {
                         }
                     }
                 } footer: {
-                    Text("A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere.")
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(
+                        "A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere."
+                    )
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 Section {
@@ -326,9 +340,11 @@ struct ClusterEditor: View {
                 } header: {
                     Text("Jobs")
                 } footer: {
-                    Text("With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs.")
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(
+                        "With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs."
+                    )
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .formStyle(.grouped)
@@ -396,17 +412,20 @@ struct JobsPane: View {
             } header: {
                 Text("Login nodes")
             } footer: {
-                Text(hostCount == 0
-                    ? "No cluster has an SSH host yet. Add one in Clusters to see your jobs."
-                    : "Used by \(hostCount) cluster\(hostCount == 1 ? "" : "s") with an SSH host. After a failed check the wait doubles, up to 1 hour.")
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(
+                    hostCount == 0
+                        ? "No cluster has an SSH host yet. Add one in Clusters to see your jobs."
+                        : "Used by \(hostCount) cluster\(hostCount == 1 ? "" : "s") with an SSH host. After a failed check the wait doubles, up to 1 hour."
+                )
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section {
                 Picker(selection: jobs.certificateMarginMinutes) {
                     ForEach(JobPreferences.certificateMarginChoices, id: \.self) { minutes in
-                        Text(minutes == 0 ? "It has not expired" : "\(duration(seconds: minutes * 60)) are left").tag(minutes)
+                        Text(minutes == 0 ? "It has not expired" : "\(duration(seconds: minutes * 60)) are left").tag(
+                            minutes)
                     }
                 } label: {
                     Text("Connect only while")
@@ -439,9 +458,11 @@ struct JobsPane: View {
 
     private var marginNote: String {
         if store.preferences.jobs.certificateMarginMinutes < 120 {
-            return "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects."
+            return
+                "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects."
         }
-        return "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in."
+        return
+            "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in."
     }
 }
 
@@ -623,9 +644,11 @@ struct AboutPane: View {
                     }
                 }
                 Section {
-                    Text("HPCBar reads these public pages. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "HPCBar reads these public pages. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else."
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                     Button("Show Data Folder in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([store.storage.directory])
                     }

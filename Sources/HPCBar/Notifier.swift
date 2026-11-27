@@ -40,7 +40,9 @@ final class Notifier {
     }
 
     /// Warns once per certificate; the warning re-arms after the certificate is renewed.
-    func certificatesChecked(_ certificates: [String: CertificateValidity], now: Date, preferences: NotificationPreferences) {
+    func certificatesChecked(
+        _ certificates: [String: CertificateValidity], now: Date, preferences: NotificationPreferences
+    ) {
         let leadTime = TimeInterval(preferences.certificateLeadMinutes) * 60
         for (name, validity) in certificates {
             let event = StatusDiff.certificateEvent(cluster: name, validity: validity, now: now, leadTime: leadTime)

@@ -60,7 +60,7 @@ public enum Slurm {
     public static func parseJobs(_ output: String, now: Date, timeZone: TimeZone = .current) throws -> [Job] {
         let lines = output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         guard let begin = lines.firstIndex(of: beginMarker),
-              let end = lines[begin...].firstIndex(of: endMarker)
+            let end = lines[begin...].firstIndex(of: endMarker)
         else {
             throw SSHError(message: "squeue did not complete")
         }
