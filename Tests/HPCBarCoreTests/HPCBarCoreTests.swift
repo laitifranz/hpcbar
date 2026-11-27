@@ -460,3 +460,106 @@ private func date(_ string: String) -> Date {
         #expect(access(minutesLeft: 0) != .allowed)
     }
 }
+
+@Suite struct MenuBarStateTests {
+    private func status(_ health: Health?, maintenance: (start: TimeInterval, end: TimeInterval?)? = nil) -> ClusterStatus {
+        ClusterStatus(
+            services: health.map { [ServiceStatus(name: "Cluster", health: $0)] } ?? [],
+            maintenances: maintenance.map {
+                [Maintenance(title: "Maintenance", start: now.addingTimeInterval($0.start), end: $0.end.map(now.addingTimeInterval))]
+            } ?? [],
+            fetchedAt: now
+        )
+    }
+
+    private func state(_ statuses: [ClusterStatus], paused: Bool = false) -> MenuBarState {
+        MenuBarState.summarize(statuses, paused: paused, now: now)
+    }
+
+    @Test func worstHealthWins() {
+        #expect(state([status(.ok), status(.major), status(.degraded)]) == .major)
+        #expect(state([status(.ok), status(nil)]) == .ok)
+        #expect(state([status(.down)], paused: true) == .paused)
+    }
+
+    @Test func noHealthIsNotReportedAsOperational() {
+        #expect(state([]) == .unknown)
+        #expect(state([status(nil)]) == .unknown)
+    }
+
+    @Test func runningMaintenanceOutranksOperationalOnly() {
+        let running = (start: -3600.0, end: 3600.0 as TimeInterval?)
+        #expect(state([status(nil, maintenance: running)]) == .maintenance)
+        #expect(state([status(.ok, maintenance: running)]) == .maintenance)
+        #expect(state([status(.degraded, maintenance: running)]) == .degraded)
+    }
+
+    @Test func maintenanceCountsOnlyWhileItRuns() {
+        #expect(state([status(.ok, maintenance: (start: 3600, end: 7200))]) == .ok)
+        #expect(state([status(.ok, maintenance: (start: -7200, end: -3600))]) == .ok)
+        // Without a published end there is no telling when it is over.
+        #expect(state([status(.ok, maintenance: (start: -3600, end: nil))]) == .ok)
+    }
+}
+
+@Suite struct MenuBarTextTests {
+    private let values = MenuBarValues(
+        state: .major, clusters: 3, problems: 2, worst: "JUWELS", running: 3, pending: 2,
+        certificate: .until(now.addingTimeInterval(100 * 60))
+    )
+
+    private func text(_ kind: MenuBarPreferences.Text, _ values: MenuBarValues) -> String {
+        var preferences = MenuBarPreferences()
+        preferences.text = kind
+        return MenuBarText.text(for: preferences, values: values, now: now)
+    }
+
+    @Test func presets() {
+        #expect(text(.none, values) == "")
+        #expect(text(.problems, values) == "2")
+        #expect(text(.certificate, values) == "1h 40m")
+        #expect(text(.jobs, values) == "3R 2PD")
+        #expect(text(.custom, values) == "3 running · 2 queued")
+    }
+
+    @Test func presetsStayEmptyWithNothingToReport() {
+        let quiet = MenuBarValues(state: .ok, clusters: 1, certificate: .forever)
+        #expect(text(.problems, quiet) == "")
+        #expect(text(.certificate, quiet) == "")
+        #expect(text(.jobs, quiet) == "")
+    }
+
+    @Test func templateTokens() {
+        let rendered = MenuBarText.render("{worst}: {status} ({problems}/{clusters}) {cert}", values: values, now: now)
+        #expect(rendered == "JUWELS: Major incident (2/3) 1h 40m")
+        #expect(MenuBarText.render("{running}/{pending} {worst} {cert}", values: MenuBarValues(), now: now) == "–/– – –")
+        #expect(MenuBarText.render("{runing} jobs", values: values, now: now) == "{runing} jobs")
+    }
+
+    @Test func templateIsOneShortLine() {
+        let long = String(repeating: "{status} ", count: 10)
+        let rendered = MenuBarText.render(long, values: values, now: now)
+        #expect(rendered.count <= MenuBarPreferences.maxTextLength)
+        #expect(rendered.hasSuffix("…"))
+        #expect(MenuBarText.render(" a\nb ", values: values, now: now) == "a b")
+    }
+
+    @Test func certificateDurations() {
+        func left(_ minutes: Double) -> String? {
+            MenuBarText.certificate(.until(now.addingTimeInterval(minutes * 60)), now: now)
+        }
+        #expect(left(25) == "25m")
+        #expect(left(51 * 60) == "2d 3h")
+        #expect(left(-1) == "expired")
+        #expect(MenuBarText.certificate(.forever, now: now) == nil)
+    }
+
+    @Test func unknownNamesInSettingsFallBackToDefaults() throws {
+        let json = #"{"menuBar": {"style": "sparkles", "text": "jobs", "colored": false}}"#
+        let decoded = try JSONDecoder().decode(Preferences.self, from: Data(json.utf8))
+        var expected = MenuBarPreferences()
+        expected.text = .jobs
+        expected.colored = false
+        #expect(decoded.menuBar == expected)
+    }
+}

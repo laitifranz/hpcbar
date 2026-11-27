@@ -101,24 +101,21 @@ final class StatusItemController: NSObject {
         }
     }
 
-    /// Redraws the icon now and again whenever the overall health changes.
+    /// Redraws the item now and again whenever what it shows or how it should look changes.
     private func updateIcon() {
-        let (health, paused) = withObservationTracking {
-            (store.overallHealth, store.isPaused)
+        let content = withObservationTracking {
+            MenuBarContent(store: store)
         } onChange: { [weak self] in
             Task { @MainActor in self?.updateIcon() }
         }
-        let symbol = if paused {
-            "pause.circle"
-        } else {
-            switch health {
-            case .down: "xmark.octagon.fill"
-            case .major, .degraded: "exclamationmark.triangle.fill"
-            case .ok, nil: "server.rack"
-            }
-        }
-        let description = paused ? "HPCBar: updates paused" : "HPCBar: \(health?.label ?? "no health information")"
-        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
+        guard let button = item.button else { return }
+        button.image = content.image
+        button.appearsDisabled = content.isPaused
+        button.imagePosition = content.text.isEmpty ? .imageOnly : .imageLeading
+        button.attributedTitle = NSAttributedString(string: content.text, attributes: [
+            .font: MenuBarContent.font,
+            .foregroundColor: content.textIsStale ? NSColor.secondaryLabelColor : NSColor.labelColor,
+        ])
     }
 }
 
@@ -147,6 +144,7 @@ enum SettingsWindow {
             tabs.addTabViewItem(item)
         }
         add("General", symbol: "gearshape", height: 450, GeneralPane(store: store))
+        add("Menu Bar", symbol: "menubar.rectangle", height: 520, MenuBarPane(store: store))
         add("Clusters", symbol: "server.rack", height: 400, ClustersPane(store: store))
         add("Jobs", symbol: "square.stack.3d.up", height: 480, JobsPane(store: store))
         add("Notifications", symbol: "bell.badge", height: 520, NotificationsPane(store: store))

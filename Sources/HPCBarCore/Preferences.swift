@@ -112,6 +112,7 @@ public struct Preferences: Codable, Sendable, Equatable {
     public var refreshMinutes = 15
     /// Whether the menu lists each watched service or only the cluster summary.
     public var showServices = true
+    public var menuBar = MenuBarPreferences()
     /// Shortest gap, in seconds, between requests caused by the refresh button. Applies to
     /// status feeds and to login nodes.
     public var manualRefreshSeconds = 120
@@ -129,6 +130,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         // A hand-edited file must not be able to turn HPCBar into a fast poller.
         refreshMinutes = max(minutes, Self.refreshChoices[0])
         showServices = try values.decodeIfPresent(Bool.self, forKey: .showServices) ?? true
+        menuBar = try values.decodeIfPresent(MenuBarPreferences.self, forKey: .menuBar) ?? MenuBarPreferences()
         pausedUntil = try values.decodeIfPresent(Date.self, forKey: .pausedUntil)
         let manual = try values.decodeIfPresent(Int.self, forKey: .manualRefreshSeconds) ?? 120
         manualRefreshSeconds = max(manual, Self.manualRefreshChoices[0])

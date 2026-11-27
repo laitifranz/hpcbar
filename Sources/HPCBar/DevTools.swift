@@ -39,6 +39,7 @@ enum DevTools {
         let paneSize = CGSize(width: 520, height: 460)
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu.png"))
         write(GeneralPane(store: store), size: paneSize, to: folder.appending(path: "general.png"))
+        write(MenuBarPane(store: store), size: CGSize(width: 520, height: 520), to: folder.appending(path: "menubar.png"))
         write(ClustersPane(store: store), size: paneSize, to: folder.appending(path: "clusters.png"))
         write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
         write(JobsPane(store: store), size: CGSize(width: 520, height: 480), to: folder.appending(path: "jobs.png"))
@@ -81,6 +82,12 @@ enum DevTools {
         )
         await store.refreshJobs(manual: false)
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-jobs.png"))
+        store.preferences.menuBar.style = .dots
+        store.preferences.menuBar.text = .custom
+        write(
+            MenuBarPane(store: store), size: CGSize(width: 520, height: 520),
+            to: folder.appending(path: "menubar-custom.png")
+        )
         store.pause(until: .now.addingTimeInterval(3600))
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-paused.png"))
     }

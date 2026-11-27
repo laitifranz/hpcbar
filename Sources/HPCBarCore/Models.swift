@@ -78,6 +78,49 @@ public struct ClusterStatus: Codable, Sendable, Equatable {
     public var health: Health? { services.map(\.health).max() }
 
     public var nextMaintenance: Maintenance? { maintenances.min { $0.start < $1.start } }
+
+    /// Whether a maintenance window with a known end is running at `now`.
+    public func isInMaintenance(at now: Date) -> Bool {
+        maintenances.contains { window in
+            guard let end = window.end else { return false }
+            return window.start <= now && now < end
+        }
+    }
+}
+
+/// What the menu bar icon reports: the single most important thing across all shown clusters.
+public enum MenuBarState: Sendable, Equatable, CaseIterable {
+    /// No shown cluster reports health or is in maintenance.
+    case unknown
+    case ok, maintenance, degraded, major, down
+    /// Updates are paused, so nothing shown is current.
+    case paused
+
+    /// Pause wins, then the worst health; a running maintenance window outranks "operational"
+    /// only, because some sites publish maintenance and no health at all.
+    public static func summarize(_ statuses: [ClusterStatus], paused: Bool, now: Date) -> MenuBarState {
+        if paused { return .paused }
+        switch statuses.compactMap(\.health).max() {
+        case .down: return .down
+        case .major: return .major
+        case .degraded: return .degraded
+        case let health:
+            if statuses.contains(where: { $0.isInMaintenance(at: now) }) { return .maintenance }
+            return health == nil ? .unknown : .ok
+        }
+    }
+
+    public var label: String {
+        switch self {
+        case .unknown: "no health information"
+        case .ok: Health.ok.label
+        case .maintenance: "Maintenance in progress"
+        case .degraded: Health.degraded.label
+        case .major: Health.major.label
+        case .down: Health.down.label
+        case .paused: "updates paused"
+        }
+    }
 }
 
 /// The feed formats HPCBar understands.

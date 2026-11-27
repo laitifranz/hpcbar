@@ -32,6 +32,7 @@ Open **More → Settings…** in the menu (⌘,).
 
 - **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), pausing
   updates, whether a cluster's card lists each of its parts (e.g. Booster and Cluster) or only its worst status.
+- **Menu Bar**: how the menu bar item looks (see [Menu bar item](#menu-bar-item)).
 - **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
   without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
   requested unless a visible cluster uses the same one.
@@ -61,6 +62,53 @@ A cluster has:
 | `cineca` | CINECA maintenance calendar events API | Scheduled maintenance |
 | `none` | No status page | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
 
+## Menu bar item
+
+**Settings → Menu Bar** decides what sits in the menu bar; a preview shows the result as you change it.
+
+The icon is one of:
+
+- **One icon for all clusters** (the default): two stacked units, coloured by the most important
+  thing across your clusters.
+- **One icon that changes shape**: a cross when a cluster is unavailable, a warning triangle for an
+  incident, a wrench during maintenance, a pause symbol while paused.
+- **One dot per cluster**, in menu order (the first 8).
+
+| Colour | Meaning |
+|---|---|
+| Green | Operational |
+| Blue | Maintenance in progress |
+| Yellow | Degraded |
+| Orange | Major incident |
+| Red | Unavailable |
+| None | The source reports no health (`naiss`, `cineca`, `none`) |
+
+The worst health wins; a running maintenance window outranks "operational" only. Maintenance counts
+only when the source publishes when it ends, which CINECA does and JSC does not.
+
+**Show status with color** can be switched off. The single icon then stays plain and shows no
+status, the shape-changing icon keeps its shapes, and the dots are filled for clusters with a problem.
+
+Text can be shown beside the icon:
+
+- **Clusters with a problem**: how many are degraded or worse; nothing while all are fine.
+- **Certificate time left**: until the first SSH certificate expires, e.g. `1h 40m`.
+- **Job counts**: running and queued jobs across all clusters, e.g. `3R 2PD`. They come from the
+  last time the menu was opened, because jobs are never checked in the background, and are dimmed
+  once they are older than the jobs check interval.
+- **Custom**: your own text with these tokens, cut off after 40 characters:
+
+| Token | Replaced by |
+|---|---|
+| `{status}` | Overall status, e.g. `Degraded` |
+| `{problems}` | Number of clusters with a problem |
+| `{clusters}` | Number of clusters shown |
+| `{worst}` | Name of the cluster in the worst state |
+| `{running}`, `{pending}` | Running and queued jobs |
+| `{cert}` | Time until a certificate expires |
+
+A token with no value yet shows `–`.
+
 ## Jobs (optional, over SSH)
 
 Give a cluster an **SSH host** (an alias from `~/.ssh/config`) and its card also lists your running
@@ -89,7 +137,7 @@ cluster share one.
 ## Pausing
 
 **More → Pause Updates** in the menu (for 1 hour, 8 hours, or until you resume) stops every request:
-no status feed and no login node is contacted. The menu bar icon turns into a pause symbol and the
+no status feed and no login node is contacted. The menu bar icon is dimmed (or, in the shape-changing style, turns into a pause symbol) and the
 menu shows a banner with a Resume button. A timed pause ends by itself, and a pause survives a
 relaunch. Certificate expiry is still shown and warned about, since reading it is local.
 

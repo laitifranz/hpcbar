@@ -234,6 +234,44 @@ final class StatusStore {
         visibleClusters.compactMap { statuses[$0.name]?.health }.max()
     }
 
+    /// What the menu bar icon shows.
+    var menuBarState: MenuBarState {
+        MenuBarState.summarize(visibleClusters.compactMap { statuses[$0.name] }, paused: isPaused, now: now)
+    }
+
+    /// The state of each shown cluster on its own, in menu order.
+    var clusterStates: [MenuBarState] {
+        visibleClusters.map { cluster in
+            MenuBarState.summarize([statuses[cluster.name]].compactMap { $0 }, paused: false, now: now)
+        }
+    }
+
+    /// Everything the text beside the menu bar icon can mention.
+    var menuBarValues: MenuBarValues {
+        let shown = visibleClusters
+        let health = shown.map { ($0.name, statuses[$0.name]?.health ?? .ok) }
+        let snapshots = shown.compactMap { jobs[$0.name] }
+        let validities = shown.compactMap { certificates[$0.name] }
+        let expiries = validities.compactMap { validity -> Date? in
+            if case .until(let date) = validity { date } else { nil }
+        }
+        return MenuBarValues(
+            state: menuBarState,
+            clusters: shown.count,
+            problems: health.count { $0.1 > .ok },
+            worst: health.filter { $0.1 > .ok }.max { $0.1 < $1.1 }?.0,
+            running: snapshots.isEmpty ? nil : snapshots.reduce(0) { $0 + $1.running },
+            pending: snapshots.isEmpty ? nil : snapshots.reduce(0) { $0 + $1.pending },
+            certificate: expiries.min().map { .until($0) } ?? validities.first
+        )
+    }
+
+    /// Jobs are only checked when the menu opens, so the counts in the menu bar go out of date.
+    var jobCountsAreStale: Bool {
+        let oldest = visibleClusters.compactMap { jobs[$0.name]?.fetchedAt }.min() ?? now
+        return now.timeIntervalSince(oldest) > TimeInterval(preferences.jobs.checkMinutes) * 60
+    }
+
     /// Fetch time of the stalest cluster shown.
     var oldestUpdate: Date? {
         visibleClusters.compactMap { statuses[$0.name]?.fetchedAt }.min()
