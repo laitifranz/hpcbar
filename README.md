@@ -103,6 +103,21 @@ All network access goes through `RefreshPolicy`:
 - the last result is cached on disk, so relaunching does not trigger new requests;
 - adding or editing a cluster re-reads the feed already in memory instead of requesting it again.
 
+## Uninstall
+
+1. If **Launch at login** is on, turn it off in **Settings → General**.
+2. Quit HPCBar with **More → Quit HPCBar** (it has no Dock icon).
+3. Move `HPCBar.app` to the Trash.
+4. Optionally delete its data. **About → Show Data Folder in Finder** opens the folder, or after quitting:
+
+   ```bash
+   rm -rf ~/Library/Application\ Support/HPCBar
+   ```
+
+HPCBar installs nothing else: no helpers, background services or changes to your SSH config.
+macOS may keep an HPCBar entry in **System Settings → Notifications** for a while, and may have
+created `~/Library/Preferences/dev.hpcbar.HPCBar.plist`; both are harmless and can be deleted.
+
 ## Layout
 
 - `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing, SSH runner, storage. No UI.
