@@ -71,6 +71,9 @@ public struct Preferences: Codable, Sendable, Equatable {
     public var refreshMinutes = 15
     /// Whether the menu lists each watched service or only the cluster summary.
     public var showServices = true
+    /// While this is in the future, HPCBar makes no requests at all. `.distantFuture` means
+    /// "until resumed".
+    public var pausedUntil: Date?
     public var notifications = NotificationPreferences()
 
     public init() {}
@@ -81,8 +84,13 @@ public struct Preferences: Codable, Sendable, Equatable {
         // A hand-edited file must not be able to turn HPCBar into a fast poller.
         refreshMinutes = max(minutes, Self.refreshChoices[0])
         showServices = try values.decodeIfPresent(Bool.self, forKey: .showServices) ?? true
+        pausedUntil = try values.decodeIfPresent(Date.self, forKey: .pausedUntil)
         notifications = try values.decodeIfPresent(NotificationPreferences.self, forKey: .notifications)
             ?? NotificationPreferences()
+    }
+
+    public func isPaused(at now: Date) -> Bool {
+        pausedUntil.map { $0 > now } ?? false
     }
 
     public var refreshPolicy: RefreshPolicy {

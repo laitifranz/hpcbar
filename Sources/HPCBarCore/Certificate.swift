@@ -7,6 +7,19 @@ public enum CertificateValidity: Sendable, Equatable {
 
 /// Reads the expiry of an SSH certificate. Entirely local: no network request.
 public enum CertificateInspector {
+    /// A `certificate` setting starting with this refers to the SSH agent instead of a file:
+    /// `agent:` means any certificate in the agent, `agent:cineca` one whose details
+    /// (key ID, principals, comment) contain "cineca".
+    public static let agentPrefix = "agent:"
+
+    /// Validity for a cluster's `certificate` setting: a file path or an `agent:` reference.
+    public static func validity(of setting: String) -> CertificateValidity? {
+        if setting.lowercased().hasPrefix(agentPrefix) {
+            return validityInAgent(matching: String(setting.dropFirst(agentPrefix.count)))
+        }
+        return validity(ofCertificateAt: setting)
+    }
+
     /// Extracts the validity from `ssh-keygen -L` output, e.g.
     /// `Valid: from 2026-11-27T09:12:00 to 2026-11-27T21:13:00` (local time).
     public static func parseValidity(_ output: String, timeZone: TimeZone = .current) -> CertificateValidity? {
@@ -24,19 +37,61 @@ public enum CertificateInspector {
     public static func validity(ofCertificateAt path: String) -> CertificateValidity? {
         let expanded = (path as NSString).expandingTildeInPath
         guard FileManager.default.fileExists(atPath: expanded) else { return nil }
+        return run("/usr/bin/ssh-keygen", ["-L", "-f", expanded]).flatMap { parseValidity($0) }
+    }
+
+    /// The certificate lines among the keys an agent lists (`ssh-add -L`).
+    static func certificateLines(inAgentListing listing: String) -> [String] {
+        listing.split(whereSeparator: \.isNewline)
+            .map(String.init)
+            .filter { $0.split(separator: " ").first?.hasSuffix("-cert-v01@openssh.com") == true }
+    }
+
+    /// Picks the longest-lived certificate whose `ssh-keygen -L` description contains `pattern`.
+    static func bestValidity(amongDescriptions descriptions: [String], matching pattern: String) -> CertificateValidity? {
+        let pattern = pattern.trimmingCharacters(in: .whitespaces)
+        return descriptions
+            .filter { pattern.isEmpty || $0.localizedCaseInsensitiveContains(pattern) }
+            .compactMap { parseValidity($0) }
+            .max { lhs, rhs in
+                switch (lhs, rhs) {
+                case (.forever, _): false
+                case (_, .forever): true
+                case (.until(let a), .until(let b)): a < b
+                }
+            }
+    }
+
+    /// Looks through the certificates loaded in the SSH agent.
+    public static func validityInAgent(matching pattern: String) -> CertificateValidity? {
+        guard let listing = run("/usr/bin/ssh-add", ["-L"]) else { return nil }
+        let descriptions = certificateLines(inAgentListing: listing).compactMap { line in
+            run("/usr/bin/ssh-keygen", ["-L", "-f", "-"], input: line + "\n")
+        }
+        return bestValidity(amongDescriptions: descriptions, matching: pattern)
+    }
+
+    /// Runs a local tool and returns its standard output, or nil if it could not be started.
+    private static func run(_ executable: String, _ arguments: [String], input: String? = nil) -> String? {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh-keygen")
-        process.arguments = ["-L", "-f", expanded]
-        let pipe = Pipe()
-        process.standardOutput = pipe
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        let output = Pipe()
+        process.standardOutput = output
         process.standardError = FileHandle.nullDevice
+        let stdin = Pipe()
+        process.standardInput = input == nil ? FileHandle.nullDevice : stdin
         do {
             try process.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            return parseValidity(String(decoding: data, as: UTF8.self))
         } catch {
             return nil
         }
+        if let input {
+            stdin.fileHandleForWriting.write(Data(input.utf8))
+            try? stdin.fileHandleForWriting.close()
+        }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return String(decoding: data, as: UTF8.self)
     }
 }

@@ -6,8 +6,20 @@ public struct Cache: Codable, Sendable, Equatable {
     public var statuses: [String: ClusterStatus] = [:]
     /// Keyed by `Source.rawValue`.
     public var lastAttempt: [String: Date] = [:]
+    /// Keyed by cluster name.
+    public var jobs: [String: JobSnapshot] = [:]
+    public var lastJobAttempt: [String: Date] = [:]
 
     public init() {}
+
+    /// Tolerates caches written by older versions, so an update does not cause a round of requests.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        statuses = try values.decodeIfPresent([String: ClusterStatus].self, forKey: .statuses) ?? [:]
+        lastAttempt = try values.decodeIfPresent([String: Date].self, forKey: .lastAttempt) ?? [:]
+        jobs = try values.decodeIfPresent([String: JobSnapshot].self, forKey: .jobs) ?? [:]
+        lastJobAttempt = try values.decodeIfPresent([String: Date].self, forKey: .lastJobAttempt) ?? [:]
+    }
 }
 
 /// Reads and writes `clusters.json` and `cache.json`.
@@ -38,8 +50,10 @@ public struct Storage: Sendable {
 
     /// Falls back to the defaults when the file is missing or unreadable.
     public func loadPreferences() -> Preferences {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: preferencesURL),
-              let preferences = try? JSONDecoder().decode(Preferences.self, from: data)
+              let preferences = try? decoder.decode(Preferences.self, from: data)
         else { return Preferences() }
         return preferences
     }

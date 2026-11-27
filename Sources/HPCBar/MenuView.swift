@@ -8,6 +8,17 @@ struct MenuView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if store.isPaused {
+                HStack {
+                    Label(pausedText, systemImage: "pause.circle.fill")
+                        .font(.callout)
+                    Spacer()
+                    Button("Resume") { Task { await store.resume() } }
+                        .controlSize(.small)
+                }
+                .padding(10)
+                .background(.orange.opacity(0.18), in: .rect(cornerRadius: 8))
+            }
             if let error = store.configError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
@@ -24,6 +35,8 @@ struct MenuView: View {
                     status: store.statuses[cluster.name],
                     certificate: store.certificates[cluster.name],
                     feedError: store.errors[cluster.source],
+                    jobs: store.jobs[cluster.name],
+                    jobNote: store.jobNotes[cluster.name],
                     showServices: store.preferences.showServices,
                     now: store.now
                 )
@@ -33,6 +46,11 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 340)
+    }
+
+    private var pausedText: String {
+        guard let until = store.preferences.pausedUntil, until != .distantFuture else { return "Updates paused" }
+        return "Updates paused until \(until.formatted(date: .omitted, time: .shortened))"
     }
 
     private var footer: some View {
@@ -50,14 +68,27 @@ struct MenuView: View {
             Spacer()
 
             Button("Refresh", systemImage: "arrow.clockwise") {
-                Task { await store.refresh(manual: true) }
+                Task {
+                    await store.refresh(manual: true)
+                    await store.refreshJobs(manual: true)
+                }
             }
-            .disabled(store.isRefreshing)
-            .help("Each feed is requested at most once every \(Int(store.policy.manualMinimum / 60)) minutes")
+            .disabled(store.isPaused || store.isRefreshing || store.isRefreshingJobs)
+            .help("Each feed and each login node is contacted at most once every \(Int(store.policy.manualMinimum / 60)) minutes")
 
             Menu("More", systemImage: "ellipsis.circle") {
+                if store.isPaused {
+                    Button("Resume Updates") { Task { await store.resume() } }
+                } else {
+                    Menu("Pause Updates") {
+                        Button("For 1 Hour") { store.pause(until: .now.addingTimeInterval(3600)) }
+                        Button("For 8 Hours") { store.pause(until: .now.addingTimeInterval(8 * 3600)) }
+                        Button("Until I Resume") { store.pause(until: nil) }
+                    }
+                }
+                Divider()
                 Button("Settings…", action: openSettings)
-                .keyboardShortcut(",")
+                    .keyboardShortcut(",")
                 Divider()
                 Button("Quit HPCBar") { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q")
@@ -75,6 +106,8 @@ private struct ClusterCard: View {
     let status: ClusterStatus?
     let certificate: CertificateValidity?
     let feedError: String?
+    let jobs: JobSnapshot?
+    let jobNote: String?
     let showServices: Bool
     let now: Date
 
@@ -106,6 +139,9 @@ private struct ClusterCard: View {
                 Label("Feed unavailable: \(feedError)", systemImage: "wifi.exclamationmark")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+            if cluster.sshHost != nil {
+                jobsSection
             }
             if cluster.certificate != nil {
                 certificateRow
@@ -149,6 +185,59 @@ private struct ClusterCard: View {
         if status.services.isEmpty, status.maintenances.isEmpty, status.news.isEmpty {
             Text(emptyText).font(.callout).foregroundStyle(.secondary)
         }
+    }
+
+    /// At most this many jobs are listed; the rest are summarised.
+    private static let listedJobs = 4
+
+    @ViewBuilder
+    private var jobsSection: some View {
+        if let jobs {
+            Label(jobsSummary(jobs), systemImage: "square.stack.3d.up")
+                .font(.callout)
+            ForEach(jobs.jobs.prefix(Self.listedJobs)) { job in
+                HStack(spacing: 8) {
+                    Text(job.name).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Text(jobDetail(job)).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .font(.caption)
+                .padding(.leading, 26)
+                .help("\(job.id) · \(job.partition) · \(job.state.capitalized)")
+            }
+            if jobs.jobs.count > Self.listedJobs {
+                Text("and \(jobs.jobs.count - Self.listedJobs) more")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 26)
+            }
+        }
+        if let jobNote {
+            Label(jobNote, systemImage: "bolt.horizontal.circle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if jobs == nil {
+            Label("Jobs not loaded yet", systemImage: "square.stack.3d.up")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func jobsSummary(_ jobs: JobSnapshot) -> String {
+        let counts = jobs.jobs.isEmpty ? "No jobs" : "\(jobs.running) running, \(jobs.pending) pending"
+        return "\(counts) · \(relative(jobs.fetchedAt, to: now))"
+    }
+
+    private func jobDetail(_ job: Job) -> String {
+        if job.isRunning {
+            guard let end = job.end else { return "Running" }
+            return end > now ? "ends \(relative(end, to: now))" : "ending"
+        }
+        if job.isPending {
+            if let start = job.start, start > now { return "starts \(relative(start, to: now))" }
+            return job.reason.map { "Pending (\($0))" } ?? "Pending"
+        }
+        return job.state.capitalized
     }
 
     private var emptyText: String {

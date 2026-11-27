@@ -95,41 +95,67 @@ final class StatusItemController: NSObject {
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         // A menu bar app is not active by default; activate so a click elsewhere closes the popover.
         NSApp.activate(ignoringOtherApps: true)
-        Task { await store.refresh(manual: false) }
+        Task {
+            await store.refresh(manual: false)
+            await store.refreshJobs(manual: false)
+        }
     }
 
     /// Redraws the icon now and again whenever the overall health changes.
     private func updateIcon() {
-        let health = withObservationTracking {
-            store.overallHealth
+        let (health, paused) = withObservationTracking {
+            (store.overallHealth, store.isPaused)
         } onChange: { [weak self] in
             Task { @MainActor in self?.updateIcon() }
         }
-        let symbol = switch health {
-        case .down: "xmark.octagon.fill"
-        case .major, .degraded: "exclamationmark.triangle.fill"
-        case .ok, nil: "server.rack"
+        let symbol = if paused {
+            "pause.circle"
+        } else {
+            switch health {
+            case .down: "xmark.octagon.fill"
+            case .major, .degraded: "exclamationmark.triangle.fill"
+            case .ok, nil: "server.rack"
+            }
         }
-        let description = "HPCBar: \(health?.label ?? "no health information")"
+        let description = paused ? "HPCBar: updates paused" : "HPCBar: \(health?.label ?? "no health information")"
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
     }
 }
 
-/// The single settings window, created on first use.
+/// The single settings window, created on first use: a standard preferences window
+/// with one toolbar button per pane.
 @MainActor
 enum SettingsWindow {
     private static var window: NSWindow?
 
     static func show(store: StatusStore) {
-        if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(store: store)))
-            window.title = "HPCBar Settings"
-            window.styleMask = [.titled, .closable, .miniaturizable]
-            window.isReleasedWhenClosed = false
-            window.center()
-            self.window = window
-        }
+        if window == nil { window = make(store: store) }
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    static func make(store: StatusStore) -> NSWindow {
+        let tabs = NSTabViewController()
+        tabs.tabStyle = .toolbar
+        func add(_ title: String, symbol: String, height: CGFloat, _ pane: some View) {
+            let host = NSHostingController(rootView: pane.frame(width: 520, height: height))
+            host.sizingOptions = [.preferredContentSize]
+            host.title = title
+            let item = NSTabViewItem(viewController: host)
+            item.label = title
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            tabs.addTabViewItem(item)
+        }
+        add("General", symbol: "gearshape", height: 370, GeneralPane(store: store))
+        add("Clusters", symbol: "server.rack", height: 400, ClustersPane(store: store))
+        add("Notifications", symbol: "bell.badge", height: 520, NotificationsPane(store: store))
+        add("About", symbol: "info.circle", height: 500, AboutPane(store: store))
+
+        let window = NSWindow(contentViewController: tabs)
+        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.toolbarStyle = .preference
+        window.isReleasedWhenClosed = false
+        window.center()
+        return window
     }
 }

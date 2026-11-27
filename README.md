@@ -2,7 +2,7 @@
 
 A small macOS menu bar app that shows the status of the HPC clusters you use.
 
-It reads public status feeds only: no SSH, no login, nothing sent to a login node.
+By default it reads public status feeds only. Reading your jobs over SSH is optional and off until you set a host.
 
 ## Build and run
 
@@ -24,8 +24,8 @@ swift test
 
 Open **More → Settings…** in the menu (⌘,).
 
-- **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), whether the
-  menu lists individual services.
+- **General**: launch at login, how often feeds are checked (10 minutes to 1 hour), pausing
+  updates, whether the menu lists individual services.
 - **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
   without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
   requested unless a visible cluster uses the same one.
@@ -54,6 +54,32 @@ A cluster has:
 | `naiss` | NAISS flash news JSON | Announcements from the last 14 days |
 | `cineca` | CINECA maintenance calendar events API | Scheduled maintenance |
 
+## Jobs (optional, over SSH)
+
+Give a cluster an **SSH host** (an alias from `~/.ssh/config`) and its card also lists your running
+and pending Slurm jobs. This is the only part of HPCBar that touches a cluster, so it is strict:
+
+- it runs one command, `squeue --me`, in one connection per cluster;
+- only when you open the menu or press refresh, never in the background;
+- at most every 10 minutes per cluster (2 minutes for the refresh button), with back-off after errors;
+- only while the cluster's certificate has more than 2 h 15 min left. Login helpers that renew
+  certificates on `ssh` usually act below 2 hours, so a connection made by HPCBar never causes a
+  sign-in. Otherwise the card says to log in;
+- `ssh` runs with `BatchMode`, so it fails instead of prompting.
+
+The **SSH certificate** can be a `-cert.pub` file or `agent:<text>`, which finds a certificate held
+by the SSH agent whose details contain the text (`agent:` alone takes any).
+
+Start times of pending jobs are read in the Mac's time zone, which is right when the Mac and the
+cluster share one.
+
+## Pausing
+
+**More → Pause Updates** in the menu (for 1 hour, 8 hours, or until you resume) stops every request:
+no status feed and no login node is contacted. The menu bar icon turns into a pause symbol and the
+menu shows a banner with a Resume button. A timed pause ends by itself, and a pause survives a
+relaunch. Certificate expiry is still shown and warned about, since reading it is local.
+
 ## Request policy
 
 All network access goes through `RefreshPolicy`:
@@ -66,7 +92,7 @@ All network access goes through `RefreshPolicy`:
 
 ## Layout
 
-- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, storage. No UI.
+- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing, SSH runner, storage. No UI.
 - `Sources/HPCBar`: the SwiftUI menu bar app (`StatusStore` owns all state and requests).
 - `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
 - `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with a fake feed.

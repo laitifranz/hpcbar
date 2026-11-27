@@ -12,6 +12,11 @@ final class StatusStore {
     private(set) var errors: [Source: String] = [:]
     private(set) var configError: String?
     private(set) var isRefreshing = false
+    /// The user's jobs per cluster, read over SSH on demand.
+    private(set) var jobs: [String: JobSnapshot] = [:]
+    /// Per cluster: why the jobs shown are missing or not current.
+    private(set) var jobNotes: [String: String] = [:]
+    private(set) var isRefreshingJobs = false
     /// Advanced on every tick so relative times in the menu stay current.
     private(set) var now = Date.now
 
@@ -33,13 +38,29 @@ final class StatusStore {
     private var lastData: [Source: Data] = [:]
     private var loop: Task<Void, Never>?
 
+    /// Login nodes are contacted at most every 10 minutes per cluster, and at most
+    /// every 2 minutes when the user presses refresh.
+    static let jobsPolicy = RefreshPolicy(interval: 10 * 60, manualMinimum: 2 * 60, maxBackoff: 3600)
+    /// Runs a command on an SSH host. Injected so tests never open a connection.
+    private let runSSH: @Sendable (_ host: String, _ command: String) async throws -> String
+    /// Reads a certificate's validity from a cluster's `certificate` setting.
+    private let inspectCertificate: @Sendable (String) -> CertificateValidity?
+    private var lastJobAttempt: [String: Date] = [:]
+    private var jobFailures: [String: Int] = [:]
+
     init(
         storage: Storage = Storage(),
         notifier: Notifier = Notifier(),
-        fetch: (@Sendable (Source) async throws -> Data)? = nil
+        fetch: (@Sendable (Source) async throws -> Data)? = nil,
+        runSSH: (@Sendable (String, String) async throws -> String)? = nil,
+        inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:)
     ) {
         self.storage = storage
         self.notifier = notifier
+        self.runSSH = runSSH ?? { host, command in
+            try await Task.detached { try SSH.run(host: host, command: command) }.value
+        }
+        self.inspectCertificate = inspectCertificate
         let client = FeedClient()
         self.fetch = fetch ?? { try await client.data(for: $0) }
         preferences = storage.loadPreferences()
@@ -49,6 +70,8 @@ final class StatusStore {
         for (key, date) in cache.lastAttempt {
             if let source = Source(rawValue: key) { lastAttempt[source] = date }
         }
+        jobs = cache.jobs
+        lastJobAttempt = cache.lastJobAttempt
     }
 
     var policy: RefreshPolicy { preferences.refreshPolicy }
@@ -75,10 +98,33 @@ final class StatusStore {
         await refresh(manual: manual, only: nil)
     }
 
-    private func refresh(manual: Bool, only: Set<Source>?) async {
+    // MARK: - Pausing
+
+    /// While paused, HPCBar contacts neither the status feeds nor any login node.
+    /// Certificate expiry is still shown, since reading it is local.
+    var isPaused: Bool { preferences.isPaused(at: now) }
+
+    /// Pauses all requests until `date`, or until `resume()` when nil.
+    func pause(until date: Date?) {
         now = .now
+        preferences.pausedUntil = date ?? .distantFuture
+    }
+
+    func resume() async {
+        preferences.pausedUntil = nil
+        await refresh(manual: false)
+    }
+
+    /// Moves the clock forward and ends a pause whose time is up.
+    private func tick() {
+        now = .now
+        if let until = preferences.pausedUntil, until <= now { preferences.pausedUntil = nil }
+    }
+
+    private func refresh(manual: Bool, only: Set<Source>?) async {
+        tick()
         await refreshCertificates()
-        guard !isRefreshing else { return }
+        guard !isPaused, !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
 
@@ -116,6 +162,69 @@ final class StatusStore {
         }
     }
 
+    // MARK: - Jobs over SSH
+
+    /// Reads the user's jobs from every visible cluster that has an SSH host.
+    ///
+    /// Never called from the background loop: only when the menu opens or the user
+    /// presses refresh. A cluster is skipped when its certificate is too close to
+    /// expiry (see `SSHAccess`), so HPCBar never causes a sign-in.
+    func refreshJobs(manual: Bool) async {
+        tick()
+        await refreshCertificates()
+        guard !isPaused, !isRefreshingJobs else { return }
+        isRefreshingJobs = true
+        defer { isRefreshingJobs = false }
+
+        var due: [(name: String, host: String)] = []
+        for cluster in visibleClusters {
+            guard let host = cluster.sshHost else { continue }
+            let access = SSHAccess.evaluate(
+                certificateConfigured: cluster.certificate != nil, validity: certificates[cluster.name], now: now
+            )
+            if case .blocked(let reason) = access {
+                jobNotes[cluster.name] = reason
+                continue
+            }
+            let allowed = Self.jobsPolicy.shouldFetch(
+                lastAttempt: lastJobAttempt[cluster.name], failures: jobFailures[cluster.name, default: 0],
+                manual: manual, now: now
+            )
+            guard allowed else { continue }
+            lastJobAttempt[cluster.name] = now
+            due.append((cluster.name, host))
+        }
+        guard !due.isEmpty else { return }
+
+        // One connection and one command per cluster, all clusters at the same time.
+        let runSSH = runSSH
+        let results = await withTaskGroup(of: (String, Result<String, any Error>).self) { group in
+            for (name, host) in due {
+                group.addTask {
+                    do {
+                        return (name, .success(try await runSSH(host, Slurm.jobsCommand)))
+                    } catch {
+                        return (name, .failure(error))
+                    }
+                }
+            }
+            var collected: [(String, Result<String, any Error>)] = []
+            for await result in group { collected.append(result) }
+            return collected
+        }
+        for (name, result) in results {
+            do {
+                jobs[name] = JobSnapshot(jobs: try Slurm.parseJobs(try result.get(), now: now), fetchedAt: now)
+                jobNotes[name] = nil
+                jobFailures[name] = 0
+            } catch {
+                jobFailures[name, default: 0] += 1
+                jobNotes[name] = "Jobs unavailable: \(error.localizedDescription)"
+            }
+        }
+        saveCache()
+    }
+
     /// Worst health across all clusters, for the menu bar icon.
     var overallHealth: Health? {
         visibleClusters.compactMap { statuses[$0.name]?.health }.max()
@@ -133,6 +242,9 @@ final class StatusStore {
         if cluster.name.isEmpty { return "Give the cluster a name." }
         if cluster.name != original, clusters.contains(where: { $0.name == cluster.name }) {
             return "A cluster named “\(cluster.name)” already exists."
+        }
+        if let host = cluster.sshHost, !SSH.isValidHost(host) {
+            return "The SSH host must be a plain alias such as “jupiter”."
         }
         return nil
     }
@@ -188,6 +300,9 @@ final class StatusStore {
         // Forgetting a hidden cluster's status means showing it again starts quietly, without
         // a burst of notifications about everything that changed while it was hidden.
         statuses = statuses.filter { name, _ in visibleClusters.contains { $0.name == name } }
+        let withJobs = Set(visibleClusters.filter { $0.sshHost != nil }.map(\.name))
+        jobs = jobs.filter { withJobs.contains($0.key) }
+        jobNotes = jobNotes.filter { withJobs.contains($0.key) }
         // Re-use feeds already in memory; only feeds never fetched in this run need a request.
         for (source, data) in lastData { try? apply(data, from: source, notify: false) }
         saveCache()
@@ -208,20 +323,23 @@ final class StatusStore {
         var cache = Cache()
         cache.statuses = statuses
         for (source, date) in lastAttempt { cache.lastAttempt[source.rawValue] = date }
+        cache.jobs = jobs
+        cache.lastJobAttempt = lastJobAttempt
         try? storage.saveCache(cache)
     }
 
-    /// Local only: runs `ssh-keygen -L` on the configured certificate files.
+    /// Local only: asks `ssh-keygen` (and the SSH agent) about the configured certificates.
     private func refreshCertificates() async {
         let paths = visibleClusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
         guard !paths.isEmpty else {
             certificates = [:]
             return
         }
+        let inspect = inspectCertificate
         certificates = await Task.detached {
             var result: [String: CertificateValidity] = [:]
-            for (name, path) in paths {
-                result[name] = CertificateInspector.validity(ofCertificateAt: path)
+            for (name, setting) in paths {
+                result[name] = inspect(setting)
             }
             return result
         }.value

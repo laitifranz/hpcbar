@@ -128,26 +128,30 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     /// Case-insensitive substrings selecting which services / news / events belong to this cluster.
     public var match: [String]
     public var statusPage: URL?
-    /// Optional path to an SSH certificate (`…-cert.pub`) whose expiry should be shown.
+    /// Optional SSH certificate whose expiry should be shown: a path to a `…-cert.pub` file,
+    /// or `agent:<text>` for a certificate held by the SSH agent.
     public var certificate: String?
+    /// Optional alias from `~/.ssh/config`. When set, HPCBar reads the user's jobs from it.
+    public var sshHost: String?
     /// A hidden cluster stays in the list but is not shown, fetched or notified about.
     public var isEnabled: Bool
     public var id: String { name }
 
     public init(
         name: String, source: Source, match: [String], statusPage: URL? = nil, certificate: String? = nil,
-        isEnabled: Bool = true
+        sshHost: String? = nil, isEnabled: Bool = true
     ) {
         self.name = name
         self.source = source
         self.match = match
         self.statusPage = statusPage
         self.certificate = certificate
+        self.sshHost = sshHost
         self.isEnabled = isEnabled
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, source, match, statusPage, certificate
+        case name, source, match, statusPage, certificate, sshHost
         case isEnabled = "enabled"
     }
 
@@ -158,6 +162,7 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
         match = try values.decodeIfPresent([String].self, forKey: .match) ?? []
         statusPage = try values.decodeIfPresent(URL.self, forKey: .statusPage)
         certificate = try values.decodeIfPresent(String.self, forKey: .certificate)
+        sshHost = try values.decodeIfPresent(String.self, forKey: .sshHost)
         isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
     }
 

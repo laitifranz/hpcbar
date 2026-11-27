@@ -3,30 +3,24 @@ import HPCBarCore
 import ServiceManagement
 import SwiftUI
 
-struct SettingsView: View {
-    let store: StatusStore
-
-    var body: some View {
-        TabView {
-            GeneralPane(store: store)
-                .tabItem { Label("General", systemImage: "gearshape") }
-            ClustersPane(store: store)
-                .tabItem { Label("Clusters", systemImage: "server.rack") }
-            NotificationsPane(store: store)
-                .tabItem { Label("Notifications", systemImage: "bell.badge") }
-            AboutPane(store: store)
-                .tabItem { Label("About", systemImage: "info.circle") }
-        }
-        .frame(width: 520, height: 460)
-    }
-}
-
 // MARK: - General
 
 struct GeneralPane: View {
     @Bindable var store: StatusStore
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var loginError: String?
+
+    private var isPaused: Binding<Bool> {
+        Binding {
+            store.isPaused
+        } set: { paused in
+            if paused {
+                store.pause(until: nil)
+            } else {
+                Task { await store.resume() }
+            }
+        }
+    }
 
     var body: some View {
         Form {
@@ -57,6 +51,10 @@ struct GeneralPane: View {
                     ForEach(Preferences.refreshChoices, id: \.self) { minutes in
                         Text(minutes < 60 ? "\(minutes) minutes" : "1 hour").tag(minutes)
                     }
+                }
+                Toggle(isOn: isPaused) {
+                    Text("Pause updates")
+                    Text("No status feed or login node is contacted while paused")
                 }
             } header: {
                 Text("Updates")
@@ -219,6 +217,7 @@ struct ClusterEditor: View {
     @State private var statusPage: String
     @State private var certificate: String
     @State private var isEnabled: Bool
+    @State private var sshHost: String
 
     init(store: StatusStore, original: Cluster?) {
         self.store = store
@@ -231,6 +230,7 @@ struct ClusterEditor: View {
         _statusPage = State(initialValue: page)
         _certificate = State(initialValue: original?.certificate ?? "")
         _isEnabled = State(initialValue: original?.isEnabled ?? true)
+        _sshHost = State(initialValue: original?.sshHost ?? "")
     }
 
     private var draft: Cluster {
@@ -240,6 +240,7 @@ struct ClusterEditor: View {
             .filter { !$0.isEmpty }
         let page = statusPage.trimmingCharacters(in: .whitespaces)
         let path = certificate.trimmingCharacters(in: .whitespaces)
+        let host = sshHost.trimmingCharacters(in: .whitespaces)
         return Cluster(
             name: name,
             source: source,
@@ -247,6 +248,7 @@ struct ClusterEditor: View {
             match: patterns.isEmpty && !name.isEmpty ? [name] : patterns,
             statusPage: page.isEmpty ? nil : URL(string: page),
             certificate: path.isEmpty ? nil : path,
+            sshHost: host.isEmpty ? nil : host,
             isEnabled: isEnabled
         )
     }
@@ -299,7 +301,17 @@ struct ClusterEditor: View {
                         }
                     }
                 } footer: {
-                    Text("The certificate's expiry is read on this Mac with ssh-keygen. Nothing is sent anywhere.")
+                    Text("A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere.")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Section {
+                    TextField("SSH host", text: $sshHost, prompt: Text("Optional alias from ~/.ssh/config"))
+                } header: {
+                    Text("Jobs")
+                } footer: {
+                    Text("With a host, HPCBar runs squeue for your user there: only when you open the menu, at most every 10 minutes, and only while the certificate has more than 2 hours left, so it never triggers a sign-in.")
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -325,7 +337,7 @@ struct ClusterEditor: View {
             }
             .padding(12)
         }
-        .frame(width: 460, height: 490)
+        .frame(width: 460, height: 640)
     }
 
     private func chooseCertificate() {
@@ -363,19 +375,23 @@ struct NotificationsPane: View {
             }
 
             Section("Notify me about") {
-                ForEach(NotificationKind.allCases) { kind in
+                ForEach(NotificationKind.allCases.filter { $0 != .certificateExpiring }) { kind in
                     Toggle(isOn: isOn(kind)) {
                         Text(kind.title)
                         Text(kind.detail)
                     }
                 }
-                Picker("Warn before a certificate expires", selection: settings.certificateLeadMinutes) {
-                    Text("15 minutes").tag(15)
-                    Text("30 minutes").tag(30)
-                    Text("1 hour").tag(60)
-                    Text("2 hours").tag(120)
+                Picker(selection: certificateWarning) {
+                    Text("Never").tag(0)
+                    Divider()
+                    Text("15 minutes before").tag(15)
+                    Text("30 minutes before").tag(30)
+                    Text("1 hour before").tag(60)
+                    Text("2 hours before").tag(120)
+                } label: {
+                    Text("SSH certificate expiring")
+                    Text("Warn before a certificate expires")
                 }
-                .disabled(store.preferences.notifications.disabledKinds.contains(.certificateExpiring))
             }
             .disabled(!store.preferences.notifications.enabled)
 
@@ -418,6 +434,21 @@ struct NotificationsPane: View {
                 .foregroundStyle(.secondary)
         case .allowed, .notAsked:
             EmptyView()
+        }
+    }
+
+    /// Minutes before expiry to warn, with 0 meaning never.
+    private var certificateWarning: Binding<Int> {
+        Binding {
+            let settings = store.preferences.notifications
+            return settings.disabledKinds.contains(.certificateExpiring) ? 0 : settings.certificateLeadMinutes
+        } set: { minutes in
+            if minutes == 0 {
+                store.preferences.notifications.disabledKinds.insert(.certificateExpiring)
+            } else {
+                store.preferences.notifications.disabledKinds.remove(.certificateExpiring)
+                store.preferences.notifications.certificateLeadMinutes = minutes
+            }
         }
     }
 
@@ -488,7 +519,7 @@ struct AboutPane: View {
                     }
                 }
                 Section {
-                    Text("HPCBar only reads these public pages. It never logs in to a cluster, and nothing about you or your Mac is sent anywhere.")
+                    Text("HPCBar reads these public pages. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Button("Show Data Folder in Finder") {

@@ -281,3 +281,135 @@ private func date(_ string: String) -> Date {
         #expect(try JSONDecoder().decode(Cluster.self, from: data) == hidden)
     }
 }
+
+@Suite struct SlurmTests {
+    let utc = TimeZone(identifier: "UTC")!
+    // Sample in the format HPCBar asks squeue for, wrapped in what a login profile might print.
+    let output = """
+    Welcome to the login node. Disk quota: 12% used.
+
+    @@HPCBAR-BEGIN@@
+    812345|PENDING|gpu|2-00:00:00|2026-11-27T18:30:00|Priority|sweep|lr=1e-4
+    812300|RUNNING|booster|1-02:03:04|2026-11-27T08:00:00|None|train-large
+    812301_[4-9]|PENDING|booster|12:00:00|N/A|JobArrayTaskLimit|array
+    812299|RUNNING|devel|0:30|2026-11-27T11:59:00|None|debug
+    812200|SUSPENDED|batch|5:00:00|2026-11-27T07:00:00|None|paused
+    @@HPCBAR-END@@
+    """
+
+    @Test func parsesJobsAndIgnoresLoginNoise() throws {
+        let jobs = try Slurm.parseJobs(output, now: now, timeZone: utc)
+        #expect(jobs.map(\.id) == ["812299", "812300", "812345", "812301_[4-9]", "812200"])
+        #expect(JobSnapshot(jobs: jobs, fetchedAt: now).running == 2)
+        #expect(JobSnapshot(jobs: jobs, fetchedAt: now).pending == 2)
+    }
+
+    @Test func runningJobsGetAnEndTime() throws {
+        let jobs = try Slurm.parseJobs(output, now: now, timeZone: utc)
+        #expect(jobs[0].end == now.addingTimeInterval(30))
+        #expect(jobs[1].end == now.addingTimeInterval(86400 + 2 * 3600 + 3 * 60 + 4))
+        #expect(jobs[1].name == "train-large")
+    }
+
+    @Test func pendingJobsGetStartAndReason() throws {
+        let jobs = try Slurm.parseJobs(output, now: now, timeZone: utc)
+        #expect(jobs[2].start == date("2026-11-27T18:30:00Z"))
+        #expect(jobs[2].reason == "Priority")
+        #expect(jobs[2].name == "sweep|lr=1e-4")  // job names may contain the separator
+        #expect(jobs[3].start == nil)
+        #expect(jobs[3].reason == "JobArrayTaskLimit")
+    }
+
+    @Test func noJobsIsAnEmptyList() throws {
+        #expect(try Slurm.parseJobs("@@HPCBAR-BEGIN@@\n@@HPCBAR-END@@\n", now: now).isEmpty)
+    }
+
+    @Test func missingEndMarkerMeansSqueueFailed() {
+        #expect(throws: SSHError.self) { try Slurm.parseJobs("@@HPCBAR-BEGIN@@\n1|RUNNING|a|1:00|N/A|None|x\n", now: now) }
+        #expect(throws: SSHError.self) { try Slurm.parseJobs("", now: now) }
+    }
+
+    @Test(arguments: [("1-02:03:04", 93784.0), ("02:03:04", 7384.0), ("03:04", 184.0), ("0:30", 30.0)])
+    func parsesDurations(text: String, seconds: Double) {
+        #expect(Slurm.parseDuration(text) == seconds)
+    }
+
+    @Test(arguments: ["UNLIMITED", "INVALID", "N/A", "", "1:2:3:4"])
+    func rejectsNonDurations(text: String) {
+        #expect(Slurm.parseDuration(text) == nil)
+    }
+}
+
+@Suite struct SSHAccessTests {
+    private func access(hoursLeft: Double?) -> SSHAccess {
+        SSHAccess.evaluate(
+            certificateConfigured: true, validity: hoursLeft.map { .until(now.addingTimeInterval($0 * 3600)) }, now: now
+        )
+    }
+
+    @Test func allowedOnlyWellBeforeTheRenewalWindow() {
+        #expect(access(hoursLeft: 8) == .allowed)
+        #expect(access(hoursLeft: 2.25) == .allowed)
+        // A login helper renews below 2 hours; HPCBar must already have stopped by then.
+        #expect(access(hoursLeft: 2.1) != .allowed)
+        #expect(access(hoursLeft: 0.5) != .allowed)
+        #expect(access(hoursLeft: -1) != .allowed)
+        #expect(access(hoursLeft: nil) != .allowed)
+    }
+
+    @Test func certificatesThatNeverExpireAndPlainKeysAreAllowed() {
+        #expect(SSHAccess.evaluate(certificateConfigured: true, validity: .forever, now: now) == .allowed)
+        #expect(SSHAccess.evaluate(certificateConfigured: false, validity: nil, now: now) == .allowed)
+    }
+
+    @Test(arguments: ["jupiter", "login.jupiter.fz-juelich.de", "me@leonardo", "host_1"])
+    func acceptsPlainHosts(host: String) {
+        #expect(SSH.isValidHost(host))
+    }
+
+    @Test(arguments: ["", "-oProxyCommand=evil", "host; rm -rf ~", "a b", "$(id)", "host\nother"])
+    func rejectsOptionsAndShellSyntax(host: String) {
+        #expect(!SSH.isValidHost(host))
+        #expect(throws: SSHError.self) { try SSH.run(host: host, command: "true") }
+    }
+}
+
+@Suite struct AgentCertificateTests {
+    let utc = TimeZone(identifier: "UTC")!
+
+    @Test func picksOnlyCertificatesFromTheAgentListing() {
+        let listing = """
+        ssh-ed25519 AAAAC3Nza plain-key
+        ssh-ed25519-cert-v01@openssh.com AAAAIHNza user@example.org
+        ecdsa-sha2-nistp256-cert-v01@openssh.com AAAAKGVjZ other
+        The agent has no identities.
+        """
+        #expect(CertificateInspector.certificateLines(inAgentListing: listing).count == 2)
+    }
+
+    @Test func choosesTheLongestLivedMatchingCertificate() {
+        let cineca = "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-27T08:00:00 to 2026-11-27T20:00:00"
+        let stale = "Key ID: \"user@example.org\"\n Signing CA: step-ca cineca\n Valid: from 2026-11-26T08:00:00 to 2026-11-26T20:00:00"
+        let other = "Key ID: \"someone\"\n Valid: from 2026-11-27T08:00:00 to 2026-11-28T23:00:00"
+        let all = [stale, cineca, other]
+        #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "CINECA") == CertificateInspector.parseValidity(cineca))
+        #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "") == CertificateInspector.parseValidity(other))
+        #expect(CertificateInspector.bestValidity(amongDescriptions: all, matching: "lumi") == nil)
+    }
+}
+
+@Suite struct CacheCodingTests {
+    @Test func cachesFromOlderVersionsStillLoad() throws {
+        let old = #"{"statuses": {}, "lastAttempt": {"jsc": "2026-11-27T12:00:00Z"}}"#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let cache = try decoder.decode(Cache.self, from: Data(old.utf8))
+        #expect(cache.lastAttempt["jsc"] == now)
+        #expect(cache.jobs.isEmpty)
+    }
+
+    @Test func sshHostRoundTrips() throws {
+        let cluster = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
+        #expect(try JSONDecoder().decode(Cluster.self, from: JSONEncoder().encode(cluster)) == cluster)
+    }
+}

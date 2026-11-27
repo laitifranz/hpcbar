@@ -17,8 +17,13 @@ enum DevTools {
     static func runIfRequested() -> Bool {
         let arguments = CommandLine.arguments
         if let index = arguments.firstIndex(of: "--snapshot"), arguments.indices.contains(index + 1) {
-            writeSnapshots(of: StatusStore(), to: URL(fileURLWithPath: arguments[index + 1], isDirectory: true))
-            exit(0)
+            let folder = URL(fileURLWithPath: arguments[index + 1], isDirectory: true)
+            writeSnapshots(of: StatusStore(), to: folder)
+            Task { @MainActor in
+                await writeJobsSnapshot(to: folder)
+                exit(0)
+            }
+            return true
         }
         if arguments.contains("--selftest-popover") {
             selfTestPopover()
@@ -38,6 +43,58 @@ enum DevTools {
         write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
         write(AboutPane(store: store), size: paneSize, to: folder.appending(path: "about.png"))
         write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
+        writeSettingsWindow(of: store, to: folder.appending(path: "settings-window.png"))
+    }
+
+    /// The menu with made-up jobs, so the jobs layout can be checked without any SSH connection.
+    private static func writeJobsSnapshot(to folder: URL) async {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-snapshot-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        try? storage.saveClusters([
+            Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
+            Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
+            Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], sshHost: "arrhenius"),
+        ])
+        let sample = """
+        @@HPCBAR-BEGIN@@
+        1|RUNNING|booster|05:12:00|N/A|None|train-vit-large-patch14-run3
+        2|RUNNING|booster|00:42:10|N/A|None|eval
+        3|PENDING|booster|12:00:00|N/A|Priority|sweep-lr
+        4|PENDING|booster|12:00:00|N/A|Resources|sweep-wd
+        5|PENDING|booster|12:00:00|N/A|Resources|sweep-bs
+        6|PENDING|booster|12:00:00|N/A|Resources|sweep-seed
+        @@HPCBAR-END@@
+        """
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "sample data") },
+            runSSH: { host, _ in
+                if host == "arrhenius" { return "@@HPCBAR-BEGIN@@\n@@HPCBAR-END@@\n" }
+                return sample
+            },
+            inspectCertificate: { setting in
+                .until(Date.now.addingTimeInterval(setting == "expiring" ? 3600 : 8 * 3600))
+            }
+        )
+        await store.refreshJobs(manual: false)
+        write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-jobs.png"))
+        store.pause(until: .now.addingTimeInterval(3600))
+        write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-paused.png"))
+    }
+
+    /// The real settings window with its title bar and toolbar, drawn far off screen.
+    private static func writeSettingsWindow(of store: StatusStore, to url: URL) {
+        let window = SettingsWindow.make(store: store)
+        window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
+        window.orderFrontRegardless()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        defer { window.close() }
+        guard let frame = window.contentView?.superview,
+              let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)
+        else { return }
+        frame.cacheDisplay(in: frame.bounds, to: bitmap)
+        try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
     }
 
     private static func write(_ view: some View, size: CGSize?, to url: URL) {
