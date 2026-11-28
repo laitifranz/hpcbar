@@ -55,11 +55,11 @@ enum DevTools {
         defer { try? FileManager.default.removeItem(at: directory) }
         let storage = Storage(directory: directory)
         try? storage.saveClusters([
-            Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
+            Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
             Cluster(
-                name: "Leonardo", source: .cineca, match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
-            Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], sshHost: "arrhenius"),
-            Cluster(name: "Lab cluster", source: .jobsOnly, match: [], sshHost: "lab"),
+                name: "Leonardo", site: "cineca", match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
+            Cluster(name: "Arrhenius", site: "naiss", match: ["Arrhenius"], sshHost: "arrhenius"),
+            Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab"),
         ])
         let sample = """
             @@HPCBAR-BEGIN@@

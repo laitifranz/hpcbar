@@ -5,16 +5,19 @@ import Testing
 
 /// Counts feed requests and serves a canned JSC response.
 private actor FakeFeed {
-    private(set) var requests: [Source] = []
+    /// The `Site.id` of each download, in order.
+    private(set) var requests: [String] = []
 
-    func data(for source: Source) throws -> Data {
-        requests.append(source)
-        guard source == .jsc else { throw FeedError(message: "offline") }
-        return Data(
-            """
-            [{"name": "JUPITER Cluster", "health": 0, "next_maintenance": ""},
-             {"name": "JUWELS Cluster", "health": 50, "next_maintenance": ""}]
-            """.utf8)
+    func documents(for site: Site) throws -> [Data] {
+        requests.append(site.id)
+        guard site.id == "jsc" else { throw FeedError(message: "offline") }
+        return [
+            Data(
+                """
+                [{"name": "JUPITER Cluster", "health": 0, "next_maintenance": ""},
+                 {"name": "JUWELS Cluster", "health": 50, "next_maintenance": ""}]
+                """.utf8)
+        ]
     }
 }
 
@@ -26,18 +29,18 @@ private actor FakeFeed {
     private func makeStore(clusters: [Cluster]) throws -> StatusStore {
         let storage = Storage(directory: directory)
         try storage.saveClusters(clusters)
-        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] source in
-            try await feed.data(for: source)
+        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] site in
+            try await feed.documents(for: site)
         }
     }
 
-    private let jupiter = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
-    private let juwels = Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"])
+    private let jupiter = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
+    private let juwels = Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"])
 
     @Test func clustersSharingAFeedCostOneRequest() async throws {
         let store = try makeStore(clusters: [jupiter, juwels])
         await store.refresh(manual: false)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
         #expect(store.statuses["JUPITER"]?.health == .ok)
         #expect(store.statuses["JUWELS"]?.health == .down)
         #expect(store.overallHealth == .down)
@@ -48,14 +51,14 @@ private actor FakeFeed {
         await store.refresh(manual: false)
         await store.refresh(manual: false)
         await store.refresh(manual: true)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
     }
 
     @Test func addingAClusterOnAKnownFeedMakesNoRequest() async throws {
         let store = try makeStore(clusters: [jupiter])
         await store.refresh(manual: false)
         await store.saveCluster(juwels, replacing: nil)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
         #expect(store.statuses["JUWELS"]?.health == .down)
         #expect(try store.storage.loadClusters() == [jupiter, juwels])
     }
@@ -86,16 +89,16 @@ private actor FakeFeed {
 
     @Test func validation() async throws {
         let store = try makeStore(clusters: [jupiter])
-        #expect(store.validationError(for: Cluster(name: "", source: .jsc, match: []), replacing: nil) != nil)
+        #expect(store.validationError(for: Cluster(name: "", site: "jsc", match: []), replacing: nil) != nil)
         #expect(store.validationError(for: jupiter, replacing: nil) != nil)
         #expect(store.validationError(for: jupiter, replacing: "JUPITER") == nil)
         #expect(store.validationError(for: juwels, replacing: nil) == nil)
     }
 
     @Test func aFailingFeedKeepsOldDataAndReportsTheError() async throws {
-        let store = try makeStore(clusters: [Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"])])
+        let store = try makeStore(clusters: [Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])])
         await store.refresh(manual: false)
-        #expect(store.errors[.cineca] == "offline")
+        #expect(store.errors["cineca"] == "offline")
         #expect(store.statuses["Leonardo"] == nil)
     }
 }
@@ -104,14 +107,14 @@ private actor FakeFeed {
 @Suite struct HiddenClusterTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
     private let feed = FakeFeed()
-    private let jupiter = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
-    private let juwels = Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"])
+    private let jupiter = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
+    private let juwels = Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"])
 
     private func makeStore(clusters: [Cluster]) throws -> StatusStore {
         let storage = Storage(directory: directory)
         try storage.saveClusters(clusters)
-        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] source in
-            try await feed.data(for: source)
+        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] site in
+            try await feed.documents(for: site)
         }
     }
 
@@ -132,16 +135,16 @@ private actor FakeFeed {
         await store.refresh(manual: false)
         await store.setCluster(named: "JUWELS", enabled: false)
         await store.setCluster(named: "JUWELS", enabled: true)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
         #expect(store.statuses["JUWELS"]?.health == .down)
     }
 
     @Test func aFeedUsedOnlyByHiddenClustersIsNotRequested() async throws {
-        var hidden = Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"])
+        var hidden = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
         hidden.isEnabled = false
         let store = try makeStore(clusters: [jupiter, hidden])
         await store.refresh(manual: false)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
     }
 }
 
@@ -176,7 +179,7 @@ private actor FakeSSH {
     }
 
     private func cluster(_ name: String, host: String?, certificate: String? = "~/.ssh/id-cert.pub") -> Cluster {
-        Cluster(name: name, source: .jsc, match: [name], certificate: certificate, sshHost: host)
+        Cluster(name: name, site: "jsc", match: [name], certificate: certificate, sshHost: host)
     }
 
     @Test func readsJobsOnDemandAndRateLimits() async throws {
@@ -231,13 +234,13 @@ private actor FakeSSH {
     }
 
     @Test func aJobsOnlyClusterNeedsNoStatusFeed() async throws {
-        let cluster = Cluster(name: "Lab cluster", source: .jobsOnly, match: [], sshHost: "lab")
+        let cluster = Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab")
         let storage = Storage(directory: directory)
         try storage.saveClusters([cluster])
         let feed = FakeFeed()
         let store = StatusStore(
             storage: storage, notifier: Notifier(available: false),
-            fetch: { source in try await feed.data(for: source) },
+            fetch: { site in try await feed.documents(for: site) },
             runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
             inspectCertificate: { _ in nil }
         )
@@ -254,9 +257,9 @@ private actor FakeSSH {
 
     @Test func aJobsOnlyClusterMustHaveAnSSHHost() async throws {
         let store = try makeStore(clusters: [])
-        let noHost = Cluster(name: "Lab", source: .jobsOnly, match: [])
+        let noHost = Cluster(name: "Lab", site: nil, match: [])
         #expect(store.validationError(for: noHost, replacing: nil) != nil)
-        let withHost = Cluster(name: "Lab", source: .jobsOnly, match: [], sshHost: "lab")
+        let withHost = Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")
         #expect(store.validationError(for: withHost, replacing: nil) == nil)
     }
 
@@ -292,10 +295,10 @@ private actor FakeSSH {
 
     private func makeStore() throws -> StatusStore {
         let storage = Storage(directory: directory)
-        try storage.saveClusters([Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], sshHost: "jupiter")])
+        try storage.saveClusters([Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"], sshHost: "jupiter")])
         return StatusStore(
             storage: storage, notifier: Notifier(available: false),
-            fetch: { [feed] source in try await feed.data(for: source) },
+            fetch: { [feed] site in try await feed.documents(for: site) },
             runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
             inspectCertificate: { _ in nil }
         )
@@ -318,7 +321,7 @@ private actor FakeSSH {
         await store.refresh(manual: false)
         await store.resume()
         #expect(!store.isPaused)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
     }
 
     @Test func aTimedPauseEndsByItself() async throws {
@@ -327,7 +330,7 @@ private actor FakeSSH {
         await store.refresh(manual: false)
         #expect(!store.isPaused)
         #expect(store.preferences.pausedUntil == nil)
-        #expect(await feed.requests == [.jsc])
+        #expect(await feed.requests == ["jsc"])
     }
 
     @Test func thePauseSurvivesARelaunch() async throws {
@@ -337,5 +340,80 @@ private actor FakeSSH {
         let timed = Date(timeIntervalSince1970: 1_800_000_000)
         store.pause(until: timed)
         #expect(store.storage.loadPreferences().pausedUntil == timed)
+    }
+}
+
+/// Health and maintenance on two endpoints, as LUMI and NERSC publish them.
+private struct TwoPartFormat: FeedFormat {
+    let summary = "Health and maintenance"
+    let matchTarget = "system names"
+    let emptyText = "Nothing reported"
+
+    func requests(for feed: URL) -> [URL] {
+        [feed.appending(path: "status"), feed.appending(path: "maintenance")]
+    }
+
+    func parse(_ documents: [Data], for cluster: Cluster, now: Date) throws -> ClusterStatus {
+        let word = String(decoding: try documents.document(0), as: UTF8.self)
+        let title = String(decoding: try documents.document(1), as: UTF8.self)
+        return ClusterStatus(
+            services: Health(keyword: word).map { [ServiceStatus(name: cluster.name, health: $0)] } ?? [],
+            maintenances: [Maintenance(title: title, start: now.addingTimeInterval(3600))],
+            fetchedAt: now
+        )
+    }
+}
+
+private actor Downloads {
+    private(set) var sites: [String] = []
+    func record(_ id: String) { sites.append(id) }
+}
+
+@MainActor
+@Suite struct CatalogStoreTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+    private let downloads = Downloads()
+    private let catalog = Catalog(sites: [
+        Site(
+            id: "twopart", name: "Two Part", format: TwoPartFormat(), feed: "https://status.example.org/api",
+            statusPage: "https://status.example.org/", matchExamples: "Alpha"
+        )
+    ])
+
+    private func makeStore(clusters: [Cluster], documents: [String]) throws -> StatusStore {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters(clusters)
+        return StatusStore(storage: storage, notifier: Notifier(available: false), catalog: catalog) {
+            [downloads] site in
+            await downloads.record(site.id)
+            return documents.map { Data($0.utf8) }
+        }
+    }
+
+    @Test func aSiteWithTwoEndpointsIsDownloadedOnceAndParsedTogether() async throws {
+        #expect(catalog.sites[0].requests.map(\.lastPathComponent) == ["status", "maintenance"])
+        let clusters = ["Alpha", "Beta"].map { Cluster(name: $0, site: "twopart", match: [$0]) }
+        let store = try makeStore(clusters: clusters, documents: ["degraded_performance", "Cooling work"])
+        await store.refresh(manual: false)
+        #expect(await downloads.sites == ["twopart"])
+        #expect(store.statuses["Alpha"]?.health == .degraded)
+        #expect(store.statuses["Beta"]?.nextMaintenance?.title == "Cooling work")
+    }
+
+    @Test func anIncompleteDownloadIsAFeedError() async throws {
+        let cluster = Cluster(name: "Alpha", site: "twopart", match: ["Alpha"])
+        let store = try makeStore(clusters: [cluster], documents: ["operational"])
+        await store.refresh(manual: false)
+        #expect(store.statuses["Alpha"] == nil)
+        #expect(store.feedError(for: cluster) != nil)
+    }
+
+    @Test func anUnknownSiteIsReportedAndNeverRequested() async throws {
+        let cluster = Cluster(name: "Old", site: "gone", match: ["Old"])
+        let store = try makeStore(clusters: [cluster], documents: [])
+        await store.refresh(manual: false)
+        #expect(await downloads.sites.isEmpty)
+        #expect(store.feedError(for: cluster)?.contains("gone") == true)
+        #expect(store.validationError(for: cluster, replacing: "Old") != nil)
     }
 }

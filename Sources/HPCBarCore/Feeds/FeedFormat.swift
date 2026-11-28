@@ -1,0 +1,116 @@
+import Foundation
+
+/// One way a site publishes its status: the JSC status API, an Atlassian Statuspage, and so on.
+///
+/// A format knows how to turn the raw documents of a feed into `ClusterStatus`, the one
+/// model the rest of the app understands. Which sites use the format is listed in `Catalog`.
+///
+/// To add a format: write a type conforming to this protocol in `Feeds/Formats`, add at least
+/// one site using it to `Catalog.builtIn`, and save a real response as a test fixture.
+/// Nothing else in the app needs to change.
+public protocol FeedFormat: Sendable {
+    /// What a feed of this format can tell, e.g. "Service health and next maintenance".
+    var summary: String { get }
+    /// What a cluster's `match` patterns are compared against, e.g. "service names".
+    var matchTarget: String { get }
+    /// What a card says when nothing in the feed matches the cluster.
+    var emptyText: String { get }
+
+    /// The URLs to request for a site whose feed address is `feed`. Most formats need only
+    /// `feed` itself; one that splits health and maintenance over two endpoints returns both.
+    func requests(for feed: URL) -> [URL]
+
+    /// Turns the responses to `requests(for:)`, in the same order, into the status of one cluster.
+    ///
+    /// Fetching and parsing are separate on purpose: several clusters can share a site
+    /// (e.g. JUPITER and JUWELS at JSC), and the feed is then downloaded once and parsed
+    /// once per cluster. Must be pure: no network, and `now` instead of `Date()`.
+    func parse(_ documents: [Data], for cluster: Cluster, now: Date) throws -> ClusterStatus
+}
+
+extension FeedFormat {
+    public func requests(for feed: URL) -> [URL] { [feed] }
+
+    /// Convenience for a format with a single document.
+    public func parse(_ document: Data, for cluster: Cluster, now: Date) throws -> ClusterStatus {
+        try parse([document], for: cluster, now: now)
+    }
+}
+
+extension [Data] {
+    /// The document at `index`, or a `FeedError` when the feed returned fewer than expected.
+    public func document(_ index: Int = 0) throws -> Data {
+        guard indices.contains(index) else { throw FeedError(message: "The feed is incomplete") }
+        return self[index]
+    }
+}
+
+public struct FeedError: Error, LocalizedError, Equatable {
+    public var message: String
+
+    public init(message: String) {
+        self.message = message
+    }
+
+    public var errorDescription: String? { message }
+}
+
+public struct FeedClient: Sendable {
+    private let session: URLSession
+
+    public init() {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 20
+        config.httpAdditionalHeaders = ["User-Agent": "HPCBar/0.1"]
+        // The default URL cache honours ETag / Cache-Control, so unchanged feeds cost a 304.
+        session = URLSession(configuration: config)
+    }
+
+    /// Downloads every document of a site's feed, one request per URL, in order.
+    public func documents(for site: Site) async throws -> [Data] {
+        var documents: [Data] = []
+        for url in site.requests {
+            let (data, response) = try await session.data(from: url)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+                throw FeedError(message: "HTTP \(code)")
+            }
+            documents.append(data)
+        }
+        return documents
+    }
+}
+
+// MARK: - Shared vocabulary
+
+extension Health {
+    /// Maps the words status pages commonly use to HPCBar's scale, so every format reports
+    /// the same thing for the same word. Case, `_` and `-` are ignored.
+    ///
+    /// Nil for anything else. In particular "under maintenance" is not a health level (it is
+    /// a maintenance window), and an unknown word must never be read as "operational".
+    public init?(keyword: String) {
+        let word = keyword.lowercased()
+            .replacing("_", with: " ").replacing("-", with: " ")
+            .trimmingCharacters(in: .whitespaces)
+        switch word {
+        case "operational", "ok", "up", "online", "available", "healthy", "normal": self = .ok
+        case "degraded", "degraded performance", "minor", "minor outage", "warning": self = .degraded
+        case "partial outage", "major", "disrupted": self = .major
+        case "major outage", "outage", "critical", "down", "offline", "unavailable": self = .down
+        default: return nil
+        }
+    }
+}
+
+// MARK: - Date helpers
+
+/// Parses `2026-12-07T08:00:00Z` and `2026-11-24T13:19:18+01:00`.
+func parseISODate(_ string: String) -> Date? {
+    try? Date(string, strategy: .iso8601)
+}
+
+/// Parses `2026-12-15 07:00:00`, interpreted as UTC.
+func parseUTCDate(_ string: String) -> Date? {
+    parseISODate(string.replacingOccurrences(of: " ", with: "T") + "Z")
+}

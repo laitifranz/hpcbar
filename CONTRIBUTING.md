@@ -6,8 +6,8 @@ that people at that site can use HPCBar too. Bug reports and fixes are just as w
 ## Before you start
 
 - For a bug or a small fix, open a pull request directly.
-- For a new status source or a larger change, open an issue first so we can agree on the approach.
-  The "New status source" issue form asks for what is needed.
+- For a new site or a larger change, open an issue first so we can agree on the approach. The
+  "New site" issue form asks for what is needed.
 
 ## Set up
 
@@ -92,20 +92,41 @@ not be merged.
 
 ## Project layout
 
-- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing,
-  SSH runner, storage. No UI.
+- `Sources/HPCBarCore`: models, refresh policy, certificate check, Slurm parsing, SSH runner,
+  storage. No UI.
+- `Sources/HPCBarCore/Feeds`: status feeds. One file per format in `Formats/`, and the list of
+  sites in `Catalog.swift`.
 - `Sources/HPCBar`: the SwiftUI menu bar app. `StatusStore` owns all state and requests.
 - `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
 - `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with
   a fake feed.
 - `Scripts/bundle.sh`: builds `build/HPCBar.app`.
 
-## Adding a status source
+## Adding a site
 
-In short: add a case to `Source`, write a `StatusProvider`, save a sample response as a fixture and
-test against it. The full steps are in
-[`.skills/add-status-source/SKILL.md`](.skills/add-status-source/SKILL.md). It is written for
-coding agents and reads fine as a checklist for people.
+HPCBar separates **formats** (a way of publishing status, such as an Atlassian Statuspage) from
+**sites** (a place using a format).
+
+- **A site on a format that exists** is one entry in `Catalog.builtIn`
+  (`Sources/HPCBarCore/Feeds/Catalog.swift`): an id, a name, the feed URL and the status page.
+  The catalog tests check it without a test of its own.
+- **A new format** is one file in `Sources/HPCBarCore/Feeds/Formats` conforming to `FeedFormat`,
+  real responses saved as fixtures, and tests against them.
+
+Neither touches the app's views or `StatusStore`. Every format maps to the same model by the same
+rules, so a site's "partial outage" and another's "major" look the same in the menu:
+
+| The site says | HPCBar shows |
+|---|---|
+| operational, up, online | Operational |
+| degraded performance, minor | Degraded |
+| partial outage, major | Major incident |
+| major outage, critical, down, offline | Unavailable |
+| under maintenance | A maintenance window running now, not a health level |
+| anything unrecognised | No health information, never "Operational" |
+
+The full steps are in [`.skills/add-status-site/SKILL.md`](.skills/add-status-site/SKILL.md). It
+is written for coding agents and reads fine as a checklist for people.
 
 ## The app icon
 

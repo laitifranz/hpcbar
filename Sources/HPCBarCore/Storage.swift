@@ -4,7 +4,7 @@ import Foundation
 /// and a relaunch does not trigger a fresh round of requests.
 public struct Cache: Codable, Sendable, Equatable {
     public var statuses: [String: ClusterStatus] = [:]
-    /// Keyed by `Source.rawValue`.
+    /// Keyed by `Site.id`.
     public var lastAttempt: [String: Date] = [:]
     /// Keyed by cluster name.
     public var jobs: [String: JobSnapshot] = [:]

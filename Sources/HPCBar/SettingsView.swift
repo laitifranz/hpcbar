@@ -114,6 +114,14 @@ struct ClustersPane: View {
         var id: String { original?.name ?? "" }
     }
 
+    private func subtitle(of cluster: Cluster) -> String {
+        if let site = store.site(for: cluster) {
+            return "\(site.name) · \(cluster.match.joined(separator: ", "))"
+        }
+        if let unknown = cluster.site { return "Unknown site “\(unknown)”" }
+        return "Jobs only · \(cluster.sshHost ?? "no SSH host")"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             List(selection: $selection) {
@@ -121,13 +129,9 @@ struct ClustersPane: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(cluster.name)
-                            Text(
-                                cluster.source.hasFeed
-                                    ? "\(cluster.source.displayName) · \(cluster.match.joined(separator: ", "))"
-                                    : "Jobs only · \(cluster.sshHost ?? "no SSH host")"
-                            )
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            Text(subtitle(of: cluster))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                         .opacity(cluster.isEnabled ? 1 : 0.5)
                         Spacer()
@@ -233,7 +237,8 @@ struct ClusterEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var name: String
-    @State private var source: Source
+    /// A `Site.id`, or nil for a cluster without a status page.
+    @State private var site: String?
     @State private var match: String
     @State private var statusPage: String
     @State private var certificate: String
@@ -243,12 +248,13 @@ struct ClusterEditor: View {
     init(store: StatusStore, original: Cluster?) {
         self.store = store
         self.original = original
-        let source = original?.source ?? .jsc
+        let site = original.map(\.site) ?? store.catalog.sites.first?.id
         _name = State(initialValue: original?.name ?? "")
-        _source = State(initialValue: source)
+        _site = State(initialValue: site)
         _match = State(initialValue: original?.match.joined(separator: ", ") ?? "")
         let page =
-            original.map { $0.statusPage?.absoluteString ?? "" } ?? source.defaultStatusPage?.absoluteString ?? ""
+            original.map { $0.statusPage?.absoluteString ?? "" }
+            ?? store.catalog.site(site)?.statusPage.absoluteString ?? ""
         _statusPage = State(initialValue: page)
         _certificate = State(initialValue: original?.certificate ?? "")
         _isEnabled = State(initialValue: original?.isEnabled ?? true)
@@ -265,7 +271,7 @@ struct ClusterEditor: View {
         let host = sshHost.trimmingCharacters(in: .whitespaces)
         return Cluster(
             name: name,
-            source: source,
+            site: site,
             // With no pattern, fall back to the name rather than matching the whole feed.
             match: patterns.isEmpty && !name.isEmpty ? [name] : patterns,
             statusPage: page.isEmpty ? nil : URL(string: page),
@@ -279,36 +285,41 @@ struct ClusterEditor: View {
         store.validationError(for: draft, replacing: original?.name)
     }
 
+    private var selectedSite: Site? { store.catalog.site(site) }
+
     var body: some View {
         VStack(spacing: 0) {
             Form {
                 Section {
                     TextField("Name", text: $name, prompt: Text("JUWELS"))
-                    Picker("Status source", selection: $source) {
-                        ForEach(Source.allCases) { source in
-                            Text(source.displayName).tag(source)
+                    Picker("Site", selection: $site) {
+                        ForEach(store.catalog.sites) { site in
+                            Text(site.name).tag(String?.some(site.id))
                         }
+                        Divider()
+                        Text("None (jobs only)").tag(String?.none)
                     }
-                    .onChange(of: source) { old, new in
-                        // Follow the source's own page unless the user typed a different one.
-                        if statusPage.isEmpty || statusPage == old.defaultStatusPage?.absoluteString {
-                            statusPage = new.defaultStatusPage?.absoluteString ?? ""
+                    .onChange(of: site) { old, new in
+                        // Follow the site's own page unless the user typed a different one.
+                        let previous = store.catalog.site(old)?.statusPage.absoluteString
+                        if statusPage.isEmpty || statusPage == previous {
+                            statusPage = store.catalog.site(new)?.statusPage.absoluteString ?? ""
                         }
                     }
                 } footer: {
                     Text(
-                        source.hasFeed
-                            ? "Provides: \(source.summary)." : "\(source.summary). Give it an SSH host below."
+                        selectedSite.map { "Provides: \($0.format.summary)." }
+                            ?? "No status page; only your jobs and certificate. Give it an SSH host below."
                     )
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                if source.hasFeed {
+                if let selectedSite {
                     Section {
                         TextField("Match", text: $match, prompt: Text(name.isEmpty ? "Same as name" : name))
                     } footer: {
-                        Text("Comma-separated, case-insensitive. \(source.matchHint)")
+                        Text("Comma-separated, case-insensitive. \(selectedSite.matchHint)")
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -631,15 +642,13 @@ struct AboutPane: View {
                 .multilineTextAlignment(.center)
 
             Form {
-                Section("Status sources") {
-                    ForEach(Source.feeds) { source in
+                Section("Supported sites") {
+                    ForEach(store.catalog.sites) { site in
                         LabeledContent {
-                            if let page = source.defaultStatusPage {
-                                Link(page.host() ?? page.absoluteString, destination: page)
-                            }
+                            Link(site.statusPage.host() ?? site.statusPage.absoluteString, destination: site.statusPage)
                         } label: {
-                            Text(source.displayName)
-                            Text(source.summary)
+                            Text(site.name)
+                            Text(site.format.summary)
                         }
                     }
                 }

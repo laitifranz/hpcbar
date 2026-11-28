@@ -9,7 +9,8 @@ final class StatusStore {
     private(set) var clusters: [Cluster] = []
     private(set) var statuses: [String: ClusterStatus] = [:]
     private(set) var certificates: [String: CertificateValidity] = [:]
-    private(set) var errors: [Source: String] = [:]
+    /// Why a site's feed could not be read, keyed by `Site.id`.
+    private(set) var errors: [String: String] = [:]
     private(set) var configError: String?
     private(set) var isRefreshing = false
     /// The user's jobs per cluster, read over SSH on demand.
@@ -29,13 +30,17 @@ final class StatusStore {
 
     let storage: Storage
     let notifier: Notifier
-    /// Downloads one feed. Injected so tests can count requests without a network.
-    private let fetch: @Sendable (Source) async throws -> Data
-    private var lastAttempt: [Source: Date] = [:]
-    private var failures: [Source: Int] = [:]
+    /// The sites a cluster can point at.
+    let catalog: Catalog
+    /// Downloads the documents of one site's feed. Injected so tests can count requests
+    /// without a network.
+    private let fetch: @Sendable (Site) async throws -> [Data]
+    /// The three below are keyed by `Site.id`.
+    private var lastAttempt: [String: Date] = [:]
+    private var failures: [String: Int] = [:]
     /// Last response of each feed, kept in memory so that editing clusters
     /// re-parses it instead of causing a new request.
-    private var lastData: [Source: Data] = [:]
+    private var lastData: [String: [Data]] = [:]
     private var loop: Task<Void, Never>?
 
     /// Runs a command on an SSH host. Injected so tests never open a connection.
@@ -48,12 +53,14 @@ final class StatusStore {
     init(
         storage: Storage = Storage(),
         notifier: Notifier = Notifier(),
-        fetch: (@Sendable (Source) async throws -> Data)? = nil,
+        catalog: Catalog = .builtIn,
+        fetch: (@Sendable (Site) async throws -> [Data])? = nil,
         runSSH: (@Sendable (String, String, Int) async throws -> String)? = nil,
         inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:)
     ) {
         self.storage = storage
         self.notifier = notifier
+        self.catalog = catalog
         self.runSSH =
             runSSH ?? { host, command, connectTimeout in
                 try await Task.detached {
@@ -62,14 +69,12 @@ final class StatusStore {
             }
         self.inspectCertificate = inspectCertificate
         let client = FeedClient()
-        self.fetch = fetch ?? { try await client.data(for: $0) }
+        self.fetch = fetch ?? { try await client.documents(for: $0) }
         preferences = storage.loadPreferences()
         loadConfig()
         let cache = storage.loadCache()
         statuses = cache.statuses
-        for (key, date) in cache.lastAttempt {
-            if let source = Source(rawValue: key) { lastAttempt[source] = date }
-        }
+        lastAttempt = cache.lastAttempt
         jobs = cache.jobs
         lastJobAttempt = cache.lastJobAttempt
     }
@@ -79,8 +84,21 @@ final class StatusStore {
     /// The clusters the user has not hidden. Only these are shown, fetched and notified about.
     var visibleClusters: [Cluster] { clusters.filter(\.isEnabled) }
 
-    /// The status feeds needed by the visible clusters. Jobs-only clusters need none.
-    private var feedsInUse: Set<Source> { Set(visibleClusters.map(\.source).filter(\.hasFeed)) }
+    /// The site whose feed describes `cluster`. Nil for a jobs-only cluster, and for one whose
+    /// site is not in the catalog.
+    func site(for cluster: Cluster) -> Site? { catalog.site(cluster.site) }
+
+    /// Why the status of `cluster` cannot be read, if it cannot.
+    func feedError(for cluster: Cluster) -> String? {
+        guard let id = cluster.site else { return nil }
+        return catalog.site(id) == nil ? "HPCBar does not know the site “\(id)”" : errors[id]
+    }
+
+    /// The sites needed by the visible clusters, each once. Jobs-only clusters need none.
+    private var sitesInUse: [Site] {
+        let ids = Set(visibleClusters.compactMap(\.site))
+        return catalog.sites.filter { ids.contains($0.id) }
+    }
 
     /// Starts the background loop. It wakes about once a minute, but each feed
     /// is only requested when the policy allows it.
@@ -124,7 +142,7 @@ final class StatusStore {
         if let until = preferences.pausedUntil, until <= now { preferences.pausedUntil = nil }
     }
 
-    private func refresh(manual: Bool, only: Set<Source>?) async {
+    private func refresh(manual: Bool, only: Set<String>?) async {
         tick()
         await refreshCertificates()
         guard !isPaused, !isRefreshing else { return }
@@ -132,31 +150,31 @@ final class StatusStore {
         defer { isRefreshing = false }
 
         var fetchedAny = false
-        for source in feedsInUse where only?.contains(source) ?? true {
+        for site in sitesInUse where only?.contains(site.id) ?? true {
             let allowed = policy.shouldFetch(
-                lastAttempt: lastAttempt[source], failures: failures[source, default: 0], manual: manual, now: now
+                lastAttempt: lastAttempt[site.id], failures: failures[site.id, default: 0], manual: manual, now: now
             )
             guard allowed else { continue }
-            lastAttempt[source] = now
+            lastAttempt[site.id] = now
             fetchedAny = true
             do {
-                // One request per feed, however many clusters share it.
-                let data = try await fetch(source)
-                try apply(data, from: source, notify: true)
-                lastData[source] = data
-                failures[source] = 0
-                errors[source] = nil
+                // One download per site, however many clusters share it.
+                let documents = try await fetch(site)
+                try apply(documents, from: site, notify: true)
+                lastData[site.id] = documents
+                failures[site.id] = 0
+                errors[site.id] = nil
             } catch {
-                failures[source, default: 0] += 1
-                errors[source] = error.localizedDescription
+                failures[site.id, default: 0] += 1
+                errors[site.id] = error.localizedDescription
             }
         }
         if fetchedAny { saveCache() }
     }
 
-    private func apply(_ data: Data, from source: Source, notify: Bool) throws {
-        for cluster in visibleClusters where cluster.source == source {
-            guard let status = try source.provider?.parse(data, for: cluster, now: now) else { continue }
+    private func apply(_ documents: [Data], from site: Site, notify: Bool) throws {
+        for cluster in visibleClusters where cluster.site == site.id {
+            let status = try site.format.parse(documents, for: cluster, now: now)
             if notify {
                 let events = StatusDiff.events(for: cluster, from: statuses[cluster.name], to: status)
                 notifier.deliver(events, preferences: preferences.notifications)
@@ -286,8 +304,11 @@ final class StatusStore {
         if cluster.name != original, clusters.contains(where: { $0.name == cluster.name }) {
             return "A cluster named “\(cluster.name)” already exists."
         }
-        if !cluster.source.hasFeed, cluster.sshHost == nil {
-            return "Without a status source, the cluster needs an SSH host."
+        if let id = cluster.site, catalog.site(id) == nil {
+            return "HPCBar does not know the site “\(id)”."
+        }
+        if cluster.site == nil, cluster.sshHost == nil {
+            return "Without a status page, the cluster needs an SSH host."
         }
         if let host = cluster.sshHost, !SSH.isValidHost(host) {
             return "The SSH host must be a plain alias such as “jupiter”."
@@ -352,9 +373,11 @@ final class StatusStore {
         jobs = jobs.filter { withJobs.contains($0.key) }
         jobNotes = jobNotes.filter { withJobs.contains($0.key) }
         // Re-use feeds already in memory; only feeds never fetched in this run need a request.
-        for (source, data) in lastData { try? apply(data, from: source, notify: false) }
+        for site in sitesInUse {
+            if let documents = lastData[site.id] { try? apply(documents, from: site, notify: false) }
+        }
         saveCache()
-        let missing = feedsInUse.subtracting(lastData.keys)
+        let missing = Set(sitesInUse.map(\.id)).subtracting(lastData.keys)
         await refresh(manual: true, only: missing)
     }
 
@@ -370,7 +393,7 @@ final class StatusStore {
     private func saveCache() {
         var cache = Cache()
         cache.statuses = statuses
-        for (source, date) in lastAttempt { cache.lastAttempt[source.rawValue] = date }
+        cache.lastAttempt = lastAttempt
         cache.jobs = jobs
         cache.lastJobAttempt = lastJobAttempt
         try? storage.saveCache(cache)

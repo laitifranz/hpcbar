@@ -14,49 +14,49 @@ private func date(_ string: String) -> Date {
     try! Date(string, strategy: .iso8601)
 }
 
-@Suite struct JSCProviderTests {
-    let jupiter = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
+@Suite struct JSCFormatTests {
+    let jupiter = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
 
     @Test func selectsOnlyMatchingServices() throws {
-        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        let status = try JSCFormat().parse(fixture("jsc"), for: jupiter, now: now)
         #expect(status.services.map(\.name) == ["JUPITER Booster", "JUPITER Cluster"])
     }
 
     @Test func reportsWorstHealth() throws {
-        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        let status = try JSCFormat().parse(fixture("jsc"), for: jupiter, now: now)
         #expect(status.health == .major)
     }
 
     @Test func readsUpcomingMaintenance() throws {
-        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: now)
+        let status = try JSCFormat().parse(fixture("jsc"), for: jupiter, now: now)
         #expect(status.maintenances.map(\.title) == ["JUPITER Cluster maintenance"])
         #expect(status.nextMaintenance?.start == date("2026-12-07T08:00:00Z"))
     }
 
     @Test func dropsMaintenanceInThePast() throws {
         let later = date("2026-12-08T00:00:00Z")
-        let status = try JSCProvider().parse(fixture("jsc"), for: jupiter, now: later)
+        let status = try JSCFormat().parse(fixture("jsc"), for: jupiter, now: later)
         #expect(status.maintenances.isEmpty)
     }
 
     @Test func matchIsCaseInsensitiveAndAcceptsSeveralPatterns() throws {
-        let cluster = Cluster(name: "JUWELS", source: .jsc, match: ["juwels cluster", "$SCRATCH"])
-        let status = try JSCProvider().parse(fixture("jsc"), for: cluster, now: now)
+        let cluster = Cluster(name: "JUWELS", site: "jsc", match: ["juwels cluster", "$SCRATCH"])
+        let status = try JSCFormat().parse(fixture("jsc"), for: cluster, now: now)
         #expect(status.services.map(\.name) == ["$SCRATCH", "JUWELS Cluster"])
         #expect(status.health == .down)
     }
 
     @Test(arguments: [(0, Health.ok), (10, .ok), (20, .degraded), (30, .degraded), (40, .major), (50, .down)])
     func mapsHealthScale(value: Int, expected: Health) {
-        #expect(JSCProvider.health(value) == expected)
+        #expect(JSCFormat.health(value) == expected)
     }
 }
 
-@Suite struct NAISSProviderTests {
-    let arrhenius = Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"])
+@Suite struct NAISSFormatTests {
+    let arrhenius = Cluster(name: "Arrhenius", site: "naiss", match: ["Arrhenius"])
 
     @Test func keepsRecentMatchingNewsNewestFirst() throws {
-        let status = try NAISSProvider().parse(fixture("naiss"), for: arrhenius, now: now)
+        let status = try NAISSFormat().parse(fixture("naiss"), for: arrhenius, now: now)
         #expect(status.news.first?.title == "Security maintenance of Arrhenius login nodes")
         #expect(status.news.first?.date == date("2026-11-24T13:19:18+01:00"))
         #expect(status.news.allSatisfy { now.timeIntervalSince($0.date) <= 14 * 86400 })
@@ -64,12 +64,12 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func reportsNoHealth() throws {
-        let status = try NAISSProvider().parse(fixture("naiss"), for: arrhenius, now: now)
+        let status = try NAISSFormat().parse(fixture("naiss"), for: arrhenius, now: now)
         #expect(status.health == nil)
     }
 
     @Test func excludesOtherSystems() throws {
-        var provider = NAISSProvider()
+        var provider = NAISSFormat()
         provider.maxAge = .infinity
         provider.maxItems = .max
         let status = try provider.parse(fixture("naiss"), for: arrhenius, now: now)
@@ -77,11 +77,11 @@ private func date(_ string: String) -> Date {
     }
 }
 
-@Suite struct CinecaProviderTests {
-    let leonardo = Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"])
+@Suite struct CinecaFormatTests {
+    let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
 
     @Test func readsOnlyThisClustersMaintenance() throws {
-        let status = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: now)
+        let status = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: now)
         #expect(status.maintenances.count == 1)
         let maintenance = try #require(status.nextMaintenance)
         #expect(maintenance.title == "Scheduled Maintenance of Leonardo, December 15th")
@@ -91,9 +91,9 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func keepsMaintenanceInProgressAndDropsFinished() throws {
-        let during = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T10:00:00Z"))
+        let during = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T10:00:00Z"))
         #expect(during.maintenances.count == 1)
-        let after = try CinecaProvider().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T16:30:00Z"))
+        let after = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T16:30:00Z"))
         #expect(after.maintenances.isEmpty)
     }
 }
@@ -160,17 +160,17 @@ private func date(_ string: String) -> Date {
         #expect(storage.loadCache() == Cache())
 
         var cache = Cache()
-        cache.statuses["Leonardo"] = try CinecaProvider().parse(
+        cache.statuses["Leonardo"] = try CinecaFormat().parse(
             fixture("cineca"), for: Cluster.defaults[2], now: now
         )
-        cache.lastAttempt[Source.cineca.rawValue] = now
+        cache.lastAttempt["cineca"] = now
         try storage.saveCache(cache)
         #expect(storage.loadCache() == cache)
     }
 }
 
 @Suite struct StatusDiffTests {
-    let cluster = Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"])
+    let cluster = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
     let maintenance = Maintenance(title: "Cluster maintenance", start: now.addingTimeInterval(86400))
 
     private func status(_ health: Health?, maintenances: [Maintenance] = [], news: [NewsItem] = []) -> ClusterStatus {
@@ -263,7 +263,7 @@ private func date(_ string: String) -> Date {
         try storage.savePreferences(preferences)
         #expect(storage.loadPreferences() == preferences)
 
-        let clusters = [Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"], certificate: "~/.ssh/id-cert.pub")]
+        let clusters = [Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"], certificate: "~/.ssh/id-cert.pub")]
         try storage.saveClusters(clusters)
         #expect(try storage.loadClusters() == clusters)
     }
@@ -271,13 +271,13 @@ private func date(_ string: String) -> Date {
 
 @Suite struct ClusterCodingTests {
     @Test func clustersWithoutTheFlagAreShown() throws {
-        let json = #"[{"name": "JUPITER", "source": "jsc", "match": ["JUPITER"]}]"#
+        let json = #"[{"name": "JUPITER", "site": "jsc", "match": ["JUPITER"]}]"#
         let clusters = try JSONDecoder().decode([Cluster].self, from: Data(json.utf8))
         #expect(clusters.map(\.isEnabled) == [true])
     }
 
     @Test func hiddenFlagRoundTrips() throws {
-        let hidden = Cluster(name: "JUWELS", source: .jsc, match: ["JUWELS"], isEnabled: false)
+        let hidden = Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"], isEnabled: false)
         let data = try JSONEncoder().encode(hidden)
         #expect(String(decoding: data, as: UTF8.self).contains(#""enabled":false"#))
         #expect(try JSONDecoder().decode(Cluster.self, from: data) == hidden)
@@ -418,17 +418,23 @@ private func date(_ string: String) -> Date {
         #expect(cache.jobs.isEmpty)
     }
 
-    @Test func jobsOnlySourceIsStoredAsNone() throws {
-        let json = #"[{"name": "Lab", "source": "none", "sshHost": "lab"}]"#
+    @Test func aClusterWithoutASiteIsJobsOnly() throws {
+        let json = #"[{"name": "Lab", "sshHost": "lab"}]"#
         let clusters = try JSONDecoder().decode([Cluster].self, from: Data(json.utf8))
-        #expect(clusters == [Cluster(name: "Lab", source: .jobsOnly, match: [], sshHost: "lab")])
-        #expect(Source.jobsOnly.provider == nil)
-        #expect(Source.feeds == [.jsc, .naiss, .cineca])
+        #expect(clusters == [Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")])
+        #expect(Catalog.builtIn.site(clusters[0].site) == nil)
+    }
+
+    @Test func aSiteMissingFromTheCatalogStillLoads() throws {
+        let json = #"[{"name": "Old", "site": "gone", "match": ["Old"]}]"#
+        let clusters = try JSONDecoder().decode([Cluster].self, from: Data(json.utf8))
+        #expect(clusters.first?.site == "gone")
+        #expect(Catalog.builtIn.site("gone") == nil)
     }
 
     @Test func sshHostRoundTrips() throws {
         let cluster = Cluster(
-            name: "JUPITER", source: .jsc, match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
+            name: "JUPITER", site: "jsc", match: ["JUPITER"], certificate: "agent:cineca", sshHost: "jupiter")
         #expect(try JSONDecoder().decode(Cluster.self, from: JSONEncoder().encode(cluster)) == cluster)
     }
 }
@@ -580,5 +586,86 @@ private func date(_ string: String) -> Date {
         expected.text = .jobs
         expected.colored = false
         #expect(decoded.menuBar == expected)
+    }
+}
+
+/// Run for every site in the catalog, so a new entry is checked without a test of its own.
+@Suite struct CatalogTests {
+    /// The fixtures holding one real response per request of a format, in request order.
+    static let fixtures: [String: [String]] = [
+        "CinecaFormat": ["cineca"],
+        "JSCFormat": ["jsc"],
+        "NAISSFormat": ["naiss"],
+    ]
+
+    static let siteIDs = Catalog.builtIn.sites.map(\.id)
+
+    private func site(_ id: String) throws -> Site {
+        try #require(Catalog.builtIn.site(id))
+    }
+
+    private func documents(for site: Site) throws -> [Data] {
+        let format = String(describing: type(of: site.format))
+        let names = try #require(Self.fixtures[format], "Add the fixtures of \(format) to CatalogTests.fixtures")
+        return try names.map(fixture)
+    }
+
+    @Test func idsAreUniqueAndPlain() {
+        #expect(Set(Self.siteIDs).count == Self.siteIDs.count)
+        #expect(Self.siteIDs.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isLowercase || $0.isNumber || $0 == "-" } })
+    }
+
+    @Test func defaultClustersPointAtKnownSites() {
+        #expect(Cluster.defaults.map(\.name) == ["JUPITER", "Arrhenius", "Leonardo"])
+        #expect(Cluster.defaults.allSatisfy { Catalog.builtIn.site($0.site) != nil && $0.statusPage != nil })
+    }
+
+    @Test(arguments: siteIDs) func describesItself(id: String) throws {
+        let site = try site(id)
+        let texts = [
+            site.name, site.matchExamples, site.format.summary, site.format.matchTarget, site.format.emptyText,
+        ]
+        #expect(texts.allSatisfy { !$0.isEmpty })
+    }
+
+    @Test(arguments: siteIDs) func requestsOnlyHTTPS(id: String) throws {
+        let site = try site(id)
+        #expect(!site.requests.isEmpty)
+        #expect((site.requests + [site.statusPage]).allSatisfy { $0.scheme == "https" && $0.host() != nil })
+    }
+
+    @Test(arguments: siteIDs) func readsItsFixture(id: String) throws {
+        let site = try site(id)
+        let documents = try documents(for: site)
+        #expect(documents.count == site.requests.count)
+        // No pattern matches everything, so a real response must yield something.
+        let status = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
+        #expect(!(status.services.isEmpty && status.maintenances.isEmpty && status.news.isEmpty))
+        #expect(status.fetchedAt == now)
+    }
+
+    @Test(arguments: siteIDs) func failsCleanlyOnABrokenFeed(id: String) throws {
+        let site = try site(id)
+        let cluster = Cluster(name: "All", site: id, match: [])
+        let garbage = Array(repeating: Data("<html>Service unavailable</html>".utf8), count: site.requests.count)
+        #expect(throws: (any Error).self) { try site.format.parse(garbage, for: cluster, now: now) }
+        #expect(throws: FeedError.self) { try site.format.parse([Data](), for: cluster, now: now) }
+    }
+}
+
+@Suite struct HealthKeywordTests {
+    @Test(arguments: [
+        ("operational", Health.ok), ("UP", .ok), ("Online", .ok),
+        ("degraded_performance", .degraded), ("Minor", .degraded),
+        ("partial_outage", .major), ("major", .major),
+        ("major_outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
+    ])
+    func mapsCommonWords(word: String, expected: Health) {
+        #expect(Health(keyword: word) == expected)
+    }
+
+    @Test(arguments: ["under_maintenance", "maintenance", "unknown", "", "fine, probably"])
+    func neverGuesses(word: String) {
+        #expect(Health(keyword: word) == nil)
     }
 }

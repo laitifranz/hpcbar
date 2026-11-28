@@ -25,13 +25,13 @@ body:
   - type: dropdown
     id: source
     attributes:
-      label: Status source involved
+      label: Site involved
       options:
         - JSC
         - NAISS
         - CINECA
         - None (jobs only)
-        - Not related to a source
+        - Not related to a site
     validations:
       required: true
   - type: markdown

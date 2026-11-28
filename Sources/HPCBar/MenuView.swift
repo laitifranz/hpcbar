@@ -37,7 +37,8 @@ struct MenuView: View {
                     cluster: cluster,
                     status: store.statuses[cluster.name],
                     certificate: store.certificates[cluster.name],
-                    feedError: store.errors[cluster.source],
+                    emptyText: store.site(for: cluster)?.format.emptyText,
+                    feedError: store.feedError(for: cluster),
                     jobs: store.jobs[cluster.name],
                     jobNote: store.jobNotes[cluster.name],
                     listedJobs: store.preferences.jobs.listedJobs,
@@ -111,6 +112,8 @@ private struct ClusterCard: View {
     let cluster: Cluster
     let status: ClusterStatus?
     let certificate: CertificateValidity?
+    /// What to say when the feed has nothing for this cluster. Nil for a cluster without a feed.
+    let emptyText: String?
     let feedError: String?
     let jobs: JobSnapshot?
     let jobNote: String?
@@ -138,7 +141,7 @@ private struct ClusterCard: View {
 
             if let status {
                 details(status)
-            } else if feedError == nil, cluster.source.hasFeed {
+            } else if feedError == nil, emptyText != nil {
                 Text("Waiting for first update…").font(.callout).foregroundStyle(.secondary)
             }
 
@@ -190,7 +193,7 @@ private struct ClusterCard: View {
             .help(item.body)
         }
         if status.services.isEmpty, status.maintenances.isEmpty, status.news.isEmpty {
-            Text(emptyText).font(.callout).foregroundStyle(.secondary)
+            Text(emptyText ?? "").font(.callout).foregroundStyle(.secondary)
         }
     }
 
@@ -242,15 +245,6 @@ private struct ClusterCard: View {
             return job.reason.map { "Pending (\($0))" } ?? "Pending"
         }
         return job.state.capitalized
-    }
-
-    private var emptyText: String {
-        switch cluster.source {
-        case .jsc: "No service matches this cluster"
-        case .naiss: "No recent announcements"
-        case .cineca: "No maintenance scheduled"
-        case .jobsOnly: ""
-        }
     }
 
     private func maintenanceText(_ maintenance: Maintenance) -> String {

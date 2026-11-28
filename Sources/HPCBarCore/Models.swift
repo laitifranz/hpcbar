@@ -123,63 +123,12 @@ public enum MenuBarState: Sendable, Equatable, CaseIterable {
     }
 }
 
-/// The feed formats HPCBar understands.
-public enum Source: String, Codable, Sendable, CaseIterable, Identifiable {
-    case jsc, naiss, cineca
-    /// A cluster with no status page: only its jobs and certificate are shown.
-    /// (Not called `none`, which would read as an absent optional.)
-    case jobsOnly = "none"
-
-    public var id: String { rawValue }
-
-    /// The sources that have a status feed to read.
-    public static let feeds = allCases.filter(\.hasFeed)
-
-    public var hasFeed: Bool { self != .jobsOnly }
-
-    public var displayName: String {
-        switch self {
-        case .jsc: "JSC (Jülich)"
-        case .naiss: "NAISS"
-        case .cineca: "CINECA"
-        case .jobsOnly: "None (jobs only)"
-        }
-    }
-
-    /// What this feed can tell us.
-    public var summary: String {
-        switch self {
-        case .jsc: "Service health and next maintenance"
-        case .naiss: "Announcements from the last 14 days"
-        case .cineca: "Scheduled maintenance"
-        case .jobsOnly: "No status page; only your jobs and certificate"
-        }
-    }
-
-    /// Explains what the `match` patterns are compared against.
-    public var matchHint: String {
-        switch self {
-        case .jsc: "Matched against service names, e.g. JUPITER, JUWELS Booster, $SCRATCH."
-        case .naiss: "Matched against announcement categories and titles, e.g. Arrhenius, Dardel."
-        case .cineca: "Matched against maintenance titles, e.g. Leonardo, Pitagora."
-        case .jobsOnly: ""
-        }
-    }
-
-    public var defaultStatusPage: URL? {
-        switch self {
-        case .jsc: URL(string: "https://status.jsc.fz-juelich.de/")
-        case .naiss: URL(string: "https://user.naiss.se/basics/system_status/")
-        case .cineca: URL(string: "https://www.hpc.cineca.it/user-support/maintenance-calendar/")
-        case .jobsOnly: nil
-        }
-    }
-}
-
 /// One entry of the user's `clusters.json`.
 public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     public var name: String
-    public var source: Source
+    /// The `Site.id` whose feed describes this cluster. Nil for a cluster with no status page:
+    /// only its jobs and certificate are shown.
+    public var site: String?
     /// Case-insensitive substrings selecting which services / news / events belong to this cluster.
     public var match: [String]
     public var statusPage: URL?
@@ -193,11 +142,11 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     public var id: String { name }
 
     public init(
-        name: String, source: Source, match: [String], statusPage: URL? = nil, certificate: String? = nil,
+        name: String, site: String?, match: [String], statusPage: URL? = nil, certificate: String? = nil,
         sshHost: String? = nil, isEnabled: Bool = true
     ) {
         self.name = name
-        self.source = source
+        self.site = site
         self.match = match
         self.statusPage = statusPage
         self.certificate = certificate
@@ -206,14 +155,14 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, source, match, statusPage, certificate, sshHost
+        case name, site, match, statusPage, certificate, sshHost
         case isEnabled = "enabled"
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         name = try values.decode(String.self, forKey: .name)
-        source = try values.decode(Source.self, forKey: .source)
+        site = try values.decodeIfPresent(String.self, forKey: .site)
         match = try values.decodeIfPresent([String].self, forKey: .match) ?? []
         statusPage = try values.decodeIfPresent(URL.self, forKey: .statusPage)
         certificate = try values.decodeIfPresent(String.self, forKey: .certificate)
@@ -225,9 +174,11 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
         match.isEmpty || match.contains { text.localizedCaseInsensitiveContains($0) }
     }
 
-    public static let defaults: [Cluster] = [
-        Cluster(name: "JUPITER", source: .jsc, match: ["JUPITER"], statusPage: Source.jsc.defaultStatusPage),
-        Cluster(name: "Arrhenius", source: .naiss, match: ["Arrhenius"], statusPage: Source.naiss.defaultStatusPage),
-        Cluster(name: "Leonardo", source: .cineca, match: ["Leonardo"], statusPage: Source.cineca.defaultStatusPage),
-    ]
+    /// A cluster watching `site`, with the site's own status page.
+    public init(name: String, at site: Site, match: [String]) {
+        self.init(name: name, site: site.id, match: match, statusPage: site.statusPage)
+    }
+
+    public static let defaults: [Cluster] = [("jsc", "JUPITER"), ("naiss", "Arrhenius"), ("cineca", "Leonardo")]
+        .compactMap { id, name in Catalog.builtIn.site(id).map { Cluster(name: name, at: $0, match: [name]) } }
 }

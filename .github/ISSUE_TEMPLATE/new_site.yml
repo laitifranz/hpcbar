@@ -1,6 +1,6 @@
-name: New status source
+name: New site
 description: Ask for (or offer to add) support for a site's status page or maintenance calendar
-labels: [new source]
+labels: [new site]
 body:
   - type: input
     id: site

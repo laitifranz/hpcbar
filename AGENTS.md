@@ -20,8 +20,10 @@ build the bundle, render the snapshots and look at the PNG files.
 
 ## Layout
 
-- `Sources/HPCBarCore`: models, feed parsers, refresh policy, certificate check, Slurm parsing,
-  SSH runner, storage. No UI. Put logic here so it can be tested.
+- `Sources/HPCBarCore`: models, refresh policy, certificate check, Slurm parsing, SSH runner,
+  storage. No UI. Put logic here so it can be tested.
+- `Sources/HPCBarCore/Feeds`: everything about status feeds. `FeedFormat` is the protocol,
+  `Formats/` has one file per format, `Catalog.swift` lists the sites.
 - `Sources/HPCBar`: the SwiftUI app. `StatusStore` owns all state and all requests.
 - `Tests/HPCBarCoreTests`, `Tests/HPCBarTests`: Swift Testing suites. `Fixtures/` holds real feed
   responses.
@@ -35,8 +37,10 @@ build the bundle, render the snapshots and look at the PNG files.
   not lower the limits (10 minutes minimum between requests to one feed).
 - The only command run over SSH is `squeue --me`, with `BatchMode`, only on a user action.
 - No new dependencies, no telemetry.
-- `Source` raw values and the `Cluster` coding keys are stored in users' `clusters.json`. Do not
-  rename them.
+- Adding a site or a format touches only `Sources/HPCBarCore/Feeds` and the tests. Views and
+  `StatusStore` never mention a particular site.
+- Every format maps to the same model (`ClusterStatus`) by the same rules: use `Health(keyword:)`
+  for status words, and never read an unknown status as operational.
 - Do not run the app against real clusters or real status pages to test a change. Use fixtures and
   `--snapshot`.
 
@@ -44,7 +48,7 @@ build the bundle, render the snapshots and look at the PNG files.
 
 Step-by-step guides for recurring tasks are in `.skills/`. Read the matching one before you start.
 
-- [`.skills/add-status-source/SKILL.md`](.skills/add-status-source/SKILL.md): support a new site's
+- [`.skills/add-status-site/SKILL.md`](.skills/add-status-site/SKILL.md): support a new site's
   status page, maintenance calendar or announcement feed.
 
 Human-facing contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).

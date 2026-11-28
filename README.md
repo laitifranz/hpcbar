@@ -76,7 +76,7 @@ Open **More → Settings…** in the menu (⌘,).
 - **Notifications**: a master switch, one switch per kind of event (incidents, recovery, new
   maintenance, announcements, certificate expiry), one switch per cluster, and how early to warn
   about an expiring certificate.
-- **About**: version, status sources, privacy.
+- **About**: version, supported sites, privacy.
 
 Everything is stored as plain JSON in `~/Library/Application Support/HPCBar/`: `clusters.json`,
 `settings.json` and `cache.json`. Hand edits to `clusters.json` are picked up with
@@ -85,19 +85,19 @@ Everything is stored as plain JSON in `~/Library/Application Support/HPCBar/`: `
 A cluster has:
 
 - a **name**;
-- a **status source** (table below);
+- a **site** (table below), or none;
 - **match** patterns: case-insensitive substrings that select the services, announcements or
-  events belonging to this cluster. Several clusters can share one source; the feed is still
+  events belonging to this cluster. Several clusters can share one site; the feed is still
   requested once;
 - optionally a **status page** to open from the menu, and an **SSH certificate** whose expiry is
   shown. The certificate is read locally with `ssh-keygen -L`.
 
-| `source` | Feed | Provides |
-|---|---|---|
-| `jsc` | `status.jsc.fz-juelich.de/api/services/` | Per-service health, next maintenance |
-| `naiss` | NAISS flash news JSON | Announcements from the last 14 days |
-| `cineca` | CINECA maintenance calendar events API | Scheduled maintenance |
-| `none` | No status page | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
+| Site | `site` in `clusters.json` | Feed | Provides |
+|---|---|---|---|
+| CINECA | `cineca` | Maintenance calendar events API | Scheduled maintenance |
+| JSC (Jülich) | `jsc` | `status.jsc.fz-juelich.de/api/services/` | Per-service health, next maintenance |
+| NAISS | `naiss` | Flash news JSON | Announcements from the last 14 days |
+| None (jobs only) | left out | No status page | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
 
 ## Menu bar item
 
@@ -119,10 +119,10 @@ The icon is one of:
 | Yellow | Degraded |
 | Orange | Major incident |
 | Red | Unavailable |
-| None | No cluster reports health or is in maintenance (`naiss`, `cineca` and `none` never report health) |
+| None | No cluster reports health or is in maintenance (NAISS, CINECA and jobs-only clusters never report health) |
 
 The worst health wins; a running maintenance window outranks "operational" only. Maintenance counts
-only when the source publishes when it ends, which CINECA does and JSC does not.
+only when the site publishes when it ends, which CINECA does and JSC does not.
 
 **Show status with color** can be switched off. The single icon then stays plain and shows no
 status, the shape-changing icon keeps its shapes, and the dots are filled for clusters with a
@@ -208,11 +208,12 @@ created `~/Library/Preferences/dev.hpcbar.HPCBar.plist`; both are harmless and c
 
 ## Contributing
 
-Contributions are welcome, and support for a new site's status page is the most useful one.
+Contributions are welcome, and support for a new site's status page is the most useful one. A site
+on an already-supported status product is a few lines in one file.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test and open a pull request.
 
 If you work with a coding agent, [AGENTS.md](AGENTS.md) and the skills in [`.skills/`](.skills)
-give it the steps, for example [adding a status source](.skills/add-status-source/SKILL.md).
+give it the steps, for example [adding a site](.skills/add-status-site/SKILL.md).
 
 Security issues: see [SECURITY.md](SECURITY.md).
 
