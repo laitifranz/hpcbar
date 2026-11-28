@@ -11,8 +11,8 @@ that people at that site can use HPCBar too. Bug reports and fixes are just as w
 
 ## Set up
 
-You need macOS 14 or later and Xcode 16 or later (or a Swift 6 toolchain). There are no
-dependencies to install.
+You need a Mac with Apple Silicon, macOS 14 or later and Xcode 16 or later (or a Swift 6
+toolchain). There are no dependencies to install.
 
 ```bash
 git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar
@@ -120,3 +120,7 @@ swift Scripts/make_icon.swift
 
 Maintainers release by pushing a tag such as `v0.3.0`. The release workflow builds the app, zips it
 and attaches it to a GitHub release with its SHA-256.
+
+## License
+
+By contributing you agree that your contribution is released under the [MIT License](LICENSE).

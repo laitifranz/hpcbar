@@ -10,8 +10,9 @@
 
 <p align="center">
   <a href="https://github.com/laitifranz/hpcbar/actions/workflows/ci.yml"><img src="https://github.com/laitifranz/hpcbar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-blue" alt="macOS 14 or later, Apple Silicon">
   <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence"></a>
 </p>
 
 HPCBar is a small menu bar app that tells you, at a glance, whether the clusters you use are up:
@@ -30,7 +31,7 @@ dependencies.
 
 ## Install
 
-Requires macOS 14 or later.
+Requires a Mac with Apple Silicon and macOS 14 or later.
 
 ### Homebrew
 
@@ -214,3 +215,7 @@ If you work with a coding agent, [AGENTS.md](AGENTS.md) and the skills in [`.ski
 give it the steps, for example [adding a status source](.skills/add-status-source/SKILL.md).
 
 Security issues: see [SECURITY.md](SECURITY.md).
+
+## License
+
+HPCBar is released under the [MIT License](LICENSE).
