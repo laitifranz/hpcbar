@@ -4,9 +4,38 @@ import SwiftUI
 
 struct MenuView: View {
     let store: StatusStore
+    /// The tallest the list of clusters may grow before it scrolls.
+    var maxListHeight = MenuView.listHeight(fitting: NSScreen.main)
     let openSettings: () -> Void
+    /// The height the clusters need, measured so the popover is no taller than its content.
+    @State private var listHeight: CGFloat = 0
+
+    /// Room for the list on `screen`, leaving space for the footer and the popover's own margins.
+    static func listHeight(fitting screen: NSScreen?) -> CGFloat {
+        max(200, (screen?.visibleFrame.height ?? 800) - 110)
+    }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // With many clusters the list scrolls and the footer stays in reach.
+            ScrollView {
+                clusterList
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        listHeight = $0
+                    }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(listHeight, maxListHeight))
+            Divider()
+            footer
+        }
+        .padding(14)
+        .frame(width: 340)
+    }
+
+    private var clusterList: some View {
         VStack(alignment: .leading, spacing: 12) {
             if store.isPaused {
                 HStack {
@@ -46,11 +75,8 @@ struct MenuView: View {
                     now: store.now
                 )
             }
-            Divider()
-            footer
         }
-        .padding(14)
-        .frame(width: 340)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var pausedText: String {

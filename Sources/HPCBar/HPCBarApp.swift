@@ -87,7 +87,8 @@ final class StatusItemController: NSObject {
     private func show() {
         guard let button = item.button else { return }
         let host = NSHostingController(
-            rootView: MenuView(store: store) { [weak self] in
+            rootView: MenuView(store: store, maxListHeight: MenuView.listHeight(fitting: button.window?.screen)) {
+                [weak self] in
                 guard let self else { return }
                 popover.performClose(nil)
                 SettingsWindow.show(store: store)
