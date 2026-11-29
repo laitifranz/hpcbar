@@ -9,6 +9,9 @@ let package = Package(
         .target(name: "HPCBarCore"),
         // The menu bar app.
         .executableTarget(name: "HPCBar", dependencies: ["HPCBarCore"]),
+        // The `hpcbar` command. Named differently because file names ignore case on macOS,
+        // so a product called `hpcbar` would overwrite the app's `HPCBar`.
+        .executableTarget(name: "HPCBarCLI", dependencies: ["HPCBarCore"]),
         .testTarget(
             name: "HPCBarCoreTests",
             dependencies: ["HPCBarCore"],

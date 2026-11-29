@@ -902,3 +902,205 @@ private func date(_ string: String) -> Date {
             ])
     }
 }
+
+@Suite struct StatusReportTests {
+    private let jupiter = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
+    private let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+
+    private func cache() throws -> Cache {
+        var cache = Cache()
+        cache.statuses["JUPITER"] = try JSCFormat().parse(fixture("jsc"), for: jupiter, now: now)
+        cache.statuses["Leonardo"] = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: now)
+        cache.jobs["JUPITER"] = JobSnapshot(jobs: [], fetchedAt: now)
+        return cache
+    }
+
+    @Test func describesEachShownCluster() throws {
+        var hidden = Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"])
+        hidden.isEnabled = false
+        let lab = Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")
+        let report = StatusReport(
+            clusters: [jupiter, hidden, leonardo, lab], cache: try cache(), preferences: Preferences(), now: now)
+        #expect(report.version == 1)
+        #expect(report.clusters.map(\.name) == ["JUPITER", "Leonardo", "Lab"])
+
+        let first = try #require(report.entry(named: "jupiter"))
+        #expect(first.health == "major")
+        #expect(first.nextMaintenance?.start == date("2026-12-07T08:00:00Z"))
+        #expect(first.jobs == StatusReport.JobCounts(running: 0, pending: 0, checkedAt: now))
+        #expect(first.updatedAt == now && !first.stale)
+
+        // CINECA publishes maintenance and no health.
+        let second = try #require(report.entry(named: "Leonardo"))
+        #expect(second.health == nil)
+        #expect(second.nextMaintenance?.end == date("2026-12-15T16:00:00Z"))
+
+        // No status page means nothing that could be out of date.
+        let third = try #require(report.entry(named: "Lab"))
+        #expect(third.site == nil && third.updatedAt == nil && !third.stale)
+    }
+
+    @Test func statusGoesStaleAfterTwoIntervalsOrWhenPausedOrNeverRead() throws {
+        let preferences = Preferences()
+        let limit = 2 * preferences.refreshPolicy.interval
+        func stale(_ preferences: Preferences, at time: Date) throws -> Bool? {
+            StatusReport(clusters: [jupiter], cache: try cache(), preferences: preferences, now: time).clusters.first?
+                .stale
+        }
+        #expect(try stale(preferences, at: now.addingTimeInterval(limit)) == false)
+        #expect(try stale(preferences, at: now.addingTimeInterval(limit + 1)) == true)
+
+        var paused = preferences
+        paused.pausedUntil = .distantFuture
+        #expect(try stale(paused, at: now) == true)
+
+        let neverRead = StatusReport(clusters: [jupiter], cache: Cache(), preferences: preferences, now: now)
+        #expect(neverRead.clusters.first?.stale == true)
+    }
+
+    @Test func maintenanceInProgressNeedsAKnownEnd() throws {
+        let during = date("2026-12-15T10:00:00Z")
+        var cache = Cache()
+        cache.statuses["Leonardo"] = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: during)
+        let report = StatusReport(clusters: [leonardo], cache: cache, preferences: Preferences(), now: during)
+        #expect(report.clusters.first?.maintenanceInProgress == true)
+    }
+}
+
+@Suite struct ClusterCheckTests {
+    private func entry(
+        health: String? = "ok", inMaintenance: Bool = false, nextStart: Date? = nil, stale: Bool = false
+    ) -> StatusReport.Entry {
+        StatusReport.Entry(
+            name: "JUPITER", site: "jsc", health: health, maintenanceInProgress: inMaintenance,
+            nextMaintenance: nextStart.map { StatusReport.Window(title: "Monthly maintenance", start: $0) },
+            announcements: [], jobs: nil, updatedAt: now, stale: stale)
+    }
+
+    @Test func aHealthyClusterIsReady() {
+        #expect(ClusterCheck(entry(), maintenanceWithin: 86400, now: now) == .ready)
+        // A site that reports no health cannot be told apart from a healthy one.
+        #expect(ClusterCheck(entry(health: nil), maintenanceWithin: 0, now: now).exitCode == 0)
+    }
+
+    @Test(arguments: [("degraded", Int32(1)), ("major", 1), ("down", 1)])
+    func anUnhealthyClusterExitsWithOne(health: String, code: Int32) {
+        #expect(ClusterCheck(entry(health: health), maintenanceWithin: 0, now: now).exitCode == code)
+    }
+
+    @Test func maintenanceCountsOnlyInsideTheWindow() {
+        let inTenHours = now.addingTimeInterval(10 * 3600)
+        #expect(ClusterCheck(entry(nextStart: inTenHours), maintenanceWithin: 24 * 3600, now: now).exitCode == 2)
+        #expect(ClusterCheck(entry(nextStart: inTenHours), maintenanceWithin: 6 * 3600, now: now).exitCode == 0)
+        #expect(ClusterCheck(entry(nextStart: inTenHours), maintenanceWithin: 0, now: now).exitCode == 0)
+        #expect(ClusterCheck(entry(inMaintenance: true), maintenanceWithin: 0, now: now).exitCode == 2)
+    }
+
+    @Test func staleStatusWinsOverEverythingElse() {
+        let answer = ClusterCheck(
+            entry(health: "down", inMaintenance: true, stale: true), maintenanceWithin: 0, now: now)
+        #expect(answer.exitCode == 3)
+        // Health is about now and is reported before maintenance, which may be about later.
+        #expect(ClusterCheck(entry(health: "down", inMaintenance: true), maintenanceWithin: 0, now: now).exitCode == 1)
+    }
+}
+
+@Suite struct CommandLineToolTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-cli-\(UUID().uuidString)")
+    private let jupiter = Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"])
+    private let juwels = Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS Booster"])
+
+    /// A data folder as the app would leave it: JUPITER has a major incident, JUWELS Booster is fine.
+    private func storage() throws -> Storage {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters([jupiter, juwels])
+        var cache = Cache()
+        for cluster in [jupiter, juwels] {
+            cache.statuses[cluster.name] = try JSCFormat().parse(fixture("jsc"), for: cluster, now: now)
+        }
+        try storage.saveCache(cache)
+        return storage
+    }
+
+    private func decode(_ text: String) throws -> StatusReport {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(StatusReport.self, from: Data(text.utf8))
+    }
+
+    @Test func statusAsJSONRoundTrips() throws {
+        let result = CommandLineTool.run(["status", "--json"], storage: try storage(), now: now)
+        #expect(result.exitCode == 0 && result.error.isEmpty)
+        let report = try decode(result.output)
+        #expect(report.clusters.map(\.name) == ["JUPITER", "JUWELS"])
+        #expect(report.clusters.map(\.health) == ["major", "ok"])
+        // Field names are a promise to scripts.
+        for key in ["\"version\" : 1", "\"health\"", "\"maintenanceInProgress\"", "\"nextMaintenance\"", "\"stale\""] {
+            #expect(result.output.contains(key))
+        }
+    }
+
+    @Test func statusOfOneClusterIgnoresCase() throws {
+        let result = CommandLineTool.run(["status", "juwels", "--json"], storage: try storage(), now: now)
+        #expect(try decode(result.output).clusters.map(\.name) == ["JUWELS"])
+    }
+
+    @Test func statusAsTextIsATable() throws {
+        let lines = CommandLineTool.run(["status"], storage: try storage(), now: now).output.split(separator: "\n")
+        #expect(lines.first?.hasPrefix("CLUSTER") == true)
+        #expect(lines.count == 3)
+        #expect(lines[1].contains("JUPITER") && lines[1].contains("major") && lines[1].contains("2026-12-07T08:00:00Z"))
+    }
+
+    @Test func checkAnswersWithItsExitCode() throws {
+        let storage = try storage()
+        #expect(CommandLineTool.run(["check", "JUWELS"], storage: storage, now: now).exitCode == 0)
+        #expect(CommandLineTool.run(["check", "JUPITER"], storage: storage, now: now).exitCode == 1)
+        #expect(CommandLineTool.run(["check", "Nowhere"], storage: storage, now: now).exitCode == 3)
+        // An hour later the saved status is too old to act on.
+        let later = now.addingTimeInterval(3600)
+        let stale = CommandLineTool.run(["check", "JUWELS"], storage: storage, now: later)
+        #expect(stale.exitCode == 3 && stale.output.contains("out of date"))
+    }
+
+    @Test func checkLooksAheadForMaintenance() throws {
+        let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+        let storage = Storage(directory: directory)
+        try storage.saveClusters([leonardo])
+        // Two days before the maintenance of 15 December, 07:00 UTC.
+        let before = date("2026-12-13T07:00:00Z")
+        var cache = Cache()
+        cache.statuses["Leonardo"] = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: before)
+        try storage.saveCache(cache)
+        func code(_ arguments: String...) -> Int32 {
+            CommandLineTool.run(["check", "Leonardo"] + arguments, storage: storage, now: before).exitCode
+        }
+        #expect(code() == 0)
+        #expect(code("--no-maintenance-within", "24h") == 0)
+        #expect(code("--no-maintenance-within", "3d") == 2)
+        #expect(code("--no-maintenance-within", "soon") == 64)
+    }
+
+    @Test func neverWritesToTheDataFolder() {
+        let empty = Storage(directory: directory.appending(path: "missing"))
+        let result = CommandLineTool.run(["status"], storage: empty, now: now)
+        #expect(result.exitCode == 3 && result.error.contains("no saved clusters"))
+        #expect(!FileManager.default.fileExists(atPath: empty.directory.path))
+    }
+
+    @Test func explainsItselfAndRejectsUnknownCommands() {
+        #expect(CommandLineTool.run([]).output.contains("Usage:"))
+        #expect(CommandLineTool.run(["help"]).output == CommandLineTool.usage)
+        #expect(CommandLineTool.run(["refresh"]).exitCode == 64)
+    }
+
+    @Test(arguments: [("90m", 5400.0), ("24h", 86400), ("2d", 172800), ("6", 21600)])
+    func readsDurations(text: String, seconds: Double) {
+        #expect(CommandLineTool.duration(text) == seconds)
+    }
+
+    @Test(arguments: ["", "h", "soon", "-2h"])
+    func rejectsWhatIsNotADuration(text: String) {
+        #expect(CommandLineTool.duration(text) == nil)
+    }
+}

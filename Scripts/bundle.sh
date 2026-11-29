@@ -11,8 +11,11 @@ BUILD="${BUILD:-2}"
 swift build -c release
 APP=build/HPCBar.app
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$(swift build -c release --show-bin-path)/HPCBar" "$APP/Contents/MacOS/HPCBar"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
+BIN="$(swift build -c release --show-bin-path)"
+cp "$BIN/HPCBar" "$APP/Contents/MacOS/HPCBar"
+# The command-line tool. Not in MacOS/, where "hpcbar" and "HPCBar" would be the same file.
+cp "$BIN/HPCBarCLI" "$APP/Contents/Helpers/hpcbar"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

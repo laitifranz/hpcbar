@@ -22,6 +22,8 @@ HPCBar is a small menu bar app that tells you, at a glance, whether the clusters
 - **Your Slurm jobs**, optionally, read over SSH with one `squeue --me` per cluster.
 - **SSH certificate expiry**, so a login does not surprise you in the middle of the day.
 - **Notifications** for incidents, recovery, new maintenance and expiring certificates.
+- **A command-line tool**, `hpcbar`, so a submission script or a coding agent can ask "is the
+  cluster up, is maintenance near?" before launching work.
 - **A menu bar item you choose**: one coloured icon, an icon that changes shape, or a dot per
   cluster, with optional text such as job counts or certificate time left.
 
@@ -188,6 +190,51 @@ by the SSH agent whose details contain the text (`agent:` alone takes any).
 Start times of pending jobs are read in the Mac's time zone, which is right when the Mac and the
 cluster share one.
 
+## Command line
+
+`hpcbar` prints what the app last saved. It only reads HPCBar's files: it never contacts a status
+page or a cluster, so scripts can call it freely.
+
+The tool is inside the app. Link it into your PATH once:
+
+```bash
+sudo mkdir -p /usr/local/bin && sudo ln -sf /Applications/HPCBar.app/Contents/Helpers/hpcbar /usr/local/bin/hpcbar
+```
+
+```text
+$ hpcbar status
+CLUSTER    HEALTH  MAINTENANCE           JOBS                  UPDATED
+Leonardo   -       2026-12-15T07:00:00Z  0 running, 0 pending  7m ago
+JUPITER    down    2026-12-07T08:00:00Z  -                     7m ago
+LUMI       ok      -                     -                     7m ago
+```
+
+| Command | Result |
+|---|---|
+| `hpcbar status` | The clusters shown in HPCBar, as a table |
+| `hpcbar status LUMI --json` | One cluster (or all, without a name) as JSON |
+| `hpcbar check LUMI --no-maintenance-within 24h` | One line, and the answer as the exit code |
+
+`check` is made for scripts. Give it the time limit of the job you are about to submit:
+
+```bash
+hpcbar check LUMI --no-maintenance-within 24h && sbatch train.sh
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Ready |
+| 1 | The cluster is degraded or worse |
+| 2 | Maintenance is running, or starts within the given time |
+| 3 | Unknown: no such cluster, or the status is out of date (HPCBar not running, or paused) |
+
+Health is `ok`, `degraded`, `major` or `down`, and is left out for sites that publish none. A
+status older than twice the refresh interval is marked `stale`. The JSON carries a `version`;
+fields may be added, and are renamed or removed only with a new version.
+
+To teach a coding agent to use it, give it
+[`.skills/check-cluster-status/SKILL.md`](.skills/check-cluster-status/SKILL.md).
+
 ## Pausing
 
 **More → Pause Updates** in the menu (for 1 hour, 8 hours, or until you resume) stops every request:
@@ -230,8 +277,9 @@ Contributions are welcome, and support for a new site's status page is the most 
 on an already-supported status product is a few lines in one file.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test and open a pull request.
 
-If you work with a coding agent, [AGENTS.md](AGENTS.md) and the skills in [`.skills/`](.skills)
-give it the steps, for example [adding a site](.skills/add-status-site/SKILL.md).
+If you work on HPCBar with a coding agent, [AGENTS.md](AGENTS.md) and the skills in
+[`.skills/`](.skills) give it the steps, for example
+[adding a site](.skills/add-status-site/SKILL.md).
 
 Security issues: see [SECURITY.md](SECURITY.md).
 

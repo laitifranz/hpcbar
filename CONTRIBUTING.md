@@ -97,6 +97,8 @@ not be merged.
 - `Sources/HPCBarCore/Feeds`: status feeds. One file per format in `Formats/`, and the list of
   sites in `Catalog.swift`.
 - `Sources/HPCBar`: the SwiftUI menu bar app. `StatusStore` owns all state and requests.
+- `Sources/HPCBarCLI`: the `hpcbar` command. Its logic lives in the core (`CommandLineTool`,
+  `StatusReport`); `Scripts/bundle.sh` puts it in `HPCBar.app/Contents/Helpers`.
 - `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
 - `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with
   a fake feed.
