@@ -108,8 +108,9 @@ HPCBar separates **formats** (a way of publishing status, such as an Atlassian S
 **sites** (a place using a format).
 
 - **A site on a format that exists** is one entry in `Catalog.builtIn`
-  (`Sources/HPCBarCore/Feeds/Catalog.swift`): an id, a name, the feed URL and the status page.
-  The catalog tests check it without a test of its own.
+  (`Sources/HPCBarCore/Feeds/Catalog.swift`): an id, a name, the feed URL, the status page and the
+  clusters users can tick, plus one saved response as a fixture. The catalog tests check it
+  without a test of its own.
 - **A new format** is one file in `Sources/HPCBarCore/Feeds/Formats` conforming to `FeedFormat`,
   real responses saved as fixtures, and tests against them.
 

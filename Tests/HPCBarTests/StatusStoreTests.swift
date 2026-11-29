@@ -375,8 +375,8 @@ private actor Downloads {
     private let downloads = Downloads()
     private let catalog = Catalog(sites: [
         Site(
-            id: "twopart", name: "Two Part", format: TwoPartFormat(), feed: "https://status.example.org/api",
-            statusPage: "https://status.example.org/", matchExamples: "Alpha"
+            id: "twopart", name: "Two Part", country: "Nowhere", format: TwoPartFormat(),
+            feed: "https://status.example.org/api", statusPage: "https://status.example.org/", clusters: ["Alpha"]
         )
     ])
 
@@ -415,5 +415,55 @@ private actor Downloads {
         #expect(await downloads.sites.isEmpty)
         #expect(store.feedError(for: cluster)?.contains("gone") == true)
         #expect(store.validationError(for: cluster, replacing: "Old") != nil)
+    }
+}
+
+@MainActor
+@Suite struct KnownClusterTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+    private let feed = FakeFeed()
+
+    private func makeStore(clusters: [Cluster]) throws -> StatusStore {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters(clusters)
+        return StatusStore(storage: storage, notifier: Notifier(available: false)) { [feed] site in
+            try await feed.documents(for: site)
+        }
+    }
+
+    private func juwels() throws -> (site: Site, known: KnownCluster) {
+        let site = try #require(Catalog.builtIn.site("jsc"))
+        return (site, try #require(site.clusters.first { $0.name == "JUWELS" }))
+    }
+
+    @Test func switchingOnAddsTheClusterReadyToUse() async throws {
+        let (site, known) = try juwels()
+        let store = try makeStore(clusters: [])
+        #expect(!store.isShown(known))
+        await store.setKnownCluster(known, at: site, shown: true)
+        #expect(store.isShown(known))
+        #expect(
+            store.clusters == [Cluster(name: "JUWELS", site: "jsc", match: ["JUWELS"], statusPage: site.statusPage)])
+        #expect(store.statuses["JUWELS"]?.health == .down)
+        #expect(try Storage(directory: directory).loadClusters() == store.clusters)
+    }
+
+    @Test func switchingOffRemovesAnUntouchedCluster() async throws {
+        let (site, known) = try juwels()
+        let store = try makeStore(clusters: [site.cluster(known)])
+        await store.setKnownCluster(known, at: site, shown: false)
+        #expect(store.clusters.isEmpty)
+    }
+
+    @Test func switchingOffKeepsSSHDetailsAndSwitchingOnBringsThemBack() async throws {
+        let (site, known) = try juwels()
+        var cluster = site.cluster(known)
+        cluster.sshHost = "juwels"
+        let store = try makeStore(clusters: [cluster])
+        await store.setKnownCluster(known, at: site, shown: false)
+        #expect(store.clusters.map(\.isEnabled) == [false])
+        #expect(!store.isShown(known))
+        await store.setKnownCluster(known, at: site, shown: true)
+        #expect(store.clusters == [cluster])
     }
 }

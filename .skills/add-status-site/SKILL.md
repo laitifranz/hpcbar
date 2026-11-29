@@ -10,8 +10,9 @@ Three words to keep apart:
 - A **format** is one way of publishing status, such as the JSC status API or an Atlassian
   Statuspage. It is a Swift type in `Sources/HPCBarCore/Feeds/Formats` that turns the raw feed
   into `ClusterStatus`, the one model the rest of the app understands.
-- A **site** is a place that uses a format: a name, a feed URL and a status page. Sites are the
-  entries of `Catalog.builtIn` in `Sources/HPCBarCore/Feeds/Catalog.swift`.
+- A **site** is a place that uses a format: a name, a feed URL, a status page and the clusters
+  it runs. Sites are the entries of `Catalog.builtIn` in `Sources/HPCBarCore/Feeds/Catalog.swift`.
+  The clusters listed there are what users tick in **Settings → Clusters → +**.
 - A **cluster** is a user's entry that points at a site and selects its own lines from the feed
   with `match` patterns. Many clusters share one site, and the feed is downloaded once for all.
 
@@ -22,9 +23,9 @@ yourself editing `StatusStore`, a view or `Models.swift`, stop: the design is be
 
 | Situation | What to do |
 |---|---|
-| The site is in the catalog and the user wants another machine there | No code. They add a cluster in **Settings → Clusters** with a different `match`. Say so and stop. |
-| The site has no feed at all | No code. A cluster with site "None (jobs only)" shows jobs and certificate. |
-| The site uses a format that exists (same product as a site in the catalog) | Add a catalog entry: steps 2, 3 and 6 to 8. |
+| The site is in the catalog and the user wants another machine there | For themselves: no code, they add a custom cluster in **Settings → Clusters** with its own `match`. For everyone: add it to the site's `clusters` (steps 6 to 8). |
+| The site has no feed at all | No code. A custom cluster with site "None (jobs only)" shows jobs and certificate. |
+| The site uses a format that exists (same product as a site in the catalog) | Add a catalog entry and its fixture: steps 2, 3 and 6 to 8. |
 | The site publishes a feed no format can read | Write a format too: all steps. |
 
 ## 2. Check the feed
@@ -42,13 +43,14 @@ If any of these fails, stop and report it instead of building something fragile.
 
 ## 3. Save real responses as fixtures
 
-Download each URL once and save it unmodified in `Tests/HPCBarCoreTests/Fixtures/`, named after
-the format: `statuspage.json`, or `lumi-status.json` and `lumi-maintenance.json` for a format with
-two requests. Note the date and time you saved them; the tests need a fixed `now` close to it.
+Every site has its own fixtures, also on a format that exists, because they prove that the
+site's cluster names match its feed. Download each URL once and save it unmodified in
+`Tests/HPCBarCoreTests/Fixtures/`, named after the site id: `pawsey.json`, or `lumi-1.json`,
+`lumi-2.json`, `lumi-3.json` in request order for a format with several requests. Note the date
+and time you saved them; the tests need a fixed `now` close to it.
 
 - Fetch once. Do not poll the site while developing; work from the files.
 - Check that they contain no personal data.
-- A format that exists already has fixtures; a new site on it needs none.
 - If the feed is not JSON, save it with its real extension and extend the `fixture(_:)` helper in
   `Tests/HPCBarCoreTests/HPCBarCoreTests.swift`, which loads `.json` only.
 
@@ -84,6 +86,9 @@ Requirements for `parse`:
   user would recognise (service name, event title, category).
 - Decode with private `Decodable` structs that declare only the fields you use. Property names
   mirror the JSON keys, as in the existing formats.
+- A field that was `null` or an empty list when you saved the fixture has an unknown shape. Wrap
+  it in `Lenient<…>` so a surprise there is skipped instead of failing the feed, and say in a
+  comment that it is assumed.
 - Follow the standard mapping below.
 
 ## 5. The standard mapping
@@ -113,7 +118,8 @@ sort by `start`. Set `end` whenever the feed has it; without it the menu bar can
 
 **Dates.** Convert to `Date` with the right time zone. `parseISODate` handles ISO 8601 with a
 zone; `parseUTCDate` handles `2026-12-15 07:00:00` in UTC. If the feed gives local times without
-a zone, prefer a UTC field when there is one, otherwise add a helper with the site's zone.
+a zone, prefer a UTC field when there is one, otherwise use `parseLocalDate(_:in:)` with the
+site's zone.
 
 **Announcements and incident text.** These are `NewsItem`s: limit by age and count like
 `NAISSFormat`, newest first.
@@ -127,35 +133,43 @@ list sorted by name:
 |---|---|
 | `id` | Short, lowercase, e.g. `"pawsey"`. It is written to users' `clusters.json` |
 | `name` | The site's name as its users say it |
+| `country` | Where it is; the cluster list can be searched by it |
 | `format` | An instance of the format |
 | `feed` | The feed address handed to the format |
 | `statusPage` | The page a person opens, not the feed URL |
-| `matchExamples` | Real values from the fixture a user could type as `match` |
+| `clusters` | The machines users can tick, most used first |
 
-Settings and the About pane list sites from the catalog, so the new one appears by itself. Do not
-add it to `Cluster.defaults`.
+A cluster is written as its name when the name alone selects its lines (`"Setonix"`), or with
+patterns when it does not: `KnownCluster("LUMI", match: ["LUMI-C", "LUMI-G", "Login Nodes"])`.
+Pick patterns that show what a user of that machine cares about, not everything the site runs;
+one part that is down for months must not make the whole cluster look unavailable. Names are
+unique across the whole catalog.
+
+Settings and the About pane list sites and clusters from the catalog, so new ones appear by
+themselves. Do not add them to `Cluster.defaults`, which is what a new installation starts with.
 
 ## 7. Test
 
-`CatalogTests` runs for every site without any change: unique id, HTTPS only, texts filled in,
-the fixture parses and yields something, a broken feed fails cleanly.
+`CatalogTests` runs for every site without any change, finding the fixtures by the site id:
+unique id, HTTPS only, texts filled in, the fixtures parse and yield something, every known
+cluster matches something, a broken feed fails cleanly.
 
-For a new format, also:
+For a new format, also add a `@Suite struct <Name>FormatTests` to
+`Tests/HPCBarCoreTests/HPCBarCoreTests.swift`, reading the fixtures with `siteFixtures("<id>")`.
+The file has two fixed times, `now` (2026-11-27) and `saved` (2026-11-28); if your fixture was
+saved on another day, define your own inside the suite. Cover at least:
 
-- add its fixture names to `CatalogTests.fixtures`, in request order;
-- add a `@Suite struct <Name>FormatTests` to `Tests/HPCBarCoreTests/HPCBarCoreTests.swift`. The
-  file's shared `now` is 2026-11-27T12:00:00Z; if your fixture was saved on another day, define a
-  `now` inside your suite. Cover at least:
-  - only items matching the cluster are kept, and another cluster on the same feed is excluded;
-  - the values parsed from the fixture (names, health, dates compared with `date("…")`);
-  - past maintenance is dropped and a running one is kept, by calling `parse` with a later `now`;
-  - a status word the format does not know yields no health, not `.ok`;
-  - `health == nil` if the feed has no health.
+- the requests, if the format builds more than one;
+- only items matching the cluster are kept, and another cluster on the same feed is excluded;
+- the values parsed from the fixture (names, health, dates compared with `date("…")`);
+- past maintenance is dropped and a running one is kept, by calling `parse` with a later `now`;
+- a status word the format does not know yields no health, not `.ok`;
+- `health == nil` if the feed has no health.
 
 ## 8. Document and verify
 
-Add a row to the site table in `README.md` (section "Settings") and mention the site in the first
-bullet of the introduction.
+Add a row to the site table in `README.md` (section "Settings"), or the cluster to its site's
+row.
 
 ```bash
 swift build && swift test

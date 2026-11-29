@@ -94,7 +94,7 @@ extension Health {
             .replacing("_", with: " ").replacing("-", with: " ")
             .trimmingCharacters(in: .whitespaces)
         switch word {
-        case "operational", "ok", "up", "online", "available", "healthy", "normal": self = .ok
+        case "operational", "ok", "up", "online", "active", "available", "healthy", "normal": self = .ok
         case "degraded", "degraded performance", "minor", "minor outage", "warning": self = .degraded
         case "partial outage", "major", "disrupted": self = .major
         case "major outage", "outage", "critical", "down", "offline", "unavailable": self = .down
@@ -103,14 +103,36 @@ extension Health {
     }
 }
 
-// MARK: - Date helpers
+// MARK: - Decoding helpers
 
-/// Parses `2026-12-07T08:00:00Z` and `2026-11-24T13:19:18+01:00`.
-func parseISODate(_ string: String) -> Date? {
-    try? Date(string, strategy: .iso8601)
+/// A field whose shape is not known for certain, e.g. one that was always `null` or empty when
+/// the fixture was saved. Decodes to nil instead of making the whole feed fail.
+struct Lenient<Value: Decodable>: Decodable {
+    var value: Value?
+
+    init(from decoder: any Decoder) throws {
+        value = try? Value(from: decoder)
+    }
 }
 
-/// Parses `2026-12-15 07:00:00`, interpreted as UTC.
+// MARK: - Date helpers
+
+/// Parses `2026-12-07T08:00:00Z`, `2026-11-24T13:19:18+01:00` and `2026-12-01T08:00:00.000+08:00`.
+func parseISODate(_ string: String) -> Date? {
+    (try? Date(string, strategy: .iso8601))
+        ?? (try? Date(string, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+}
+
+/// Parses `2026-12-15 07:00:00` and `2026-12-15T07:00:00`, interpreted as UTC.
 func parseUTCDate(_ string: String) -> Date? {
     parseISODate(string.replacingOccurrences(of: " ", with: "T") + "Z")
+}
+
+/// Parses `2026-12-16T06:00:00` as wall-clock time in `zone`, for feeds that give local
+/// times without saying so.
+func parseLocalDate(_ string: String, in zone: TimeZone) -> Date? {
+    guard let utc = parseUTCDate(string) else { return nil }
+    // Shift by the zone's offset at that moment; a second pass settles daylight-saving edges.
+    let first = utc.addingTimeInterval(-TimeInterval(zone.secondsFromGMT(for: utc)))
+    return utc.addingTimeInterval(-TimeInterval(zone.secondsFromGMT(for: first)))
 }

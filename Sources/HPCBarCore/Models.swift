@@ -174,11 +174,6 @@ public struct Cluster: Codable, Sendable, Equatable, Identifiable {
         match.isEmpty || match.contains { text.localizedCaseInsensitiveContains($0) }
     }
 
-    /// A cluster watching `site`, with the site's own status page.
-    public init(name: String, at site: Site, match: [String]) {
-        self.init(name: name, site: site.id, match: match, statusPage: site.statusPage)
-    }
-
-    public static let defaults: [Cluster] = [("jsc", "JUPITER"), ("naiss", "Arrhenius"), ("cineca", "Leonardo")]
-        .compactMap { id, name in Catalog.builtIn.site(id).map { Cluster(name: name, at: $0, match: [name]) } }
+    /// What a new installation starts with.
+    public static let defaults = Catalog.builtIn.clusters(named: ["JUPITER", "Arrhenius", "Leonardo"])
 }

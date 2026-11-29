@@ -17,8 +17,8 @@
 
 HPCBar is a small menu bar app that tells you, at a glance, whether the clusters you use are up:
 
-- **Service health, scheduled maintenance and announcements** from each site's public status feed
-  (JSC, NAISS and CINECA so far).
+- **Service health, scheduled maintenance and announcements** from each site's public status feed.
+  Eleven sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF and TACC.
 - **Your Slurm jobs**, optionally, read over SSH with one `squeue --me` per cluster.
 - **SSH certificate expiry**, so a login does not surprise you in the middle of the day.
 - **Notifications** for incidents, recovery, new maintenance and expiring certificates.
@@ -70,9 +70,11 @@ Open **More → Settings…** in the menu (⌘,).
   updates, whether a cluster's card lists each of its parts (e.g. Booster and Cluster) or only its
   worst status.
 - **Menu Bar**: how the menu bar item looks (see [Menu bar item](#menu-bar-item)).
-- **Clusters**: add, edit, remove and reorder clusters. The switch on each row hides a cluster
-  without deleting it: a hidden cluster is not shown, not notified about, and its feed is not
-  requested unless a visible cluster uses the same one.
+- **Clusters**: the clusters you chose. The + button lists every cluster HPCBar knows, grouped by
+  site and searchable by name, site or country; tick the ones you use and they are ready, with
+  nothing to type. **Custom Cluster…** in that list adds one that is not listed. The switch on
+  each row of the pane hides a cluster without deleting it: a hidden cluster is not shown, not
+  notified about, and its feed is not requested unless a visible cluster uses the same one.
 - **Notifications**: a master switch, one switch per kind of event (incidents, recovery, new
   maintenance, announcements, certificate expiry), one switch per cluster, and how early to warn
   about an expiring certificate.
@@ -81,6 +83,9 @@ Open **More → Settings…** in the menu (⌘,).
 Everything is stored as plain JSON in `~/Library/Application Support/HPCBar/`: `clusters.json`,
 `settings.json` and `cache.json`. Hand edits to `clusters.json` are picked up with
 **Clusters → More → Reload from Disk**.
+
+A new installation starts with three clusters, JUPITER, Arrhenius and Leonardo; remove them if
+they are not yours.
 
 A cluster has:
 
@@ -92,12 +97,22 @@ A cluster has:
 - optionally a **status page** to open from the menu, and an **SSH certificate** whose expiry is
   shown. The certificate is read locally with `ssh-keygen -L`.
 
-| Site | `site` in `clusters.json` | Feed | Provides |
+| Site | `site` in `clusters.json` | Clusters to tick | Provides |
 |---|---|---|---|
-| CINECA | `cineca` | Maintenance calendar events API | Scheduled maintenance |
-| JSC (Jülich) | `jsc` | `status.jsc.fz-juelich.de/api/services/` | Per-service health, next maintenance |
-| NAISS | `naiss` | Flash news JSON | Announcements from the last 14 days |
-| None (jobs only) | left out | No status page | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
+| CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance |
+| GWDG (Germany) | `gwdg` | Emmy, Grete | Service health, incidents, maintenance |
+| JSC (Jülich, Germany) | `jsc` | JUPITER, JUWELS, JURECA, JUSUF | Per-service health, next maintenance |
+| LUMI (Finland) | `lumi` | LUMI | Service health, incidents, maintenance |
+| NAISS (Sweden) | `naiss` | Arrhenius, Dardel | Announcements from the last 14 days |
+| NERSC (United States) | `nersc` | Perlmutter | System health, planned outages |
+| NeSI (New Zealand) | `nesi` | Mahuika | Service health, incidents, maintenance |
+| OLCF (Oak Ridge, United States) | `olcf` | Frontier | System health |
+| Pawsey (Australia) | `pawsey` | Setonix | Service health, incidents, maintenance |
+| Sigma2 / NRIS (Norway) | `sigma2` | Betzy, Saga, Olivia | Service health, incidents, maintenance |
+| TACC (United States) | `tacc` | Stampede3, Vista, Lonestar6 | System health, maintenance |
+| None (jobs only) | left out | Any, as a custom cluster | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
+
+Any other machine at one of these sites works as a custom cluster with its own match patterns.
 
 ## Menu bar item
 
@@ -185,7 +200,10 @@ and warned about, since reading it is local.
 
 All network access goes through `RefreshPolicy`:
 
-- each feed is requested at most once per interval (15 minutes by default, never below 10);
+- each feed is requested at most once per interval (15 minutes by default, never below 10). A
+  site that publishes health and maintenance at separate addresses (LUMI, NERSC) counts as one
+  feed and is read in one go;
+- only the sites of the clusters you show are requested;
 - the refresh button is limited to one request per feed every 2 minutes;
 - consecutive failures double the wait, up to 2 hours;
 - the last result is cached on disk, so relaunching does not trigger new requests;
@@ -220,3 +238,9 @@ Security issues: see [SECURITY.md](SECURITY.md).
 ## License
 
 HPCBar is released under the [MIT License](LICENSE).
+
+---
+
+<p align="center">
+  Made with ❤️ by <a href="https://francescolaiti.com">@laitifranz</a>
+</p>

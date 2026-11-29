@@ -22,18 +22,11 @@ body:
       label: macOS version
     validations:
       required: true
-  - type: dropdown
-    id: source
+  - type: input
+    id: site
     attributes:
-      label: Site involved
-      options:
-        - JSC
-        - NAISS
-        - CINECA
-        - None (jobs only)
-        - Not related to a site
-    validations:
-      required: true
+      label: Site or cluster involved
+      description: For example "LUMI" or "JSC / JUWELS". Leave empty if it is not about one.
   - type: markdown
     attributes:
       value: Please remove user names, host names and job names you do not want public before posting.

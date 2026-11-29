@@ -340,6 +340,30 @@ final class StatusStore {
         await clustersChanged(save: true)
     }
 
+    /// Whether a cluster from the catalog is in the user's list and shown.
+    func isShown(_ known: KnownCluster) -> Bool {
+        clusters.contains { $0.name == known.name && $0.isEnabled }
+    }
+
+    /// Switches a cluster from the catalog on or off, without the user typing its details.
+    func setKnownCluster(_ known: KnownCluster, at site: Site, shown: Bool) async {
+        let existing = clusters.first { $0.name == known.name }
+        if shown {
+            if existing == nil {
+                await saveCluster(site.cluster(known), replacing: nil)
+            } else {
+                await setCluster(named: known.name, enabled: true)
+            }
+        } else if let existing {
+            // An entry the user set up for jobs is only hidden, so its SSH details are kept.
+            if existing.sshHost != nil || existing.certificate != nil {
+                await setCluster(named: known.name, enabled: false)
+            } else {
+                await removeCluster(named: known.name)
+            }
+        }
+    }
+
     func removeCluster(named name: String) async {
         clusters.removeAll { $0.name == name }
         preferences.notifications.mutedClusters.remove(name)

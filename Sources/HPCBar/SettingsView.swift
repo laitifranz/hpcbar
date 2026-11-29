@@ -107,6 +107,9 @@ struct ClustersPane: View {
     let store: StatusStore
     @State private var selection: String?
     @State private var editing: EditorTarget?
+    @State private var isBrowsing = false
+    /// Set when the browser was left for the editor, which opens once the browser has closed.
+    @State private var wantsCustomCluster = false
 
     /// What the editor sheet is working on.
     struct EditorTarget: Identifiable {
@@ -166,7 +169,7 @@ struct ClustersPane: View {
                 if store.clusters.isEmpty {
                     ContentUnavailableView(
                         "No Clusters", systemImage: "server.rack",
-                        description: Text("Add a cluster with the + button.")
+                        description: Text("Choose the clusters you use with the + button.")
                     )
                 }
             }
@@ -174,7 +177,7 @@ struct ClustersPane: View {
             Divider()
 
             HStack(spacing: 12) {
-                Button("Add Cluster", systemImage: "plus") { editing = EditorTarget() }
+                Button("Add Cluster", systemImage: "plus") { isBrowsing = true }
                 Button("Remove Cluster", systemImage: "minus") {
                     if let selection { remove(selection) }
                 }
@@ -210,6 +213,14 @@ struct ClustersPane: View {
         .sheet(item: $editing) { target in
             ClusterEditor(store: store, original: target.original)
         }
+        .sheet(isPresented: $isBrowsing) {
+            if wantsCustomCluster {
+                wantsCustomCluster = false
+                editing = EditorTarget()
+            }
+        } content: {
+            ClusterBrowser(store: store) { wantsCustomCluster = true }
+        }
     }
 
     private func isShown(_ cluster: Cluster) -> Binding<Bool> {
@@ -228,6 +239,83 @@ struct ClustersPane: View {
     private func remove(_ name: String) {
         if selection == name { selection = nil }
         Task { await store.removeCluster(named: name) }
+    }
+}
+
+/// Every cluster in the catalog, to switch on or off. Opened by the + button, so the
+/// Clusters pane itself only lists what the user chose.
+struct ClusterBrowser: View {
+    let store: StatusStore
+    /// Called when the user wants a cluster that is not listed.
+    let addCustom: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    /// The sites with the clusters that match the search; a site's name or country finds all of its clusters.
+    private var results: [(site: Site, clusters: [KnownCluster])] {
+        let query = search.trimmingCharacters(in: .whitespaces)
+        return store.catalog.sites.compactMap { site in
+            let wholeSite =
+                query.isEmpty || site.name.localizedCaseInsensitiveContains(query)
+                || site.country.localizedCaseInsensitiveContains(query)
+            let clusters = site.clusters.filter { wholeSite || $0.name.localizedCaseInsensitiveContains(query) }
+            return clusters.isEmpty ? nil : (site, clusters)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextField("Search", text: $search, prompt: Text("Search clusters, sites or countries"))
+                .textFieldStyle(.roundedBorder)
+                .padding(12)
+
+            Divider()
+
+            List {
+                ForEach(results, id: \.site.id) { site, clusters in
+                    Section {
+                        ForEach(clusters) { known in
+                            Toggle(known.name, isOn: isShown(known, at: site))
+                        }
+                    } header: {
+                        Text("\(site.name) · \(site.country)")
+                    } footer: {
+                        Text(site.format.summary)
+                    }
+                }
+            }
+            .overlay {
+                if results.isEmpty {
+                    ContentUnavailableView(
+                        "No Match", systemImage: "magnifyingglass",
+                        description: Text("A cluster that is not listed can still be added as a custom cluster.")
+                    )
+                }
+            }
+
+            Divider()
+
+            HStack {
+                Button("Custom Cluster…") {
+                    addCustom()
+                    dismiss()
+                }
+                .help("Add a cluster that is not listed, or one with only jobs and no status page")
+                Spacer()
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(12)
+        }
+        .frame(width: 460, height: 560)
+    }
+
+    private func isShown(_ known: KnownCluster, at site: Site) -> Binding<Bool> {
+        Binding {
+            store.isShown(known)
+        } set: { shown in
+            Task { await store.setKnownCluster(known, at: site, shown: shown) }
+        }
     }
 }
 
@@ -640,8 +728,23 @@ struct AboutPane: View {
 
             Text("The status of your HPC clusters, in the menu bar.")
                 .multilineTextAlignment(.center)
+            Text("Made with ❤️ by [@laitifranz](https://francescolaiti.com)")
+                .font(.callout)
+                .foregroundStyle(.secondary)
 
             Form {
+                Section {
+                    Text(
+                        "HPCBar reads the public status pages of the sites below, and only of those whose clusters are in your list. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else."
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    Button("Show Data Folder in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([store.storage.directory])
+                    }
+                } header: {
+                    Text("Privacy")
+                }
                 Section("Supported sites") {
                     ForEach(store.catalog.sites) { site in
                         LabeledContent {
@@ -651,18 +754,6 @@ struct AboutPane: View {
                             Text(site.format.summary)
                         }
                     }
-                }
-                Section {
-                    Text(
-                        "HPCBar reads these public pages. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else."
-                    )
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    Button("Show Data Folder in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([store.storage.directory])
-                    }
-                } header: {
-                    Text("Privacy")
                 }
             }
             .formStyle(.grouped)

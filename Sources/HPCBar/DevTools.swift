@@ -46,6 +46,7 @@ enum DevTools {
         write(JobsPane(store: store), size: CGSize(width: 520, height: 480), to: folder.appending(path: "jobs.png"))
         write(AboutPane(store: store), size: paneSize, to: folder.appending(path: "about.png"))
         write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
+        write(ClusterBrowser(store: store) {}, size: nil, to: folder.appending(path: "browser.png"))
         writeSettingsWindow(of: store, to: folder.appending(path: "settings-window.png"))
     }
 
@@ -141,6 +142,8 @@ enum DevTools {
                     "\(label): \(store.visibleClusters.count) visible, popover shown=\(controller.popover.isShown) \(Int(size.width))x\(Int(size.height))"
                 )
             }
+            let screen = NSScreen.main?.visibleFrame.height ?? 0
+            print("screen: \(Int(screen)) usable, list capped at \(Int(MenuView.listHeight(fitting: NSScreen.main)))")
             let names = store.clusters.map(\.name)
             for name in names { await store.setCluster(named: name, enabled: true) }
             await pause()
