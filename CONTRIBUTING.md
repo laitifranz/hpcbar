@@ -65,6 +65,11 @@ connection:
 build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots
 ```
 
+If you change SwiftUI code with a coding agent, give it the
+[`swiftui-pro` skill](https://github.com/twostraws/SwiftUI-Agent-Skill/blob/main/swiftui-pro/SKILL.md)
+first, so that views stay consistent whoever writes them. [AGENTS.md](AGENTS.md) tells agents the
+same.
+
 `--selftest-popover` opens the real popover, hides and shows clusters on a temporary copy of the
 data folder, and prints its size at each step.
 

@@ -67,6 +67,13 @@ Step-by-step guides for recurring tasks are in `.skills/`. Read the matching one
 - [`.skills/add-status-site/SKILL.md`](.skills/add-status-site/SKILL.md): support a new site's
   status page, maintenance calendar or announcement feed.
 
+One skill is not kept in this repository. Before you write or change SwiftUI code (anything in
+`Sources/HPCBar`), read it and follow it, so that views stay consistent whoever writes them:
+
+- [`swiftui-pro`](https://github.com/twostraws/SwiftUI-Agent-Skill/blob/main/swiftui-pro/SKILL.md):
+  modern SwiftUI APIs, maintainability and performance. Where it disagrees with the rules above,
+  the rules above win.
+
 One skill is not for working on HPCBar but for agents of people who use it:
 
 - [`.skills/check-cluster-status/SKILL.md`](.skills/check-cluster-status/SKILL.md): check a
