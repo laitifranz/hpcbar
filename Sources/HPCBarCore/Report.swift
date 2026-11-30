@@ -67,13 +67,13 @@ public struct StatusReport: Codable, Sendable, Equatable {
     /// The report for the clusters the user shows, in menu order.
     public init(clusters: [Cluster], cache: Cache, preferences: Preferences, now: Date) {
         let paused = preferences.isPaused(at: now)
-        let staleAfter = 2 * preferences.refreshPolicy.interval
+        let policy = preferences.refreshPolicy
         generatedAt = now
         self.paused = paused
         self.clusters = clusters.filter(\.isEnabled).map { cluster in
             let status = cache.statuses[cluster.name]
             let jobs = cache.jobs[cluster.name]
-            let outdated = status.map { now.timeIntervalSince($0.fetchedAt) > staleAfter } ?? true
+            let outdated = status.map { policy.isOutdated($0.fetchedAt, now: now) } ?? true
             return Entry(
                 name: cluster.name,
                 site: cluster.site,

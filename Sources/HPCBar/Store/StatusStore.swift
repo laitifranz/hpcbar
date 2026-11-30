@@ -20,6 +20,8 @@ final class StatusStore {
     /// Per cluster: why the jobs shown are missing or not current.
     private(set) var jobNotes: [String: String] = [:]
     private(set) var isRefreshingJobs = false
+    /// The names of the clusters whose login node is being asked for jobs right now.
+    private(set) var clustersLoadingJobs: Set<String> = []
     /// Advanced on every tick so relative times in the menu stay current.
     private(set) var now = Date.now
 
@@ -137,6 +139,28 @@ final class StatusStore {
         await refresh(manual: manual, only: nil)
     }
 
+    /// What the refresh button does: the feeds, then the jobs.
+    ///
+    /// Returns nil when something was contacted, or when there is nothing to contact.
+    /// Otherwise it was pressed too soon, and the date is when pressing it works again.
+    func refreshOnDemand() async -> Date? {
+        let feeds = await refresh(manual: true, only: nil)
+        let logins = await refreshJobs(manual: true)
+        guard !feeds, !logins, !isPaused else { return nil }
+        return nextManualRefresh
+    }
+
+    /// The earliest moment a manual refresh contacts a feed or a login node. Nil when one
+    /// can be contacted now, and when there is none.
+    private var nextManualRefresh: Date? {
+        let feeds = sitesInUse.map { policy.nextManualRefresh(after: lastAttempt[$0.id], now: now) }
+        let logins = visibleClusters.filter { $0.sshHost != nil && sshAccess(to: $0) == .allowed }.map {
+            preferences.jobsPolicy.nextManualRefresh(after: lastJobAttempt[$0.name], now: now)
+        }
+        let waits = feeds + logins
+        return waits.contains(nil) ? nil : waits.compactMap(\.self).min()
+    }
+
     // MARK: - Pausing
 
     /// While paused, HPCBar contacts neither the status feeds nor any login node.
@@ -165,10 +189,12 @@ final class StatusStore {
         if let until = preferences.pausedUntil, until <= now { preferences.pausedUntil = nil }
     }
 
-    private func refresh(manual: Bool, only: Set<String>?) async {
+    /// Returns whether a feed was requested.
+    @discardableResult
+    private func refresh(manual: Bool, only: Set<String>?) async -> Bool {
         tick()
         await refreshCertificates(onDemand: manual)
-        guard !isPaused, !isRefreshing else { return }
+        guard !isPaused, !isRefreshing else { return false }
         isRefreshing = true
         defer { isRefreshing = false }
 
@@ -183,7 +209,7 @@ final class StatusStore {
             lastAttempt[site.id] = now
             due.append(site)
         }
-        guard !due.isEmpty else { return }
+        guard !due.isEmpty else { return false }
 
         let downloads = await Self.download(due, with: fetch)
         // Applied here, on the main actor and in catalog order whichever site answered first,
@@ -201,6 +227,7 @@ final class StatusStore {
             }
         }
         saveCache()
+        return true
     }
 
     /// One download per site, however many clusters share it, all sites at the same time: a
@@ -235,22 +262,24 @@ final class StatusStore {
     /// Never called from the background loop: only when the menu opens or the user
     /// presses refresh. A cluster is skipped when its certificate is too close to
     /// expiry (see `SSHAccess`), so HPCBar never causes a sign-in.
-    func refreshJobs(manual: Bool) async {
+    ///
+    /// Returns whether a login node was contacted.
+    @discardableResult
+    func refreshJobs(manual: Bool) async -> Bool {
         tick()
         // Always on demand: what is read here decides whether a connection is allowed.
         await refreshCertificates(onDemand: true)
-        guard !isPaused, !isRefreshingJobs else { return }
+        guard !isPaused, !isRefreshingJobs else { return false }
         isRefreshingJobs = true
-        defer { isRefreshingJobs = false }
+        defer {
+            isRefreshingJobs = false
+            clustersLoadingJobs = []
+        }
 
         var due: [(name: String, host: String)] = []
         for cluster in visibleClusters {
             guard let host = cluster.sshHost else { continue }
-            let access = SSHAccess.evaluate(
-                certificateConfigured: cluster.certificate != nil, validity: certificates[cluster.name], now: now,
-                minimumLifetime: preferences.jobs.certificateMargin
-            )
-            if case .blocked(let reason) = access {
+            if case .blocked(let reason) = sshAccess(to: cluster) {
                 jobNotes[cluster.name] = reason
                 continue
             }
@@ -262,7 +291,8 @@ final class StatusStore {
             lastJobAttempt[cluster.name] = now
             due.append((cluster.name, host))
         }
-        guard !due.isEmpty else { return }
+        guard !due.isEmpty else { return false }
+        clustersLoadingJobs = Set(due.map(\.name))
 
         // One connection and one command per cluster, all clusters at the same time.
         let runSSH = runSSH
@@ -292,6 +322,15 @@ final class StatusStore {
             }
         }
         saveCache()
+        return true
+    }
+
+    /// Whether HPCBar may connect to the login node of `cluster` without risking a sign-in.
+    private func sshAccess(to cluster: Cluster) -> SSHAccess {
+        SSHAccess.evaluate(
+            certificateConfigured: cluster.certificate != nil, validity: certificates[cluster.name], now: now,
+            minimumLifetime: preferences.jobs.certificateMargin
+        )
     }
 
     /// All shown clusters together: what the menu bar icon and the `{status}` of its text show.
@@ -330,6 +369,11 @@ final class StatusStore {
     var jobCountsAreStale: Bool {
         let oldest = visibleClusters.compactMap { jobs[$0.name]?.fetchedAt }.min() ?? now
         return now.timeIntervalSince(oldest) > TimeInterval(preferences.jobs.checkMinutes) * 60
+    }
+
+    /// Whether the status shown for `cluster` is too old to be read as its state now.
+    func statusIsOutdated(for cluster: Cluster) -> Bool {
+        statuses[cluster.name].map { policy.isOutdated($0.fetchedAt, now: now) } ?? false
     }
 
     /// Fetch time of the stalest cluster shown.

@@ -33,8 +33,10 @@ struct ClusterList: View {
                     certificate: store.certificates[cluster.name],
                     emptyText: store.site(for: cluster)?.format.emptyText,
                     feedError: store.feedError(for: cluster),
+                    isOutdated: store.statusIsOutdated(for: cluster),
                     jobs: store.jobs[cluster.name],
                     jobNote: store.jobNotes[cluster.name],
+                    isLoadingJobs: store.clustersLoadingJobs.contains(cluster.name),
                     listedJobs: store.preferences.jobs.listedJobs,
                     showServices: store.preferences.showServices,
                     now: store.now

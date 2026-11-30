@@ -30,4 +30,17 @@ public struct RefreshPolicy: Sendable, Equatable {
         guard let lastAttempt else { return true }
         return now.timeIntervalSince(lastAttempt) >= wait(failures: failures, manual: manual)
     }
+
+    /// From when pressing refresh causes a request again. Nil when it does already.
+    public func nextManualRefresh(after lastAttempt: Date?, now: Date) -> Date? {
+        guard let lastAttempt else { return nil }
+        let next = lastAttempt.addingTimeInterval(manualMinimum)
+        return next > now ? next : nil
+    }
+
+    /// Whether what was read at `fetchedAt` is too old to act on: two refreshes were missed.
+    /// The menu and the `hpcbar` command share this, so they agree on what is out of date.
+    public func isOutdated(_ fetchedAt: Date, now: Date) -> Bool {
+        now.timeIntervalSince(fetchedAt) > 2 * interval
+    }
 }

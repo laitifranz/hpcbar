@@ -4,12 +4,22 @@ import SwiftUI
 /// A coloured dot for a health. It always sits beside the health in words.
 struct HealthDot: View {
     let health: Health?
+    /// An outdated health is drawn as a ring, so it differs by shape and not only by colour.
+    var isOutdated = false
+
+    private static let size: Double = 10
 
     var body: some View {
         Circle()
-            .fill(color)
-            .frame(width: 10, height: 10)
-            .accessibilityLabel(health?.label ?? "No health information")
+            // A border of half the size fills the dot.
+            .strokeBorder(color, lineWidth: isOutdated ? 2 : Self.size / 2)
+            .frame(width: Self.size, height: Self.size)
+            .accessibilityLabel(label)
+    }
+
+    private var label: String {
+        let health = health?.label ?? "No health information"
+        return isOutdated ? "\(health), out of date" : health
     }
 
     private var color: Color {

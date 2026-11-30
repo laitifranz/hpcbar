@@ -6,14 +6,23 @@ struct ClusterJobs: View {
     let jobs: JobSnapshot?
     /// Why the jobs shown are missing or not current.
     let note: String?
+    /// The login node is being asked right now.
+    let isLoading: Bool
     /// How many jobs are listed before the rest is summarised.
     let listed: Int
     let now: Date
 
     var body: some View {
         if let jobs {
-            Label(Phrases.jobsSummary(jobs, now: now), systemImage: "square.stack.3d.up")
-                .font(.callout)
+            HStack(spacing: 6) {
+                Label(Phrases.jobsSummary(jobs, now: now), systemImage: "square.stack.3d.up")
+                    .font(.callout)
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .accessibilityLabel("Checking jobs")
+                }
+            }
             ForEach(jobs.jobs.prefix(listed)) { job in
                 HStack(spacing: 8) {
                     Text(job.name).lineLimit(1).truncationMode(.middle)
@@ -31,12 +40,12 @@ struct ClusterJobs: View {
                     .padding(.leading, Metrics.jobIndent)
             }
         }
-        if let note {
+        if let note, !(isLoading && jobs == nil) {
             Label(note, systemImage: "bolt.horizontal.circle")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else if jobs == nil {
-            Label("Jobs not loaded yet", systemImage: "square.stack.3d.up")
+            Label(Phrases.jobsPlaceholder(loading: isLoading), systemImage: "square.stack.3d.up")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

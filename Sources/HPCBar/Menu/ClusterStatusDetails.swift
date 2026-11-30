@@ -5,6 +5,7 @@ import SwiftUI
 struct ClusterStatusDetails: View {
     let status: ClusterStatus
     let showServices: Bool
+    let isOutdated: Bool
     /// What to say when the feed has nothing for this cluster.
     let emptyText: String?
     let now: Date
@@ -13,7 +14,7 @@ struct ClusterStatusDetails: View {
         if showServices, status.services.count > 1 {
             ForEach(status.services) { service in
                 HStack(spacing: 8) {
-                    HealthDot(health: service.health).scaleEffect(0.7)
+                    HealthDot(health: service.health, isOutdated: isOutdated).scaleEffect(0.7)
                     Text(service.name)
                     Spacer()
                     Text(service.health.label).foregroundStyle(.secondary)

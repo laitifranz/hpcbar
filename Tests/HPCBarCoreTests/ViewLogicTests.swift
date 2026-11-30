@@ -198,6 +198,29 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         #expect(Phrases.detail(of: job("SUSPENDED"), now: now) == "Suspended")
     }
 
+    @Test func aRefreshPressedTooSoonSaysWhenToTryAgain() {
+        func text(_ seconds: TimeInterval) -> String {
+            Phrases.refreshTooSoon(next: now.addingTimeInterval(seconds), now: now)
+        }
+        #expect(text(40) == "Just checked. Refresh again in \(Phrases.duration(seconds: 40)).")
+        // Above a minute it is rounded up to whole minutes.
+        #expect(text(61) == "Just checked. Refresh again in \(Phrases.duration(seconds: 120)).")
+        #expect(text(0.2) == "Just checked. Refresh again in \(Phrases.duration(seconds: 1)).")
+    }
+
+    @Test func anOutdatedHealthSaysHowOldItIs() {
+        let fetched = now.addingTimeInterval(-3 * 3600)
+        #expect(Phrases.health(.ok, fetchedAt: fetched, outdated: false, now: now) == Health.ok.label)
+        #expect(
+            Phrases.health(.ok, fetchedAt: fetched, outdated: true, now: now)
+                == "\(Health.ok.label) · \(Phrases.relative(fetched, to: now))")
+    }
+
+    @Test func theJobsPlaceholderSaysWhetherJobsAreBeingRead() {
+        #expect(Phrases.jobsPlaceholder(loading: true) == "Checking jobs…")
+        #expect(Phrases.jobsPlaceholder(loading: false) == "Jobs not loaded yet")
+    }
+
     @Test func theJobsSummaryCountsRunningAndPending() {
         let jobs = [
             Job(id: "1", name: "a", state: "RUNNING", partition: "gpu"),

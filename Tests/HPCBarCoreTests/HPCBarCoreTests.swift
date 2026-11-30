@@ -149,6 +149,23 @@ private func date(_ string: String) -> Date {
     }
 }
 
+@Suite struct RefreshFeedbackTests {
+    let policy = RefreshPolicy(interval: 900, manualMinimum: 120, maxBackoff: 7200)
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func aManualRefreshIsAllowedAgainAfterTheManualMinimum() {
+        #expect(policy.nextManualRefresh(after: nil, now: now) == nil)
+        let justNow = now.addingTimeInterval(-30)
+        #expect(policy.nextManualRefresh(after: justNow, now: now) == now.addingTimeInterval(90))
+        #expect(policy.nextManualRefresh(after: now.addingTimeInterval(-120), now: now) == nil)
+    }
+
+    @Test func aStatusIsOutdatedAfterTwoIntervals() {
+        #expect(!policy.isOutdated(now.addingTimeInterval(-1800), now: now))
+        #expect(policy.isOutdated(now.addingTimeInterval(-1801), now: now))
+    }
+}
+
 @Suite struct CertificateTests {
     let utc = TimeZone(identifier: "UTC")!
 

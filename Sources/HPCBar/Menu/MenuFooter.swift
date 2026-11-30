@@ -6,10 +6,14 @@ import SwiftUI
 struct MenuFooter: View {
     let store: StatusStore
     let openSettings: () -> Void
+    /// Shown for a few seconds in place of the update time, as the answer to a press of refresh.
+    @State private var notice: String?
 
     private var updatedText: String {
         store.oldestUpdate.map { "Updated \(Phrases.relative($0, to: store.now))" } ?? "Not updated yet"
     }
+
+    private var isBusy: Bool { store.isRefreshing || store.isRefreshingJobs }
 
     private var refreshHelp: String {
         let wait = Phrases.duration(seconds: store.preferences.manualRefreshSeconds)
@@ -18,15 +22,24 @@ struct MenuFooter: View {
 
     var body: some View {
         HStack(spacing: Metrics.menuSpacing) {
-            Text(updatedText)
+            Text(notice ?? updatedText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             Spacer()
 
+            // The button keeps its place while hidden, so the footer does not move.
             Button("Refresh", systemImage: "arrow.clockwise", action: refresh)
-                .disabled(store.isPaused || store.isRefreshing || store.isRefreshingJobs)
+                .disabled(store.isPaused || isBusy)
+                .opacity(isBusy ? 0 : 1)
                 .help(refreshHelp)
+                .overlay {
+                    if isBusy {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityLabel("Refreshing")
+                    }
+                }
 
             Menu("More", systemImage: "ellipsis.circle") {
                 if store.isPaused {
@@ -50,12 +63,19 @@ struct MenuFooter: View {
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
+        .task(id: notice) {
+            guard notice != nil else { return }
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled { notice = nil }
+        }
     }
 
     private func refresh() {
         Task {
-            await store.refresh(manual: true)
-            await store.refreshJobs(manual: true)
+            guard let next = await store.refreshOnDemand() else { return }
+            let text = Phrases.refreshTooSoon(next: next, now: store.now)
+            notice = text
+            AccessibilityNotification.Announcement(text).post()
         }
     }
 

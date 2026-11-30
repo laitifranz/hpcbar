@@ -21,6 +21,25 @@ public enum Phrases {
         return "Updates paused until \(until.formatted(date: .omitted, time: .shortened))"
     }
 
+    /// Shown when refresh was pressed too soon after the last one to contact anything.
+    public static func refreshTooSoon(next: Date, now: Date) -> String {
+        let seconds = max(1, Int(next.timeIntervalSince(now).rounded(.up)))
+        // Whole minutes above one, so it never reads "1 minute, 12 seconds".
+        let rounded = seconds > 60 ? Int((Double(seconds) / 60).rounded(.up)) * 60 : seconds
+        return "Just checked. Refresh again in \(duration(seconds: rounded))."
+    }
+
+    /// A cluster's health in words. An outdated one says how old it is, so that it is not
+    /// read as the state of the cluster now.
+    public static func health(_ health: Health, fetchedAt: Date, outdated: Bool, now: Date) -> String {
+        outdated ? "\(health.label) · \(relative(fetchedAt, to: now))" : health.label
+    }
+
+    /// In place of the jobs of a cluster that has none read yet.
+    public static func jobsPlaceholder(loading: Bool) -> String {
+        loading ? "Checking jobs…" : "Jobs not loaded yet"
+    }
+
     /// The line under a cluster's name in the settings: where its status comes from.
     public static func subtitle(of cluster: Cluster, site: Site?) -> String {
         if let site {

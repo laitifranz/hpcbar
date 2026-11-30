@@ -6,8 +6,9 @@ import SwiftUI
 ///
 /// - `HPCBar --snapshot <folder>` renders the menu, each settings pane at its size in the
 ///   settings window, the two sheets of the Clusters pane, the whole settings window and the
-///   welcome window of the first launch to PNG files and exits. Most come from the saved data; the menu with jobs, the paused menu and
-///   the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
+///   welcome window of the first launch to PNG files and exits. Most come from the saved data;
+///   the menu with jobs, the paused menu, the menu with an outdated status and the custom menu
+///   bar text come from made-up data. Nothing is requested and no SSH runs.
 /// - `HPCBar --selftest-popover` opens the real popover, hides and shows clusters
 ///   and prints the popover's size at each step. It works on a temporary copy of
 ///   the data folder, so real settings are never touched.
@@ -23,6 +24,7 @@ enum DevTools {
             writeSnapshots(of: StatusStore(), to: folder)
             Task { @MainActor in
                 await writeJobsSnapshot(to: folder)
+                await writeOutdatedSnapshot(to: folder)
                 exit(0)
             }
             return true
@@ -92,6 +94,30 @@ enum DevTools {
         write(.menuBar, of: store, to: folder.appending(path: "menubar-custom.png"))
         store.pause(until: .now.addingTimeInterval(3600))
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-paused.png"))
+    }
+
+    /// The menu with a status read hours ago from a feed that has failed since, so the look of
+    /// an outdated status can be checked without waiting for one.
+    private static func writeOutdatedSnapshot(to folder: URL) async {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-snapshot-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        let clusters = Array(Cluster.defaults.prefix(2))
+        try? storage.saveClusters(clusters)
+        var cache = Cache()
+        let fetched = Date.now.addingTimeInterval(-3 * 3600)
+        for (cluster, health) in zip(clusters, [Health.ok, .major]) {
+            cache.statuses[cluster.name] = ClusterStatus(
+                services: [ServiceStatus(name: cluster.name, health: health)], fetchedAt: fetched
+            )
+        }
+        try? storage.saveCache(cache)
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "sample data") }
+        )
+        await store.refresh(manual: false)
+        write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-outdated.png"))
     }
 
     /// A real window with its title bar and toolbar, drawn far off screen.

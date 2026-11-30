@@ -54,6 +54,21 @@ private actor FakeFeed {
         #expect(await feed.requests == ["jsc"])
     }
 
+    @Test func refreshingOnDemandTooSoonSaysWhenItWorksAgain() async throws {
+        let store = try makeStore(clusters: [jupiter])
+        #expect(await store.refreshOnDemand() == nil)
+        let next = try #require(await store.refreshOnDemand())
+        #expect(await feed.requests == ["jsc"])
+        let wait = next.timeIntervalSince(store.now)
+        #expect(wait > 0 && wait <= store.policy.manualMinimum)
+    }
+
+    @Test func refreshingOnDemandWithNothingToContactGivesNoWait() async throws {
+        let store = try makeStore(clusters: [])
+        #expect(await store.refreshOnDemand() == nil)
+        #expect(await store.refreshOnDemand() == nil)
+    }
+
     @Test func addingAClusterOnAKnownFeedMakesNoRequest() async throws {
         let store = try makeStore(clusters: [jupiter])
         await store.refresh(manual: false)
@@ -161,6 +176,15 @@ private actor FakeSSH {
     }
 }
 
+/// Notes which clusters the store marks as loading while a connection is open.
+@MainActor
+private final class LoadingWatch {
+    var store: StatusStore?
+    private(set) var seen: Set<String> = []
+
+    func look() { seen = store?.clustersLoadingJobs ?? [] }
+}
+
 private final class Counter: @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
@@ -202,6 +226,35 @@ private final class Counter: @unchecked Sendable {
         await store.refreshJobs(manual: true)
         #expect(await ssh.calls == ["jupiter"])
         #expect(store.storage.loadCache().jobs["JUPITER"]?.jobs.count == 2)
+    }
+
+    @Test func aClusterIsMarkedWhileItsLoginNodeIsAsked() async throws {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters([
+            cluster("JUPITER", host: "jupiter", certificate: nil), cluster("JUWELS", host: nil, certificate: nil),
+        ])
+        let watch = LoadingWatch()
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "offline") },
+            runSSH: { [ssh] host, _, _ in
+                await watch.look()
+                return try await ssh.run(host: host)
+            }
+        )
+        watch.store = store
+        #expect(store.clustersLoadingJobs.isEmpty)
+        await store.refreshJobs(manual: false)
+        #expect(watch.seen == ["JUPITER"])
+        #expect(store.clustersLoadingJobs.isEmpty)
+    }
+
+    @Test func refreshingJobsOnDemandTooSoonSaysWhenItWorksAgain() async throws {
+        let store = try makeStore(clusters: [cluster("JUPITER", host: "jupiter", certificate: nil)])
+        // The feed is offline, yet it was asked: that counts as contacting something.
+        #expect(await store.refreshOnDemand() == nil)
+        #expect(await store.refreshOnDemand() != nil)
+        #expect(await ssh.calls == ["jupiter"])
     }
 
     /// The background loop ticks every minute; a tick must not start `ssh-keygen` for a
