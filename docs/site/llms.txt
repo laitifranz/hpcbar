@@ -1,0 +1,54 @@
+# HPCBar
+
+> HPCBar is a free, open-source macOS menu bar app that shows whether your HPC clusters are up: service health, scheduled maintenance and announcements from each site's public status feed, and optionally your Slurm jobs and SSH certificate expiry. It includes a command-line tool, `hpcbar`, that scripts and coding agents can call before submitting jobs.
+
+Key facts:
+
+- Platform: macOS 14 or later, Apple Silicon. Written in Swift 6 with SwiftUI, no dependencies.
+- Licence: MIT. No account, no telemetry.
+- Install: there is no download or Homebrew cask yet. It is built from source with `git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar && ./Scripts/bundle.sh`, then `build/HPCBar.app` is copied to `/Applications`. A Homebrew cask and signed, notarized releases are on the roadmap.
+- Built-in sites (17): ACCESS, Digital Research Alliance of Canada, CHTC (UW–Madison), CINECA, CSCS, GWDG, Harvard FASRC, JSC (Jülich), LUMI, NAISS, NERSC, NeSI, OLCF (Oak Ridge), Pawsey, Sigma2 / NRIS, TACC, UC Davis HPC. Other clusters can be added by hand, with or without a status page.
+- Status feeds: public feeds only, each read at most once every 10 minutes (the refresh interval is 10 minutes to 1 hour). Updates can be paused.
+- Jobs: optional. With an SSH host set for a cluster, HPCBar runs one `squeue --me` there, only when the menu is opened or refresh is pressed. Nothing touches a cluster until an SSH host is set, and HPCBar never causes a sign-in prompt.
+- SSH certificates: the expiry is read locally on the Mac; nothing is sent anywhere.
+- Notifications: incidents, recovery, new maintenance and expiring certificates. Off until switched on.
+- Menu bar item: one icon, an icon that changes shape with the state, or a dot per cluster, with optional text such as job counts or certificate time left.
+- Data: clusters and settings are stored in `~/Library/Application Support/HPCBar/`.
+
+## The `hpcbar` command
+
+`hpcbar` prints what the app last saved. It only reads HPCBar's files: it never contacts a status page or a cluster, so it is free and safe to call. It is inside the app at `/Applications/HPCBar.app/Contents/Helpers/hpcbar`.
+
+- `hpcbar status`: the clusters shown in HPCBar, as a table.
+- `hpcbar status LUMI --json`: one cluster (or all, without a name) as JSON. The JSON carries a `version`; fields are renamed or removed only with a new version.
+- `hpcbar check LUMI --no-maintenance-within 24h`: one line of explanation, and the answer as the exit code. Give it the time limit of the job about to be submitted.
+
+Exit codes of `check`:
+
+- 0: ready.
+- 1: the cluster is degraded or worse.
+- 2: maintenance is running, or starts within the given time.
+- 3: unknown: no such cluster, or the status is out of date (HPCBar not running, or paused). Not ready, and not down.
+- 64: the command was wrong.
+
+Example: `hpcbar check LUMI --no-maintenance-within 24h && sbatch train.sh`
+
+Health is `ok`, `degraded`, `major` or `down`, and is left out for sites that publish none. A status older than twice the refresh interval is marked `stale`.
+
+## Docs
+
+- [Website](https://laitifranz.github.io/hpcbar/): overview, screenshots and install steps.
+- [README](https://github.com/laitifranz/hpcbar/blob/main/README.md): full documentation: install, update, settings, menu bar item, jobs, command line, pausing, request policy, uninstall.
+- [Skill for coding agents](https://github.com/laitifranz/hpcbar/blob/main/.skills/check-cluster-status/SKILL.md): how an agent should check a cluster with `hpcbar` before submitting jobs.
+
+## Contributing
+
+- [Source code](https://github.com/laitifranz/hpcbar): the repository, with issues for bugs and for requesting a new site.
+- [Contributing guide](https://github.com/laitifranz/hpcbar/blob/main/CONTRIBUTING.md): rules for changes and for adding a site.
+- [Guide for coding agents working on HPCBar](https://github.com/laitifranz/hpcbar/blob/main/AGENTS.md): commands, layout and rules of the codebase.
+- [Adding a status site](https://github.com/laitifranz/hpcbar/blob/main/.skills/add-status-site/SKILL.md): step-by-step guide to support a new site's status page.
+
+## Optional
+
+- [Security policy](https://github.com/laitifranz/hpcbar/blob/main/SECURITY.md): how to report a vulnerability.
+- [Licence](https://github.com/laitifranz/hpcbar/blob/main/LICENSE): MIT.
