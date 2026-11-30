@@ -172,10 +172,12 @@ enum DevTools {
     private static func selfTestPopover() {
         let copy = FileManager.default.temporaryDirectory.appending(path: "hpcbar-selftest-\(UUID().uuidString)")
         try? FileManager.default.copyItem(at: Storage().directory, to: copy)
-        // No network: the test only cares about layout, and uses whatever the cache holds.
-        let store = StatusStore(storage: Storage(directory: copy), notifier: Notifier(available: false)) { _ in
-            throw FeedError(message: "self-test")
-        }
+        // No network and no SSH: the test only cares about layout, and uses whatever the cache
+        // holds. Opening the popover asks for jobs, so the SSH runner is replaced too.
+        let store = StatusStore(
+            storage: Storage(directory: copy), notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "self-test") },
+            runSSH: { _, _, _ in throw SSHError(message: "self-test") })
         let controller = StatusItemController(store: store)
         retained = [store, controller]
 
