@@ -188,27 +188,10 @@ final class StatusStore {
         }
         guard !due.isEmpty else { return }
 
-        // One download per site, however many clusters share it, all sites at the same time:
-        // a slow status page does not hold up the others.
-        let fetch = fetch
-        let downloads = await withTaskGroup(of: (String, Result<[Data], any Error>).self) { group in
-            for site in due {
-                group.addTask {
-                    do {
-                        return (site.id, .success(try await fetch(site)))
-                    } catch {
-                        return (site.id, .failure(error))
-                    }
-                }
-            }
-            var collected: [String: Result<[Data], any Error>] = [:]
-            for await (id, result) in group { collected[id] = result }
-            return collected
-        }
+        let downloads = await Self.download(due, with: fetch)
         // Applied here, on the main actor and in catalog order whichever site answered first,
         // so the store is written by one result at a time and notifications keep their order.
-        for site in due {
-            guard let download = downloads[site.id] else { continue }
+        for (site, download) in zip(due, downloads) {
             do {
                 let documents = try download.get()
                 try apply(documents, from: site, notify: true)
@@ -221,6 +204,20 @@ final class StatusStore {
             }
         }
         saveCache()
+    }
+
+    /// One download per site, however many clusters share it, all sites at the same time: a
+    /// slow status page does not hold up the others. The answers are in the order of `sites`.
+    ///
+    /// A task per site and not a task group: in an optimized build a group here ended with
+    /// downloads still running, which lost their results and crashed when they finished.
+    private nonisolated static func download(
+        _ sites: [Site], with fetch: @escaping @Sendable (Site) async throws -> [Data]
+    ) async -> [Result<[Data], any Error>] {
+        let tasks = sites.map { site in Task { try await fetch(site) } }
+        var answers: [Result<[Data], any Error>] = []
+        for task in tasks { answers.append(await task.result) }
+        return answers
     }
 
     private func apply(_ documents: [Data], from site: Site, notify: Bool) throws {
