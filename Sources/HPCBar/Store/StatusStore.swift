@@ -175,17 +175,42 @@ final class StatusStore {
         isRefreshing = true
         defer { isRefreshing = false }
 
-        var fetchedAny = false
+        // Marked as attempted before any request starts, so nothing that runs while the
+        // downloads are awaited finds the same feed due again.
+        var due: [Site] = []
         for site in sitesInUse where only?.contains(site.id) ?? true {
             let allowed = policy.shouldFetch(
                 lastAttempt: lastAttempt[site.id], failures: failures[site.id, default: 0], manual: manual, now: now
             )
             guard allowed else { continue }
             lastAttempt[site.id] = now
-            fetchedAny = true
+            due.append(site)
+        }
+        guard !due.isEmpty else { return }
+
+        // One download per site, however many clusters share it, all sites at the same time:
+        // a slow status page does not hold up the others.
+        let fetch = fetch
+        let downloads = await withTaskGroup(of: (String, Result<[Data], any Error>).self) { group in
+            for site in due {
+                group.addTask {
+                    do {
+                        return (site.id, .success(try await fetch(site)))
+                    } catch {
+                        return (site.id, .failure(error))
+                    }
+                }
+            }
+            var collected: [String: Result<[Data], any Error>] = [:]
+            for await (id, result) in group { collected[id] = result }
+            return collected
+        }
+        // Applied here, on the main actor and in catalog order whichever site answered first,
+        // so the store is written by one result at a time and notifications keep their order.
+        for site in due {
+            guard let download = downloads[site.id] else { continue }
             do {
-                // One download per site, however many clusters share it.
-                let documents = try await fetch(site)
+                let documents = try download.get()
                 try apply(documents, from: site, notify: true)
                 lastData[site.id] = documents
                 failures[site.id] = 0
@@ -195,7 +220,7 @@ final class StatusStore {
                 errors[site.id] = error.localizedDescription
             }
         }
-        if fetchedAny { saveCache() }
+        saveCache()
     }
 
     private func apply(_ documents: [Data], from site: Site, notify: Bool) throws {

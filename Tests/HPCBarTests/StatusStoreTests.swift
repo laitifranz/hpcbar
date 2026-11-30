@@ -455,6 +455,65 @@ private actor Downloads {
     }
 }
 
+/// Holds every download until all the expected ones have started, which only happens when
+/// they run at the same time.
+private actor Gate {
+    private let expected: Int
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+    /// The `Site.id` of each download, in the order they started.
+    private(set) var started: [String] = []
+
+    init(expecting expected: Int) {
+        self.expected = expected
+    }
+
+    func enter(_ id: String) async {
+        started.append(id)
+        guard started.count < expected else {
+            for continuation in waiting { continuation.resume() }
+            waiting = []
+            return
+        }
+        await withCheckedContinuation { waiting.append($0) }
+    }
+}
+
+@MainActor
+@Suite struct ParallelDownloadTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+    private let catalog = Catalog(
+        sites: ["first", "second", "third"].map { id in
+            Site(
+                id: id, name: id, country: "Nowhere", format: TwoPartFormat(),
+                feed: "https://\(id).example.org/api", statusPage: "https://\(id).example.org/", clusters: []
+            )
+        })
+
+    /// With one download after another the first would wait for the others for ever, so the
+    /// time limit is what fails this test.
+    @Test(.timeLimit(.minutes(1))) func feedsAreDownloadedAtTheSameTime() async throws {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters(catalog.sites.map { Cluster(name: $0.id, site: $0.id, match: [$0.id]) })
+        let gate = Gate(expecting: 3)
+        let store = StatusStore(storage: storage, notifier: Notifier(available: false), catalog: catalog) { site in
+            await gate.enter(site.id)
+            if site.id == "second" { throw FeedError(message: "offline") }
+            return [Data("operational".utf8), Data("Work at \(site.id)".utf8)]
+        }
+        await store.refresh(manual: false)
+        #expect(await gate.started.sorted() == ["first", "second", "third"])
+        // Each result went to its own site, whichever answered first.
+        #expect(store.statuses["first"]?.nextMaintenance?.title == "Work at first")
+        #expect(store.statuses["third"]?.nextMaintenance?.title == "Work at third")
+        #expect(store.statuses["second"] == nil)
+        #expect(Array(store.errors.keys) == ["second"])
+
+        // Nothing is due again straight away, the failed feed included.
+        await store.refresh(manual: false)
+        #expect(await gate.started.count == 3)
+    }
+}
+
 @MainActor
 @Suite struct KnownClusterTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
