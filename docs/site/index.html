@@ -6,8 +6,8 @@
 <title>HPCBar: HPC cluster status in the macOS menu bar</title>
 <meta name="description" content="HPCBar is a small, free and open-source macOS menu bar app that shows whether your HPC clusters are up: service health, maintenance and announcements from public status feeds, and optionally your Slurm jobs and SSH certificate expiry.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4f7fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HPCBar: HPC cluster status in the macOS menu bar">
@@ -16,50 +16,53 @@
 <meta property="og:image" content="https://laitifranz.github.io/hpcbar/screenshots/menu.png">
 <meta property="og:image:alt" content="The HPCBar menu with the status of four clusters">
 <meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add("js");</script>
 <style>
 :root {
-  --bg: #f4f7fa;
+  --bg: #f7f7f5;
   --surface: #ffffff;
-  --ink: #0f1a2b;
-  --muted: #4b5a6e;
-  --line: #d6dee8;
-  --teal: #0a7a6d;
-  --blue: #2546d8;
-  --blue-ink: #ffffff;
+  --ink: #0a0a0b;
+  --muted: #52525b;
+  --line: #e4e4e1;
+  --line-strong: #c9c9c5;
+  --chip: rgba(0, 0, 0, 0.055);
+  --accent: #0a7a6d;
   --focus: #2546d8;
-  --chip: #e8eef5;
-  --term-bg: #0d1626;
-  --term-edge: 0 0 0 0 transparent;
-  --term-ink: #d6e2f0;
-  --term-dim: #7f93ad;
+  --pill: #0a0a0b;
+  --pill-ink: #ffffff;
+  --term-bg: #0e0e10;
+  --term-edge: rgba(255, 255, 255, 0);
+  --term-ink: #e4e4e7;
+  --term-dim: #8e8e96;
   --term-accent: #3fd9c2;
-  --wall: linear-gradient(140deg, #0e8a82 0%, #1a5cc4 55%, #1b2f8f 100%);
+  --shot-wall: linear-gradient(165deg, #d6e1e0 0%, #c3cfdd 55%, #b4bdd2 100%);
   --ok: #34c759;
   --maint: #0a84ff;
   --degraded: #ffcc00;
   --major: #ff9500;
   --down: #ff3b30;
-  --display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --text: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --wrap: 1080px;
+  --text: Inter, -apple-system, system-ui, "Segoe UI", sans-serif;
+  --mono: SFMono-Regular, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --wrap: 1120px;
   --gutter: 24px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1322;
-    --surface: #111c30;
-    --ink: #e8eef6;
-    --muted: #9fb0c5;
-    --line: #23324b;
-    --teal: #45d6c0;
-    --blue: #7f97ff;
-    --blue-ink: #0b1322;
+    --bg: #0b0b0c;
+    --surface: #161618;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --line: #232326;
+    --line-strong: #3a3a3f;
+    --chip: rgba(255, 255, 255, 0.08);
+    --accent: #45d6c0;
     --focus: #9db0ff;
-    --chip: #18253c;
-    --term-bg: #070d18;
-    --term-edge: 0 0 0 1px #22314a;
-    --wall: linear-gradient(140deg, #0b6f69 0%, #17489e 55%, #152471 100%);
+    --pill: #f4f4f5;
+    --pill-ink: #0a0a0b;
+    --term-bg: #121214;
+    --term-edge: rgba(255, 255, 255, 0.09);
+    --shot-wall: linear-gradient(165deg, #23393b 0%, #1d2a3d 55%, #1a2035 100%);
   }
 }
 
@@ -71,19 +74,21 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--text);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
+  letter-spacing: -0.011em;
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
-a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
-code, kbd, pre { font-family: var(--mono); font-size: 0.88em; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); transition: text-decoration-color 160ms; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+code, kbd, pre { font-family: var(--mono); font-size: 0.86em; letter-spacing: 0; }
 :not(pre) > code {
   background: var(--chip);
-  padding: 0.1em 0.35em;
+  padding: 0.12em 0.38em;
   border-radius: 5px;
   white-space: nowrap;
 }
@@ -91,242 +96,554 @@ code, kbd, pre { font-family: var(--mono); font-size: 0.88em; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .skip {
   position: absolute; left: -999px; top: 8px;
-  background: var(--surface); color: var(--ink); padding: 8px 12px; border-radius: 8px; z-index: 10;
+  background: var(--surface); color: var(--ink); padding: 8px 12px; border-radius: 8px; z-index: 50;
 }
 .skip:focus { left: 8px; }
 .ui { font-weight: 600; white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Header */
-.site-head { border-bottom: 1px solid var(--line); }
-.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 19px; }
-.brand img { width: 30px; height: 30px; }
-.site-head nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
-.site-head nav a { color: var(--muted); text-decoration: none; }
+.site-head {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 84px; }
+.brand { display: flex; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 30px; letter-spacing: -0.035em; }
+.brand img { width: 56px; height: 56px; }
+.site-head nav ul { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.site-head nav a {
+  display: block; padding: 6px 10px; border-radius: 999px;
+  color: var(--muted); text-decoration: none; text-transform: lowercase;
+  transition: color 160ms, background-color 160ms;
+}
 .site-head nav a:hover { color: var(--ink); }
-@media (max-width: 720px) { .site-head nav li:not(:last-child) { display: none; } }
+.site-head nav li:last-child a {
+  margin-left: 8px; padding: 7px 14px;
+  background: var(--pill); color: var(--pill-ink); font-weight: 600;
+}
 
 /* Headings */
-h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; }
-h1 { font-size: clamp(2.3rem, 5.4vw, 3.9rem); font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
-h2 { font-size: clamp(1.75rem, 3.4vw, 2.4rem); font-weight: 750; letter-spacing: -0.02em; }
-h3 { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.005em; }
-.lede { color: var(--muted); font-size: 1.1rem; max-width: 62ch; margin: 14px 0 0; }
+h1, h2, h3 { line-height: 1.05; margin: 0; font-weight: 600; }
+h1 { font-size: clamp(2.15rem, 4.2vw + 0.6rem, 60px); letter-spacing: -0.055em; line-height: 0.98; }
+h1 span { display: block; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 3.2vw + 0.8rem, 3.1rem); letter-spacing: -0.05em; line-height: 1; text-wrap: balance; }
+h3 { font-size: 1.05rem; letter-spacing: -0.02em; line-height: 1.3; }
+.lede { color: var(--muted); font-size: 1.06rem; max-width: 52ch; margin: 18px 0 0; }
 
-section { padding: 88px 0; }
-section + section { border-top: 1px solid var(--line); }
-@media (max-width: 720px) { section { padding: 64px 0; } }
+main > section { padding: 120px 0; scroll-margin-top: 84px; }
+main > section + section:not(.hero + section) { border-top: 1px solid var(--line); }
+@media (max-width: 720px) { main > section { padding: 80px 0; } }
 
-/* Hero */
-.hero { padding: 64px 0 88px; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 56px; align-items: center; }
-.hero h1 { max-width: 12ch; }
-.hero .lede { font-size: 1.2rem; max-width: 40ch; margin-top: 20px; }
-.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+/* Buttons */
 .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 16px;
-  text-decoration: none; border: 1.5px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 18px; border-radius: 999px;
+  font-weight: 600; font-size: 15px; letter-spacing: -0.015em;
+  text-decoration: none;
+  transition: transform 160ms var(--ease), background-color 160ms, box-shadow 160ms, color 160ms;
 }
-.btn-primary { background: var(--blue); color: var(--blue-ink); }
-.btn-primary:hover { filter: brightness(1.08); }
-.btn-secondary { border-color: var(--line); color: var(--ink); background: var(--surface); }
-.btn-secondary:hover { border-color: var(--muted); }
-.btn svg { width: 18px; height: 18px; }
-.fineprint { margin: 18px 0 0; color: var(--muted); font-size: 14.5px; }
+.btn:active, .copy:active, .teaser-toggle:active, .site-head nav li:last-child a:active { transform: scale(0.97); }
+.btn svg { width: 17px; height: 17px; }
 
-/* The desktop: a stretch of wallpaper with a menu bar and the open HPCBar menu */
-.desktop {
+/* Hero: a Mac display, one closed chassis. The copy sits on its left, the menu bar
+   runs along its top, and the HPCBar menu hangs from the item at the right. */
+.hero { padding: 16px 0 24px; overflow-x: clip; }
+.mac {
+  --bezel: 11px;
+  --fade: 150px;
+  --mb-h: 30px;
+  --side: max(12px, calc((100vw - var(--wrap)) / 2));
+  --inset: clamp(18px, 4.4vw, 60px);
   position: relative;
-  background: var(--wall);
-  border-radius: 22px;
-  overflow: hidden;
-  padding-bottom: 36px;
-  box-shadow: 0 30px 60px -30px rgba(16, 40, 110, 0.55);
+  margin: 0 var(--side);
+  padding: var(--bezel);
+  border-radius: 34px;
+  background: linear-gradient(180deg, #232326, #161618 40%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 40px 90px -50px rgba(0, 0, 0, 0.6);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
 }
-.desktop::before {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(120% 70% at 85% 0%, rgba(255,255,255,0.22), transparent 60%);
+@media (prefers-color-scheme: dark) {
+  .mac { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 90px -50px rgba(0, 0, 0, 0.9); }
+}
+.mac::before {
+  content: ""; position: absolute; top: 4px; left: 50%; z-index: 3;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: #0b0b0c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* The teaser is the screen. A scene where the HPCBar menu opens, loads jobs, and reports an
+   outage, on a loop. The page shows one static frame until the script starts the loop, and
+   keeps it with prefers-reduced-motion. State lives in data attributes on .teaser:
+   data-mode (static|play), data-menu (open|closed), data-jobs (on|off),
+   data-jupiter (ok|down), data-banner (on|off), data-updated (old|new). */
+.teaser {
+  --tz-pop: rgba(38, 38, 41, 0.86);
+  --tz-card: rgba(255, 255, 255, 0.075);
+  --tz-ink: rgba(255, 255, 255, 0.92);
+  --tz-dim: rgba(235, 235, 245, 0.6);
+  --tz-rule: rgba(255, 255, 255, 0.12);
+  --tz-link: #4ea1ff;
+  --tz-none: #8e8e93;
+  --tz-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --focus: #9db0ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  border-radius: 23px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f4f4f5;
+  background:
+    radial-gradient(70% 55% at 80% 8%, rgba(24, 170, 155, 0.17), transparent 62%),
+    radial-gradient(55% 60% at 8% 100%, rgba(37, 70, 216, 0.16), transparent 64%),
+    linear-gradient(180deg, #101012, #0a0a0b);
+}
+
+/* The copy, on the screen */
+.hero-copy {
+  grid-row: 1; grid-column: 1; z-index: 2;
+  max-width: calc(var(--inset) + 35rem);
+  padding: calc(var(--mb-h) + clamp(64px, 12vh, 124px)) 24px 0 var(--inset);
   pointer-events: none;
 }
-.menubar {
+.hero-copy > * { pointer-events: auto; }
+.hero h1 { color: #f4f4f5; }
+.hero .lede { color: #a1a1aa; font-size: 1.1rem; max-width: 36ch; margin-top: 22px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.btn-primary { background: #fff; color: #0a0a0b; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.btn-primary:hover { background: #e4e4e7; }
+.btn-secondary {
+  color: #f4f4f5;
+  background: linear-gradient(rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.024)), rgba(13, 13, 15, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+}
+.btn-secondary:hover { background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05)), rgba(13, 13, 15, 0.78); }
+.hero-link { align-self: center; padding: 8px 6px; color: #d4d4d8; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 0.25em; }
+.hero-link:hover { color: #fff; text-decoration-color: currentColor; }
+.fineprint { margin: 20px 0 0; color: #8e8e96; font-size: 14px; }
+.fineprint .soon { display: inline-block; margin-top: 8px; color: inherit; text-decoration: none; }
+.fineprint .soon:hover { color: #f4f4f5; }
+.fineprint .soon code { background: rgba(255, 255, 255, 0.1); color: #d4d4d8; }
+
+/* Load-in of the copy */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.js .hero-copy > * { animation: rise 600ms var(--ease) both; }
+.js .hero-copy > :nth-child(2) { animation-delay: 70ms; }
+.js .hero-copy > :nth-child(3) { animation-delay: 140ms; }
+.js .hero-copy > :nth-child(4) { animation-delay: 210ms; }
+
+/* The scene: menu bar on top, the menu below it */
+.teaser-scene {
+  container: teaser / inline-size;
+  grid-row: 1 / 3; grid-column: 1; z-index: 1;
   position: relative;
-  display: flex; justify-content: flex-end; align-items: center; gap: 14px;
-  height: 30px; padding: 0 14px;
-  background: rgba(8, 20, 50, 0.22);
-  color: #fff; font-size: 13px; font-weight: 500;
 }
-.menubar .item { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; }
-.menubar .item.open { background: rgba(255, 255, 255, 0.28); }
-.menubar .dot { width: 9px; height: 9px; border-radius: 50%; }
-.menubar .dot.none { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.85); }
-.menubar .glyph { width: 15px; height: 15px; opacity: 0.9; }
-.menu-shot {
+.teaser-stage {
+  position: relative; height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  font-size: 14px; line-height: 1.3; letter-spacing: 0; color: var(--tz-ink);
+}
+@container teaser (max-width: 1080px) { .teaser-stage { font-size: 13px; } }
+@container teaser (max-width: 440px) { .teaser-stage { font-size: 12px; } }
+@container teaser (max-width: 350px) { .teaser-stage { font-size: 11.5px; } }
+
+/* Menu bar */
+.teaser-menubar {
   position: relative;
-  width: min(352px, calc(100% - 28px));
-  margin: 6px 14px 0 auto;
-  border-radius: 12px;
-  box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25), 0 22px 44px -12px rgba(0, 0, 30, 0.55);
-  transform-origin: 88% 0;
-  animation: drop 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  height: var(--mb-h); padding: 0 14px 0 var(--inset);
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  color: rgba(245, 245, 245, 0.94); font-size: 13px; font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
-@keyframes drop {
-  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
-  to { opacity: 1; transform: none; }
+.tz-apps, .tz-status { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.tz-apps { gap: 18px; overflow: hidden; }
+.tz-apps b { font-weight: 700; }
+.tz-status { gap: 14px; margin-left: auto; }
+.tz-glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5)); }
+.tz-glyph .tz-fill { fill: currentColor; stroke: none; }
+.teaser-item {
+  display: flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.2s;
 }
-@media (prefers-reduced-motion: reduce) { .menu-shot { animation: none; } }
-.desktop .caption {
-  position: absolute; left: 18px; bottom: 12px; right: 18px;
-  color: rgba(255,255,255,0.86); font-size: 13px; margin: 0;
+.teaser[data-menu="open"] .teaser-item { background: rgba(255, 255, 255, 0.3); }
+.teaser-item i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); transition: background-color 0.45s ease; }
+.teaser-item i.tz-hollow { background: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+.teaser-clock { white-space: nowrap; }
+@container teaser (max-width: 760px) { .tz-apps { display: none; } }
+@container teaser (max-width: 380px) { .tz-status { gap: 10px; } .tz-batt { display: none; } }
+
+/* Menu bar entrance: items drop in one after another before the loop starts */
+.tz-mb-i {
+  display: flex;
+  transition: opacity 280ms var(--tz-ease), transform 280ms var(--tz-ease);
+  transition-delay: calc(var(--i, 0) * 60ms + 80ms);
 }
-@media (max-width: 900px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .hero h1 { max-width: 14ch; }
-  .desktop { max-width: 520px; }
+.teaser[data-mode="play"]:not(.tz-entered) .tz-mb-i { opacity: 0; transform: translateY(-0.42em); }
+
+/* Area below the menu bar: the popover and an invisible copy of its tallest state, stacked in
+   one grid cell, so the scene keeps its height whatever the popover shows. */
+.teaser-area { position: relative; display: grid; padding: 7px 18px calc(var(--fade) - 8px); }
+.teaser-pop {
+  grid-area: 1 / 1;
+  justify-self: end; align-self: start;
+  width: min(26.5em, 100%);
+  padding: 0.95em 0.95em 0.7em;
+  background: var(--tz-pop);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 24px 50px -14px rgba(0, 0, 0, 0.75);
+  transform-origin: 45% 0;
+  transition: opacity 0.25s ease, transform 0.42s var(--tz-ease), visibility 0s;
+}
+.teaser[data-menu="closed"] .teaser-pop {
+  opacity: 0; visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.teaser .teaser-pop.tz-sizer { visibility: hidden; opacity: 0; transform: none; }
+/* Its contents fill in after it opens */
+.teaser[data-mode="play"] .teaser-pop > * {
+  transition: opacity 0.3s ease, transform 0.42s var(--tz-ease);
+  transition-delay: calc(var(--k, 0) * 60ms + 90ms);
+}
+.teaser-pop > :nth-child(2) { --k: 1; }
+.teaser-pop > :nth-child(3) { --k: 2; }
+.teaser-pop > :nth-child(4) { --k: 3; }
+.teaser[data-mode="play"][data-menu="closed"] .teaser-pop > * { opacity: 0; transform: translateY(-4px); transition-delay: 0s; transition-duration: 0.15s; }
+
+/* Cards and rows, sized in em so the menu scales with the stage */
+.tz-card { background: var(--tz-card); border-radius: 0.8em; padding: 0.72em 0.8em 0.78em; }
+.tz-card + .tz-card { margin-top: 0.72em; }
+.tz-card > * + *, .tz-jobs-in > * { margin-top: 0.42em; }
+.tz-row { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
+.tz-row > .tz-text { flex: 1; min-width: 0; }
+.tz-head .tz-text { font-weight: 700; font-size: 1.1em; letter-spacing: 0.01em; }
+.tz-dot { flex: none; width: 0.78em; height: 0.78em; border-radius: 50%; background: var(--ok); transition: background-color 0.45s ease; }
+.tz-svc .tz-dot { width: 0.5em; height: 0.5em; margin: 0 0.14em; }
+.tz-dot.tz-none { background: var(--tz-none); }
+.teaser[data-jupiter="down"] .tz-jup { background: var(--down); }
+.tz-word { display: grid; justify-items: end; color: var(--tz-dim); white-space: nowrap; }
+.tz-word > span { grid-area: 1 / 1; transition: opacity 0.35s ease; }
+.tz-word .tz-is-down, .teaser[data-jupiter="down"] .tz-word .tz-is-ok { opacity: 0; }
+.teaser[data-jupiter="down"] .tz-word .tz-is-down { opacity: 1; }
+.tz-i { flex: none; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.tz-head .tz-link { color: var(--tz-link); width: 1.15em; height: 1.15em; margin-left: 0.2em; }
+.tz-line .tz-i { margin-left: -0.12em; }
+.tz-sub { display: block; color: var(--tz-dim); font-size: 0.88em; margin-top: 0.1em; }
+
+/* Jobs: they unfold when the refresh button is pressed */
+.tz-jobs {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 0.5s var(--tz-ease), opacity 0.35s ease 0.1s;
+}
+.teaser[data-jobs="on"] .tz-jobs, .teaser .tz-sizer .tz-jobs { grid-template-rows: 1fr; opacity: 1; }
+.tz-jobs-in { overflow: hidden; min-height: 0; }
+.tz-job { display: flex; justify-content: space-between; gap: 1em; font-size: 0.88em; padding-left: 2.05em; }
+.tz-job span:last-child { color: var(--tz-dim); white-space: nowrap; }
+.tz-job.tz-more { color: var(--tz-dim); }
+
+/* Footer */
+.tz-foot {
+  display: flex; align-items: center; gap: 0.9em;
+  margin-top: 0.85em; padding-top: 0.6em; border-top: 1px solid var(--tz-rule);
+  color: var(--tz-dim);
+}
+.tz-updated { flex: 1; display: grid; font-size: 0.9em; }
+.tz-updated > span { grid-area: 1 / 1; transition: opacity 0.3s ease; }
+.tz-updated .tz-new, .teaser[data-updated="new"] .tz-updated .tz-old { opacity: 0; }
+.teaser[data-updated="new"] .tz-updated .tz-new { opacity: 1; }
+.tz-foot .tz-i { width: 1.3em; height: 1.3em; color: rgba(235, 235, 245, 0.78); stroke-width: 1.2; }
+
+/* Notification banner */
+.teaser-banner {
+  position: absolute; top: 7px; right: 18px; z-index: 2;
+  display: flex; align-items: center; gap: 0.75em;
+  width: min(22em, calc(100% - 36px));
+  padding: 0.8em 0.9em;
+  background: rgba(48, 48, 52, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-radius: 1.1em;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 14px 34px -10px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transform: translateX(calc(100% + 28px));
+  transition: transform 0.45s ease-in, opacity 0.3s ease 0.15s;
+}
+.teaser[data-banner="on"] .teaser-banner {
+  opacity: 1; transform: none;
+  transition: transform 0.6s var(--tz-ease), opacity 0.2s ease;
+}
+.teaser-banner svg { flex: none; width: 2.6em; height: 2.6em; }
+.tz-note { flex: 1; min-width: 0; }
+.tz-note-top { display: flex; justify-content: space-between; gap: 0.6em; }
+.tz-note b { font-weight: 650; }
+.tz-note small { color: var(--tz-dim); font-size: 0.85em; }
+.tz-note p { margin: 0.1em 0 0; color: rgba(235, 235, 245, 0.78); }
+
+/* Pointer */
+.teaser-pointer {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  width: 15px; height: 22px;
+  transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+.teaser-pointer svg { width: 100%; height: 100%; transform-origin: 1px 1px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5)); }
+.teaser-pointer.tz-click svg { animation: tz-click 0.28s ease; }
+@keyframes tz-click { 40% { transform: scale(0.82); } }
+
+/* Caption and pause button, under the copy */
+.teaser-bar {
+  grid-row: 2; grid-column: 1; z-index: 2;
+  align-self: start; justify-self: start;
+  display: flex; align-items: center; gap: 12px;
+  margin: 44px 24px calc(var(--fade) + 8px) var(--inset);
+}
+.teaser-caption {
+  margin: 0; color: #a1a1aa; font-size: 14px; font-weight: 500;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+}
+.teaser-caption.tz-out { opacity: 0; transform: translateY(3px); }
+.teaser-toggle {
+  order: -1; flex: none; display: grid; place-items: center;
+  width: 30px; height: 30px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); color: #f4f4f5; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition: transform 160ms var(--ease), background-color 160ms;
+}
+.teaser-toggle:hover { background: rgba(255, 255, 255, 0.16); }
+.teaser-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 50%; }
+.teaser-toggle svg { width: 12px; height: 12px; fill: currentColor; }
+.teaser-toggle .tz-play, .teaser-toggle[data-paused] .tz-pause { display: none; }
+.teaser-toggle[data-paused] .tz-play { display: block; }
+.teaser-toggle[hidden] { display: none; }
+
+/* Static frame: no pointer, no caption */
+.teaser[data-mode="static"] .teaser-pointer, .teaser[data-mode="static"] .teaser-bar { display: none; }
+.teaser.tz-instant *, .teaser.tz-instant *::before { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .teaser *, .teaser *::before { transition: none !important; animation: none !important; }
+  .js .hero-copy > * { animation: none; }
+}
+
+/* Narrower screens: the copy first, then the caption, then the menu bar and the menu */
+@media (max-width: 1023px) {
+  .mac { --fade: 72px; border-radius: 28px; }
+  .teaser { grid-template-rows: auto auto auto; border-radius: 19px; }
+  .hero-copy { max-width: none; padding: 52px 20px 0 var(--inset); }
+  .hero-copy h1 { max-width: 13ch; }
+  .teaser-bar { grid-row: 2; margin: 32px 16px 28px var(--inset); }
+  .teaser-scene { grid-row: 3; }
+  .teaser-menubar { padding-left: var(--inset); border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .teaser-area { padding-left: var(--inset); padding-right: 14px; }
+  .teaser-banner { right: 14px; width: min(22em, calc(100% - var(--inset) - 14px)); }
+}
+@media (max-width: 600px) {
+  .mac { --bezel: 8px; border-radius: 22px; }
+  .teaser { border-radius: 15px; }
+  .hero-copy { padding-top: 40px; padding-right: 16px; }
+  .teaser-menubar { padding-right: 10px; }
+  .teaser-area { padding-right: 8px; }
+  .teaser-banner { right: 8px; width: min(22em, calc(100% - var(--inset) - 8px)); }
+}
+
+/* Scroll reveals: hidden only once the script runs, never with reduced motion */
+.js .rv { opacity: 0; transform: translateY(12px); }
+.js .rv.in {
+  opacity: 1; transform: none;
+  transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+  transition-delay: var(--rv-d, 0ms);
+}
+@media (prefers-reduced-motion: reduce), print {
+  .js .rv { opacity: 1; transform: none; transition: none; }
 }
 
 /* Features */
-.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; margin: 48px 0 0; padding: 0; list-style: none; }
-.features li { border-top: 2px solid var(--ink); padding-top: 18px; }
-.features p { margin: 8px 0 0; color: var(--muted); }
-.features .ico { width: 26px; height: 26px; color: var(--teal); margin-bottom: 14px; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 64px 0 0; padding: 0; list-style: none; }
+.features li { border-top: 1px solid var(--line); padding: 24px 0 36px; }
+.features p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.features .ico { width: 22px; height: 22px; color: var(--accent); margin-bottom: 18px; }
 @media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .features { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 600px) { .features { grid-template-columns: minmax(0, 1fr); } .features li { padding-bottom: 28px; } }
 
 /* Split rows (screenshot + text) */
-.split { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; align-items: start; }
-.split .shot {
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgba(15, 26, 43, 0.35);
+.split { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 80px; align-items: center; }
+.split h2 { max-width: 14ch; }
+.shot-stage {
+  position: relative; margin: 0;
+  padding: 46px 40px 40px;
+  border-radius: 24px;
+  background: var(--shot-wall);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
-.split figure { margin: 0; }
-.split figcaption { color: var(--muted); font-size: 14px; margin-top: 12px; }
-.rules { list-style: none; padding: 0; margin: 28px 0 0; }
-.rules li { position: relative; padding: 12px 0 12px 30px; border-top: 1px solid var(--line); }
+.shot-bar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; justify-content: flex-end; align-items: center;
+  height: 26px; padding: 0 14px;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+@media (prefers-color-scheme: dark) { .shot-bar { background: rgba(0, 0, 0, 0.25); } }
+.shot-item { display: flex; gap: 4px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); }
+@media (prefers-color-scheme: dark) { .shot-item { background: rgba(255, 255, 255, 0.22); } }
+.shot-item i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.split .shot {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 30px 60px -24px rgba(10, 20, 40, 0.55);
+}
+.rules { list-style: none; padding: 0; margin: 36px 0 0; }
+.rules li { position: relative; padding: 14px 0 14px 26px; border-top: 1px solid var(--line); }
 .rules li:last-child { border-bottom: 1px solid var(--line); }
 .rules li::before {
-  content: ""; position: absolute; left: 4px; top: 21px;
-  width: 9px; height: 9px; border-radius: 50%; background: var(--teal);
+  content: ""; position: absolute; left: 2px; top: 23px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
 }
-.note { color: var(--muted); font-size: 15.5px; margin: 20px 0 0; max-width: 62ch; }
-@media (max-width: 820px) {
-  .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .split figure { max-width: 340px; }
+@media (max-width: 860px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .split figure { max-width: 380px; }
 }
+@media (max-width: 420px) { .shot-stage { padding: 42px 24px 24px; } }
 
 /* Menu bar item */
-.styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding: 0; list-style: none; }
+.styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 56px 0 0; padding: 0; list-style: none; }
 .styles li { min-width: 0; }
 .strip {
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
-  height: 46px; padding: 0 16px; border-radius: 12px;
-  background: var(--wall); color: #fff; font-size: 13.5px; font-weight: 500;
+  height: 52px; padding: 0 18px; border-radius: 14px;
+  background:
+    radial-gradient(90% 140% at 85% 0%, rgba(24, 170, 155, 0.16), transparent 60%),
+    linear-gradient(180deg, #19191c, #0f0f11);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: #fff; font-size: 13.5px; font-weight: 500;
 }
 .strip svg { width: 20px; height: 20px; flex: none; }
 .strip .dots { display: flex; gap: 4px; }
 .strip .dots span { width: 9px; height: 9px; border-radius: 50%; }
-.styles h3 { margin-top: 16px; }
-.styles p { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; }
+.styles h3 { margin-top: 18px; }
+.styles p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 @media (max-width: 820px) { .styles { grid-template-columns: minmax(0, 1fr); } }
 
-.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 40px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 48px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: 14px; color: var(--muted); }
 .legend li { display: flex; align-items: center; gap: 8px; }
-.legend span { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.legend .none { box-shadow: inset 0 0 0 2px var(--muted); }
+.legend span { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.legend .none { box-shadow: inset 0 0 0 1.5px var(--muted); }
 
 /* Sites */
-.sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 40px; margin: 44px 0 0; padding: 0; list-style: none; }
-.sites li { padding: 16px 0 18px; border-top: 1px solid var(--line); min-width: 0; }
-.sites .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.sites h3 { font-size: 1.05rem; }
-.sites .where { color: var(--muted); font-size: 13.5px; text-align: right; }
-.sites .clusters { margin: 4px 0 0; font-weight: 500; }
-.sites .provides { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
-.sites-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; margin-top: 32px; color: var(--muted); font-size: 15.5px; }
-.sites-foot p { margin: 0; }
-@media (max-width: 720px) { .sites-foot { grid-template-columns: minmax(0, 1fr); } }
+.sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 36px; margin: 48px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
+.sites li { padding: 14px 0 16px; border-top: 1px solid var(--line); min-width: 0; }
+.site-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.sites b { color: var(--ink); font-weight: 600; font-size: 15.5px; letter-spacing: -0.015em; }
+.site-where { font-size: 12.5px; }
+.site-top time { margin-left: auto; font-size: 12.5px; white-space: nowrap; }
+.site-clusters { margin: 2px 0 0; }
+.site-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12.5px; }
+.site-checks span:not(.visually-hidden) { padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--ink); font-weight: 500; }
+.sites-foot { margin: 28px 0 0; font-size: 15px; color: var(--muted); }
+.sites-foot a { color: var(--ink); }
+.sites-foot strong { color: var(--ink); font-weight: 600; }
+.sites-foot-2 { margin-top: 8px; }
+.pledges { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; max-width: 64ch; color: var(--muted); font-size: 1.06rem; }
+.sites-note { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); }
+.pill { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
 /* Terminal and code */
 .term {
   background: var(--term-bg); color: var(--term-ink);
-  border-radius: 14px; overflow: hidden;
-  box-shadow: var(--term-edge), 0 24px 48px -28px rgba(0, 0, 0, 0.6);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--term-edge), 0 30px 60px -34px rgba(0, 0, 0, 0.55);
 }
-.term-bar { display: flex; gap: 7px; padding: 12px 14px; }
-.term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #2b3a52; }
-.term pre { margin: 0; padding: 4px 20px 20px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.term-bar { display: flex; gap: 7px; padding: 13px 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #2c2c30; }
+.term pre { margin: 0; padding: 16px 22px 22px; overflow-x: auto; font-size: 13.5px; line-height: 1.65; }
 .term .p { color: var(--term-accent); user-select: none; }
 .term .dim { color: var(--term-dim); }
-.cli { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; margin-top: 48px; align-items: start; }
+.cursor {
+  display: inline-block; width: 0.6em; height: 1.15em; margin-bottom: -0.2em;
+  background: rgba(244, 244, 245, 0.6);
+  animation: blink 1.1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.cli { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; margin-top: 56px; align-items: start; }
 .cli h3 { margin-bottom: 8px; }
 .cli p { margin: 0 0 16px; color: var(--muted); }
-@media (max-width: 900px) { .cli { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+.cli .aside { margin: 22px 0 0; font-size: 15px; }
+@media (max-width: 900px) { .cli { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
 
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-weight: 600; color: var(--muted); font-size: 13.5px; }
+th, td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 13px; }
 td:first-child { width: 4.5em; font-family: var(--mono); font-weight: 600; }
-.exit-ok { color: var(--teal); }
+.exit-ok { color: var(--accent); }
 
 .cmd {
   display: flex; align-items: stretch;
   background: var(--term-bg); color: var(--term-ink);
   border-radius: 12px; overflow: hidden; margin: 10px 0 0;
-  box-shadow: var(--term-edge);
+  box-shadow: inset 0 0 0 1px var(--term-edge);
 }
-.cmd pre { flex: 1; min-width: 0; margin: 0; padding: 13px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+.cmd pre { flex: 1; min-width: 0; margin: 0; padding: 13px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
 .cmd pre::before { content: "$ "; color: var(--term-accent); user-select: none; }
 .copy {
   flex: none; min-width: 74px;
-  border: 0; border-left: 1px solid #22314a;
+  border: 0; border-left: 1px solid rgba(255, 255, 255, 0.09);
   background: transparent; color: var(--term-ink);
-  font: 600 13px var(--text); cursor: pointer; padding: 0 14px;
+  font: 600 13px var(--text); letter-spacing: -0.01em; cursor: pointer; padding: 0 14px;
+  transition: transform 160ms var(--ease), background-color 160ms, color 160ms;
 }
-.copy:hover { background: #16233a; }
-.copy:focus-visible { outline-offset: -3px; }
+.copy:hover { background: rgba(255, 255, 255, 0.07); }
+.copy:focus-visible { outline-color: #9db0ff; outline-offset: -3px; }
 .copy[data-done] { color: var(--term-accent); }
 
 /* Polite by design */
-.polite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 48px; }
-.polite h3 { display: flex; align-items: center; gap: 10px; }
-.polite h3 svg { width: 22px; height: 22px; color: var(--teal); }
-.polite .rules { margin-top: 16px; }
-.promise { margin: 48px 0 0; font-family: var(--display); font-weight: 700; font-size: clamp(1.3rem, 2.6vw, 1.7rem); letter-spacing: -0.01em; max-width: 34ch; line-height: 1.3; }
-@media (max-width: 820px) { .polite { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 36px; margin: 56px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
+.facts li { border-top: 1px solid var(--line); padding-top: 22px; min-width: 0; }
+.facts strong { display: block; color: var(--ink); font-size: 2rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.05em; margin-bottom: 10px; }
+.promise { margin: 72px 0 0; font-weight: 600; font-size: clamp(1.5rem, 2.4vw + 0.6rem, 2.3rem); letter-spacing: -0.045em; max-width: 26ch; line-height: 1.1; }
+@media (max-width: 900px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
 
 /* Install */
-.steps { list-style: none; counter-reset: step; padding: 0; margin: 44px 0 0; max-width: 760px; }
-.steps > li { counter-increment: step; position: relative; padding: 0 0 32px 52px; }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 56px 0 0; max-width: 760px; }
+.steps > li { counter-increment: step; position: relative; padding: 0 0 28px 52px; }
 .steps > li::before {
   content: counter(step);
-  position: absolute; left: 0; top: -2px;
-  width: 32px; height: 32px; border-radius: 10px;
+  position: absolute; left: 0; top: -1px;
+  width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--chip); color: var(--ink);
-  font: 700 15px var(--display);
+  background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 600 14px var(--text);
 }
 .steps > li:not(:last-child)::after {
-  content: ""; position: absolute; left: 15.5px; top: 38px; bottom: 8px; width: 1px; background: var(--line);
+  content: ""; position: absolute; left: 14.5px; top: 36px; bottom: 8px; width: 1px; background: var(--line);
 }
 .steps p { margin: 0; }
 .after { max-width: 760px; margin-top: 8px; }
 .after p { margin: 0 0 14px; color: var(--muted); }
-details { margin-top: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
-summary { cursor: pointer; font-weight: 600; }
+details { margin-top: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; }
+summary { cursor: pointer; font-weight: 600; letter-spacing: -0.015em; }
 details[open] summary { margin-bottom: 12px; }
 details p { color: var(--muted); margin: 14px 0 0; }
-
-/* Roadmap */
-.roadmap { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
-.roadmap li { border-left: 2px dashed var(--line); padding-left: 18px; }
-.roadmap p { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; }
-@media (max-width: 820px) { .roadmap { grid-template-columns: minmax(0, 1fr); } }
+.after .next { margin: 28px 0 0; }
+.next strong { color: var(--ink); font-weight: 600; }
 
 /* Footer */
-.site-foot { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 15px; }
+.site-foot { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
 .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
-.site-foot .brand { font-size: 16px; }
+.site-foot .brand { font-size: 15px; gap: 10px; letter-spacing: -0.02em; }
 .site-foot .brand img { width: 24px; height: 24px; }
 .site-foot ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 0; padding: 0; }
 .site-foot a { color: var(--muted); }
@@ -334,8 +651,8 @@ details p { color: var(--muted); margin: 14px 0 0; }
 
 @media (max-width: 420px) {
   :root { --gutter: 16px; }
-  body { font-size: 16px; }
-  .btn { flex: 1 1 auto; justify-content: center; }
+  body { font-size: 15.5px; }
+  .ctas .btn { flex: 1 1 auto; }
   .term pre, .cmd pre { font-size: 12.5px; }
   .steps > li { padding-left: 44px; }
 }
@@ -347,14 +664,11 @@ details p { color: var(--muted); margin: 14px 0 0; }
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="./" aria-label="HPCBar home">
-      <img src="icon.svg" alt="" width="30" height="30">
+      <img src="icon.svg" alt="" width="56" height="56">
       HPCBar
     </a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#sites">Sites</a></li>
-        <li><a href="#command-line">Command line</a></li>
-        <li><a href="#privacy">Privacy</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="https://github.com/laitifranz/hpcbar">GitHub</a></li>
       </ul>
@@ -365,32 +679,129 @@ details p { color: var(--muted); margin: 14px 0 0; }
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div>
-      <h1 id="hero-title">Is the cluster up? Look at the menu bar.</h1>
-      <p class="lede">HPCBar is a small Mac app that shows the health, scheduled maintenance and announcements of your HPC clusters from each site’s public status feed. If you want, it also lists your Slurm jobs and when your SSH certificate expires.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="#install">Build from source</a>
-        <a class="btn btn-secondary" href="https://github.com/laitifranz/hpcbar">
-          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          View on GitHub
-        </a>
+  <div class="mac">
+    <div class="teaser" data-mode="static" data-menu="open" data-jobs="on" data-jupiter="down" data-banner="off" data-updated="new">
+      <div class="hero-copy">
+        <h1 id="hero-title"><span>Is the cluster up?</span> <span>Look at the menu bar.</span></h1>
+        <p class="lede">Health, maintenance and announcements for your HPC clusters, where available, in the macOS menu bar.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#install">Build from source</a>
+          <a class="btn btn-secondary" href="https://github.com/laitifranz/hpcbar">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            View on GitHub
+          </a>
+          <a class="hero-link" href="#sites">See supported clusters <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="fineprint">Free, MIT licensed. Apple Silicon, macOS 14 or later.<br><a class="soon" href="#roadmap">Coming next: <code>brew install</code></a></p>
       </div>
-      <p class="fineprint">Free and open source under the MIT License. Needs a Mac with Apple Silicon and macOS 14 or later.</p>
-    </div>
 
-    <div class="desktop">
-      <div class="menubar" aria-hidden="true">
-        <span class="item open" title="HPCBar, one dot per cluster">
-          <span class="dot" style="background: var(--down)"></span>
-          <span class="dot none"></span>
-          <span class="dot none"></span>
-          <span class="dot" style="background: var(--ok)"></span>
-        </span>
-        <span>Mon 30 Nov&nbsp;&nbsp;09:41</span>
+      <div class="teaser-scene" role="img" aria-label="Animation of HPCBar on a Mac. The menu bar shows one dot per cluster. Clicking it opens a menu with JUPITER, Arrhenius and LUMI: service health, a planned maintenance, an announcement, then the user’s Slurm jobs and when their SSH certificate expires. When JUPITER becomes unavailable its dot turns red and a notification appears; it turns green again when the cluster recovers.">
+        <div class="teaser-stage" aria-hidden="true">
+          <div class="teaser-menubar">
+            <div class="tz-apps">
+              <span class="tz-mb-i" style="--i:0"><b>Terminal</b></span>
+              <span class="tz-mb-i" style="--i:1">Shell</span>
+              <span class="tz-mb-i" style="--i:2">Edit</span>
+              <span class="tz-mb-i" style="--i:3">View</span>
+              <span class="tz-mb-i" style="--i:4">Window</span>
+              <span class="tz-mb-i" style="--i:5">Help</span>
+            </div>
+            <div class="tz-status">
+              <span class="tz-mb-i" style="--i:1"><span class="teaser-item"><i class="tz-jup"></i><i class="tz-hollow"></i><i></i></span></span>
+              <span class="tz-mb-i tz-batt" style="--i:2"><svg class="tz-glyph" viewBox="0 0 22 16" style="width:22px"><rect x="1.5" y="3.5" width="16.5" height="9" rx="2.6"/><rect class="tz-fill" x="3.4" y="5.4" width="10.4" height="5.2" rx="1.2"/><path d="M20.2 6.6v2.8"/></svg></span>
+              <span class="tz-mb-i" style="--i:3"><svg class="tz-glyph" viewBox="0 0 16 16"><path d="M1.6 6.1a9.2 9.2 0 0 1 12.8 0"/><path d="M3.9 8.5a5.9 5.9 0 0 1 8.2 0"/><path d="M6.2 10.9a2.6 2.6 0 0 1 3.6 0"/><circle class="tz-fill" cx="8" cy="13.1" r="1"/></svg></span>
+              <span class="tz-mb-i" style="--i:4"><svg class="tz-glyph" viewBox="0 0 16 16"><circle cx="6.9" cy="6.9" r="4.4"/><path d="M10.2 10.2l3.6 3.6"/></svg></span>
+              <span class="tz-mb-i" style="--i:5"><svg class="tz-glyph" viewBox="0 0 16 16"><rect x="1.8" y="2.6" width="12.4" height="4.6" rx="2.3"/><circle class="tz-fill" cx="11.9" cy="4.9" r="1.3"/><rect x="1.8" y="8.8" width="12.4" height="4.6" rx="2.3"/><circle class="tz-fill" cx="4.1" cy="11.1" r="1.3"/></svg></span>
+              <span class="tz-mb-i" style="--i:6"><span class="teaser-clock">Mon 30 Nov&nbsp;&nbsp;09:41</span></span>
+            </div>
+          </div>
+
+          <div class="teaser-area">
+            <div class="teaser-pop">
+              <div class="tz-card">
+                <div class="tz-row tz-head">
+                  <span class="tz-dot tz-jup"></span><span class="tz-text">JUPITER</span>
+                  <span class="tz-word"><span class="tz-is-ok">Operational</span><span class="tz-is-down">Unavailable</span></span>
+                  <svg class="tz-i tz-link" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.6"/><path d="M6 10l4.2-4.2M6.8 5.8h3.4v3.4"/></svg>
+                </div>
+                <div class="tz-row tz-svc">
+                  <span class="tz-dot tz-jup"></span><span class="tz-text">JUPITER Booster</span>
+                  <span class="tz-word"><span class="tz-is-ok">Operational</span><span class="tz-is-down">Unavailable</span></span>
+                </div>
+                <div class="tz-row tz-svc">
+                  <span class="tz-dot tz-jup"></span><span class="tz-text">JUPITER Cluster</span>
+                  <span class="tz-word"><span class="tz-is-ok">Operational</span><span class="tz-is-down">Unavailable</span></span>
+                </div>
+                <div class="tz-row tz-line">
+                  <svg class="tz-i" viewBox="0 0 16 16"><path d="M11 1.7a3 3 0 0 0-2.9 4L2.5 11.3a1.2 1.2 0 0 0 1.7 1.7l5.6-5.6a3 3 0 0 0 4-2.9l-1.7 1-1.5-.4-.4-1.5z"/><path d="M2.2 2.8l.6-.6 2.4 1.3.3 1.2 2.3 2.3M9.4 9.1l-.8.8 3.5 3.5a1.1 1.1 0 0 0 1.6 0l.1-.1a1.1 1.1 0 0 0 0-1.6l-3.5-3.5z"/></svg>
+                  <span class="tz-text">Maintenance Mon, 7 Dec at 09:00 · in 6 days</span>
+                </div>
+                <div class="tz-jobs">
+                  <div class="tz-jobs-in">
+                    <div class="tz-row tz-line">
+                      <svg class="tz-i" viewBox="0 0 16 16"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 8l5.8 2.9L13.8 8"/><path d="M2.2 10.9L8 13.8l5.8-2.9"/></svg>
+                      <span class="tz-text">2 running, 4 pending · just now</span>
+                    </div>
+                    <div class="tz-job"><span>eval</span><span>ends in 42 minutes</span></div>
+                    <div class="tz-job"><span>sweep-lr</span><span>Pending (Priority)</span></div>
+                    <div class="tz-job tz-more"><span>and 4 more</span></div>
+                    <div class="tz-row tz-line">
+                      <svg class="tz-i" viewBox="0 0 16 16"><circle cx="8" cy="4.6" r="2.9"/><circle cx="8" cy="4" r="0.7"/><path d="M8 7.5v6.8l-.9.9M8 10.6h1.6M8 12.4h1.2"/></svg>
+                      <span class="tz-text">Certificate expires in 8 hours</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tz-card">
+                <div class="tz-row tz-head">
+                  <span class="tz-dot tz-none"></span><span class="tz-text">Arrhenius</span>
+                  <svg class="tz-i tz-link" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.6"/><path d="M6 10l4.2-4.2M6.8 5.8h3.4v3.4"/></svg>
+                </div>
+                <div class="tz-row tz-line" style="align-items: flex-start">
+                  <svg class="tz-i" viewBox="0 0 16 16"><path d="M2.4 6.3v3.4h2.3l6 3.1V3.2l-6 3.1zM4.7 9.7l1 3.3h1.5M12.8 6.6v2.8"/></svg>
+                  <span class="tz-text">Security maintenance of Arrhenius login nodes<span class="tz-sub">6 days ago</span></span>
+                </div>
+              </div>
+
+              <div class="tz-card">
+                <div class="tz-row tz-head">
+                  <span class="tz-dot"></span><span class="tz-text">LUMI</span>
+                  <span class="tz-word"><span>Operational</span></span>
+                  <svg class="tz-i tz-link" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.6"/><path d="M6 10l4.2-4.2M6.8 5.8h3.4v3.4"/></svg>
+                </div>
+                <div class="tz-row tz-svc"><span class="tz-dot"></span><span class="tz-text">Login Nodes</span><span class="tz-word"><span>Operational</span></span></div>
+                <div class="tz-row tz-svc"><span class="tz-dot"></span><span class="tz-text">LUMI-C</span><span class="tz-word"><span>Operational</span></span></div>
+                <div class="tz-row tz-svc"><span class="tz-dot"></span><span class="tz-text">LUMI-G</span><span class="tz-word"><span>Operational</span></span></div>
+              </div>
+
+              <div class="tz-foot">
+                <span class="tz-updated"><span class="tz-old">Updated 5 minutes ago</span><span class="tz-new">Updated just now</span></span>
+                <svg class="tz-i tz-refresh" viewBox="0 0 16 16"><path d="M13 8.4A5 5 0 1 1 11.3 4.3"/><path d="M11.8 1.6l-.2 2.9-2.9-.2"/></svg>
+                <svg class="tz-i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><circle cx="5.2" cy="8" r="0.45" fill="currentColor"/><circle cx="8" cy="8" r="0.45" fill="currentColor"/><circle cx="10.8" cy="8" r="0.45" fill="currentColor"/></svg>
+              </div>
+            </div>
+
+            <div class="teaser-banner">
+              <svg viewBox="0 0 32 32"><defs><linearGradient id="tz-icon-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c8b0"/><stop offset="1" stop-color="#2546d8"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="6.5" fill="url(#tz-icon-fill)"/><g fill="none" stroke="#fff" stroke-width="1.1"><rect x="8.6" y="8.2" width="14.8" height="4.3" rx="1.3"/><rect x="8.6" y="14.3" width="14.8" height="4.3" rx="1.3"/><rect x="8.6" y="20.4" width="14.8" height="4.3" rx="1.3"/></g><g fill="#fff"><circle cx="20.9" cy="10.35" r=".8"/><circle cx="20.9" cy="16.45" r=".8"/><circle cx="20.9" cy="22.55" r=".8"/></g></svg>
+              <div class="tz-note">
+                <div class="tz-note-top"><b>JUPITER: Unavailable</b><small>now</small></div>
+                <p>JUPITER Booster, JUPITER Cluster</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="teaser-pointer"><svg viewBox="0 0 15 22"><path d="M1 1v16.2l4-3.8 2.7 6.3 2.5-1.1-2.6-6.1h5.6z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+        </div>
       </div>
-      <img class="menu-shot" src="screenshots/menu.png" width="680" height="958"
-        alt="The HPCBar menu: JUPITER unavailable with maintenance planned, an announcement for Arrhenius, maintenance for Leonardo, and LUMI operational">
+
+      <div class="teaser-bar">
+        <p class="teaser-caption" aria-hidden="true">One dot per cluster</p>
+        <button class="teaser-toggle" type="button" aria-label="Pause the animation" hidden>
+          <svg class="tz-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2" width="3" height="10" rx="1"/><rect x="8" y="2" width="3" height="10" rx="1"/></svg>
+          <svg class="tz-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -398,37 +809,36 @@ details p { color: var(--muted); margin: 14px 0 0; }
 <section id="features" aria-labelledby="features-title">
   <div class="wrap">
     <h2 id="features-title">Everything you would check before submitting</h2>
-    <p class="lede">One click shows each cluster you use as a card. Nothing to log in to, no account to make.</p>
     <ul class="features">
       <li>
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="2"/><rect x="3.5" y="14" width="17" height="6" rx="2"/><circle cx="16.5" cy="7" r="1" fill="currentColor"/><circle cx="16.5" cy="17" r="1" fill="currentColor"/></svg>
         <h3>Health, maintenance, announcements</h3>
-        <p>Read from each site’s public status feed. Seventeen sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF and TACC.</p>
+        <p>From each site’s public status feed. <a href="#sites">17 sites</a> built in.</p>
       </li>
       <li>
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         <h3>Your Slurm jobs</h3>
-        <p>Optional. Running and pending jobs, read over SSH with one <code>squeue --me</code> per cluster when you open the menu.</p>
+        <p>Optional. Running and pending jobs, over SSH.</p>
       </li>
       <li>
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>
         <h3>SSH certificate expiry</h3>
-        <p>See how long your certificate has left, so a login does not surprise you in the middle of the day. Read locally with <code>ssh-keygen -L</code>.</p>
+        <p>How long your certificate has left. Read locally.</p>
       </li>
       <li>
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
         <h3>Notifications</h3>
-        <p>For incidents, recovery, new maintenance, announcements and expiring certificates. Off until you switch them on, with a switch per kind of event and per cluster.</p>
+        <p>Incidents, recovery, maintenance, expiring certificates. Off by default.</p>
       </li>
       <li>
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>
         <h3>A command for scripts</h3>
-        <p><code>hpcbar</code> lets a submission script or a coding agent ask whether the cluster is up and whether maintenance is near before launching work.</p>
+        <p><code>hpcbar</code> tells a script or agent if it is safe to submit.</p>
       </li>
       <li>
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="5" rx="1.5"/><circle cx="14" cy="7.5" r="0.9" fill="currentColor"/><circle cx="17" cy="7.5" r="0.9" fill="currentColor"/><path d="M13 10v8.5a1 1 0 0 0 1 1h5.5a1 1 0 0 0 1-1V10"/></svg>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><circle cx="7.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.5" cy="12" r="1.3"/></svg>
         <h3>A menu bar item you choose</h3>
-        <p>One coloured icon, an icon that changes shape, or a dot per cluster, with optional text such as job counts or certificate time left.</p>
+        <p>One icon, a shape-changing icon, or a dot per cluster.</p>
       </li>
     </ul>
   </div>
@@ -436,22 +846,19 @@ details p { color: var(--muted); margin: 14px 0 0; }
 
 <section id="jobs" aria-labelledby="jobs-title">
   <div class="wrap split">
-    <figure>
+    <figure class="shot-stage">
+      <div class="shot-bar" aria-hidden="true"><span class="shot-item"><i style="background: var(--down)"></i><i style="background: var(--maint)"></i><i></i></span></div>
       <img class="shot" src="screenshots/menu-jobs.png" width="680" height="1270" loading="lazy"
         alt="The HPCBar menu with Slurm jobs and SSH certificate expiry on each cluster's card">
-      <figcaption>With an SSH host, each card lists your jobs and when the certificate expires.</figcaption>
     </figure>
     <div>
       <h2 id="jobs-title">Your jobs, only when you ask</h2>
-      <p class="lede">Give a cluster an SSH host, an alias from <code>~/.ssh/config</code>, and its card also lists your running and pending Slurm jobs. This is the only part of HPCBar that touches a cluster, so it is strict.</p>
+      <p class="lede">Set an SSH host from <code>~/.ssh/config</code> and each card lists your Slurm jobs.</p>
       <ul class="rules">
-        <li>One command, <code>squeue --me</code>, in one connection per cluster.</li>
-        <li>Only when you open the menu or press refresh, never in the background.</li>
-        <li>By default at most every 10 minutes per cluster, with back-off after errors.</li>
-        <li>By default only while the certificate has more than 2&nbsp;h 15&nbsp;min left, so a connection made by HPCBar never causes a sign-in.</li>
-        <li><code>ssh</code> runs with <code>BatchMode</code>, so it fails instead of prompting.</li>
+        <li>Runs only <code>squeue --me</code>.</li>
+        <li>Only when you open the menu or refresh, never in the background.</li>
+        <li>Never causes a sign-in prompt.</li>
       </ul>
-      <p class="note">The limits are yours to change in <span class="ui">Settings → Jobs</span>. The certificate can be a <code>-cert.pub</code> file or one held by the SSH agent.</p>
     </div>
   </div>
 </section>
@@ -459,7 +866,7 @@ details p { color: var(--muted); margin: 14px 0 0; }
 <section id="menu-bar" aria-labelledby="menubar-title">
   <div class="wrap">
     <h2 id="menubar-title">Three ways to sit in the menu bar</h2>
-    <p class="lede">Pick a style in <span class="ui">Settings → Menu Bar</span> and see a preview as you change it. Text can go beside the icon: clusters with a problem, certificate time left, job counts, or your own text with tokens.</p>
+    <p class="lede">Optional text beside it: problems, certificate time left, job counts.</p>
     <ul class="styles">
       <li>
         <div class="strip" aria-hidden="true">
@@ -467,7 +874,7 @@ details p { color: var(--muted); margin: 14px 0 0; }
           <span>1</span>
         </div>
         <h3>One icon for all clusters</h3>
-        <p>The default: two stacked units, coloured by the most important thing across your clusters when <span class="ui">Show status with color</span> is on.</p>
+        <p>The default. Optionally coloured by the worst status.</p>
       </li>
       <li>
         <div class="strip" aria-hidden="true">
@@ -475,7 +882,7 @@ details p { color: var(--muted); margin: 14px 0 0; }
           <span>3R 2PD</span>
         </div>
         <h3>One icon that changes shape</h3>
-        <p>A cross when a cluster is unavailable, a warning triangle for an incident, a wrench during maintenance, a pause symbol while paused.</p>
+        <p>Cross, warning triangle, wrench or pause.</p>
       </li>
       <li>
         <div class="strip" aria-hidden="true">
@@ -488,7 +895,7 @@ details p { color: var(--muted); margin: 14px 0 0; }
           <span>1h 40m</span>
         </div>
         <h3>One dot per cluster</h3>
-        <p>In menu order, for the first eight clusters.</p>
+        <p>In menu order, up to eight.</p>
       </li>
     </ul>
     <ul class="legend" aria-label="What the colours mean">
@@ -505,55 +912,57 @@ details p { color: var(--muted); margin: 14px 0 0; }
 <section id="sites" aria-labelledby="sites-title">
   <div class="wrap">
     <h2 id="sites-title">Seventeen sites, ready to tick</h2>
-    <p class="lede">In <span class="ui">Settings → Clusters</span>, the + button lists every cluster HPCBar knows, grouped by site and searchable by name, site or country. Tick the ones you use, with nothing to type.</p>
+    <p class="lede">Tick your clusters in <span class="ui">Settings → Clusters</span>. Nothing to type.</p>
+    <p class="sites-note">Each row shows what the site’s feed offers and when it was last verified.</p>
     <ul class="sites">
-      <li><div class="head"><h3>ACCESS</h3><span class="where">United States</span></div><p class="clusters">Anvil, Bridges-2, Delta, Expanse, Jetstream2, Ookami</p><p class="provides">Current outages</p></li>
-      <li><div class="head"><h3>Alliance Canada</h3><span class="where">Canada</span></div><p class="clusters">Fir, Killarney, Narval, Nibi, Rorqual, tamIA, Trillium, Vulcan</p><p class="provides">Incidents from the last 14 days</p></li>
-      <li><div class="head"><h3>CHTC</h3><span class="where">UW–Madison, United States</span></div><p class="clusters">CHTC HTC, CHTC HPC, Tiger</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>CINECA</h3><span class="where">Italy</span></div><p class="clusters">Leonardo, Pitagora, Galileo100</p><p class="provides">Scheduled maintenance</p></li>
-      <li><div class="head"><h3>CSCS</h3><span class="where">Switzerland</span></div><p class="clusters">Daint, Clariden, Säntis, Eiger</p><p class="provides">Incidents, announcements and maintenance</p></li>
-      <li><div class="head"><h3>GWDG</h3><span class="where">Germany</span></div><p class="clusters">Emmy, Grete</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>Harvard FASRC</h3><span class="where">United States</span></div><p class="clusters">Cannon</p><p class="provides">Overall health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>JSC</h3><span class="where">Jülich, Germany</span></div><p class="clusters">JUPITER, JUWELS, JURECA, JUSUF</p><p class="provides">Per-service health, next maintenance</p></li>
-      <li><div class="head"><h3>LUMI</h3><span class="where">Finland</span></div><p class="clusters">LUMI</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>NAISS</h3><span class="where">Sweden</span></div><p class="clusters">Arrhenius, Dardel</p><p class="provides">Announcements from the last 14 days</p></li>
-      <li><div class="head"><h3>NERSC</h3><span class="where">United States</span></div><p class="clusters">Perlmutter</p><p class="provides">System health, planned outages</p></li>
-      <li><div class="head"><h3>NeSI</h3><span class="where">New Zealand</span></div><p class="clusters">Mahuika</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>OLCF</h3><span class="where">Oak Ridge, United States</span></div><p class="clusters">Frontier</p><p class="provides">System health</p></li>
-      <li><div class="head"><h3>Pawsey</h3><span class="where">Australia</span></div><p class="clusters">Setonix</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>Sigma2 / NRIS</h3><span class="where">Norway</span></div><p class="clusters">Betzy, Saga, Olivia</p><p class="provides">Service health, incidents, maintenance</p></li>
-      <li><div class="head"><h3>TACC</h3><span class="where">United States</span></div><p class="clusters">Stampede3, Vista, Lonestar6</p><p class="provides">System health, maintenance</p></li>
-      <li><div class="head"><h3>UC Davis HPC</h3><span class="where">United States</span></div><p class="clusters">Farm, Hive, Franklin</p><p class="provides">Service health, incidents, maintenance</p></li>
+      <li><div class="site-top"><b>ACCESS</b><span class="site-where">United States</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">Anvil, Bridges-2, Delta, Expanse, Jetstream2, Ookami</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Outages</span></p></li>
+      <li><div class="site-top"><b>Alliance Canada</b><span class="site-where">Canada</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">Fir, Killarney, Narval, Nibi, Rorqual, tamIA, Trillium, Vulcan</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Incidents</span></p></li>
+      <li><div class="site-top"><b>CHTC</b><span class="site-where">UW–Madison, United States</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">CHTC HTC, CHTC HPC, Tiger</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>CINECA</b><span class="site-where">Italy</span><time datetime="2026-11-27">Verified 27 Nov 2026</time></div><p class="site-clusters">Leonardo, Pitagora, Galileo100</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>CSCS</b><span class="site-where">Switzerland</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">Daint, Clariden, Säntis, Eiger</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Incidents</span><span>Announcements</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>GWDG</b><span class="site-where">Germany</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Emmy, Grete</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>Harvard FASRC</b><span class="site-where">United States</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">Cannon</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>JSC</b><span class="site-where">Jülich, Germany</span><time datetime="2026-11-27">Verified 27 Nov 2026</time></div><p class="site-clusters">JUPITER, JUWELS, JURECA, JUSUF</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>LUMI</b><span class="site-where">Finland</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">LUMI</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>NAISS</b><span class="site-where">Sweden</span><time datetime="2026-11-27">Verified 27 Nov 2026</time></div><p class="site-clusters">Arrhenius, Dardel</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Announcements</span></p></li>
+      <li><div class="site-top"><b>NERSC</b><span class="site-where">United States</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Perlmutter</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>NeSI</b><span class="site-where">New Zealand</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Mahuika</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>OLCF</b><span class="site-where">Oak Ridge, United States</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Frontier</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span></p></li>
+      <li><div class="site-top"><b>Pawsey</b><span class="site-where">Australia</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Setonix</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>Sigma2 / NRIS</b><span class="site-where">Norway</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Betzy, Saga, Olivia</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>TACC</b><span class="site-where">United States</span><time datetime="2026-11-29">Verified 29 Nov 2026</time></div><p class="site-clusters">Stampede3, Vista, Lonestar6</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Maintenance</span></p></li>
+      <li><div class="site-top"><b>UC Davis HPC</b><span class="site-where">United States</span><time datetime="2026-11-30">Verified 30 Nov 2026</time></div><p class="site-clusters">Farm, Hive, Franklin</p><p class="site-checks"><span class="visually-hidden">Checks: </span><span>Health</span><span>Incidents</span><span>Maintenance</span></p></li>
     </ul>
-    <div class="sites-foot">
-      <p>Any other machine at one of these sites works as a custom cluster with its own match patterns. A cluster with no site shows only your jobs and certificate.</p>
-      <p>Your site is missing? A site on an already-supported status product is a few lines in one file. Open a “New site” issue or read the <a href="https://github.com/laitifranz/hpcbar/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
-    </div>
+    <p class="sites-foot"><strong>Any other Slurm cluster works too.</strong> Add it as a custom cluster with an SSH host: no status feed, just your jobs and certificate.</p>
+    <p class="sites-foot sites-foot-2">Want its status as well? <a href="https://github.com/laitifranz/hpcbar/issues/new?template=new_site.yml">Request it with a “New site” issue</a>.</p>
   </div>
 </section>
 
 <section id="command-line" aria-labelledby="cli-title">
   <div class="wrap">
     <h2 id="cli-title">Ask before you <code style="background:none;padding:0;font-size:0.9em">sbatch</code></h2>
-    <p class="lede"><code>hpcbar</code> prints what the app last saved. It only reads HPCBar’s files and never contacts a status page or a cluster, so scripts can call it as often as they like.</p>
+    <p class="lede"><code>hpcbar</code> reads what the app saved. Call it as often as you like.</p>
 
-    <div class="term" style="margin-top:40px">
+    <div class="term" style="margin-top:48px">
       <div class="term-bar" aria-hidden="true"><span></span><span></span><span></span></div>
 <pre><span class="p">$ </span>hpcbar status
 <span class="dim">CLUSTER    HEALTH  MAINTENANCE           JOBS                  UPDATED</span>
 Leonardo   -       2026-12-15T07:00:00Z  0 running, 0 pending  7m ago
 JUPITER    down    2026-12-07T08:00:00Z  -                     7m ago
-LUMI       ok      -                     -                     7m ago</pre>
+LUMI       ok      -                     -                     7m ago
+<span aria-hidden="true"><span class="p">$ </span><span class="cursor"></span></span></pre>
     </div>
 
     <div class="cli">
       <div>
         <h3>Check, then submit</h3>
-        <p>Give <code>check</code> the time limit of the job you are about to submit. The answer is the exit code, so the job is submitted only if the cluster is ready.</p>
+        <p>Pass your job’s time limit. Submits only if the cluster is ready.</p>
         <div class="cmd"><pre>hpcbar check LUMI --no-maintenance-within 24h &amp;&amp; sbatch train.sh</pre><button class="copy" type="button" aria-label="Copy the check command">Copy</button></div>
-        <p style="margin-top:28px">The tool is inside the app. Link it into your PATH once:</p>
-        <div class="cmd"><pre>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf /Applications/HPCBar.app/Contents/Helpers/hpcbar /usr/local/bin/hpcbar</pre><button class="copy" type="button" aria-label="Copy the link command">Copy</button></div>
-        <p style="margin-top:28px"><code>hpcbar status LUMI --json</code> gives one cluster, or all of them without a name, as JSON with a <code>version</code> field. To teach a coding agent to use it, give it the <a href="https://github.com/laitifranz/hpcbar/blob/main/.skills/check-cluster-status/SKILL.md">check-cluster-status skill</a>.</p>
+        <details>
+          <summary>Add <code>hpcbar</code> to your PATH</summary>
+          <div class="cmd"><pre>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf /Applications/HPCBar.app/Contents/Helpers/hpcbar /usr/local/bin/hpcbar</pre><button class="copy" type="button" aria-label="Copy the link command">Copy</button></div>
+        </details>
+        <p class="aside">JSON with <code>--json</code>. For coding agents: the <a href="https://github.com/laitifranz/hpcbar/blob/main/.skills/check-cluster-status/SKILL.md">check-cluster-status skill</a>.</p>
       </div>
       <div>
         <h3>Exit codes</h3>
@@ -561,9 +970,9 @@ LUMI       ok      -                     -                     7m ago</pre>
           <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
             <tr><td class="exit-ok">0</td><td>Ready</td></tr>
-            <tr><td>1</td><td>The cluster is degraded or worse</td></tr>
-            <tr><td>2</td><td>Maintenance is running, or starts within the given time</td></tr>
-            <tr><td>3</td><td>Unknown: no such cluster, or the status is out of date (HPCBar not running, or paused)</td></tr>
+            <tr><td>1</td><td>Degraded or worse</td></tr>
+            <tr><td>2</td><td>Maintenance now or within the given time</td></tr>
+            <tr><td>3</td><td>Unknown cluster or stale status</td></tr>
           </tbody>
         </table>
       </div>
@@ -574,29 +983,16 @@ LUMI       ok      -                     -                     7m ago</pre>
 <section id="privacy" aria-labelledby="privacy-title">
   <div class="wrap">
     <h2 id="privacy-title">Polite by design</h2>
-    <p class="lede">Status pages are run by busy people, and login nodes are shared. HPCBar asks for as little as it can and never makes you sign in.</p>
-    <div class="polite">
-      <div>
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5Z"/></svg>Status feeds</h3>
-        <ul class="rules">
-          <li>Each feed is requested at most once per interval: 30 minutes by default, never below 10.</li>
-          <li>Only the sites of the clusters you show are requested.</li>
-          <li>The refresh button is limited to one request per feed every 2 minutes.</li>
-          <li>Consecutive failures double the wait, up to 2 hours.</li>
-          <li>The last result is cached on disk, so relaunching does not trigger new requests.</li>
-        </ul>
-      </div>
-      <div>
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.8"/><circle cx="16" cy="7" r="0.9" fill="currentColor"/><circle cx="16" cy="17" r="0.9" fill="currentColor"/></svg>Your clusters</h3>
-        <ul class="rules">
-          <li>Nothing touches a cluster until you set an SSH host.</li>
-          <li>Jobs are checked only when you open the menu or press refresh.</li>
-          <li>It never causes a sign-in prompt.</li>
-          <li><span class="ui">Pause Updates</span> stops every request, for 1 hour, 8 hours or until you resume.</li>
-          <li>Settings are plain JSON in <code>~/Library/Application Support/HPCBar/</code>.</li>
-        </ul>
-      </div>
-    </div>
+    <ul class="pledges">
+      <li><span class="pill">Public data only</span> Status comes from pages anyone can open, with no login and no account.</li>
+      <li><span class="pill">Read-only</span> It only looks. It never changes anything on a cluster, and on your Mac it writes only its own settings and cache.</li>
+    </ul>
+    <ul class="facts">
+      <li><strong>30 min</strong> between feed requests by default, never below 10</li>
+      <li><strong>No SSH</strong> until you set an SSH host for a cluster</li>
+      <li><strong>Pause</strong> stops every request, for 1 h, 8 h or until you resume</li>
+      <li><strong>Plain JSON</strong> settings, stored on your Mac</li>
+    </ul>
     <p class="promise">No account, no telemetry, no dependencies.</p>
   </div>
 </section>
@@ -604,10 +1000,10 @@ LUMI       ok      -                     -                     7m ago</pre>
 <section id="install" aria-labelledby="install-title">
   <div class="wrap">
     <h2 id="install-title">Build it on your Mac</h2>
-    <p class="lede">There is no download or Homebrew cask yet, so HPCBar is installed by building it from source. It has no dependencies, and a build made on your own Mac opens without any Gatekeeper warning. You need a Mac with Apple Silicon and macOS 14 or later.</p>
+    <p class="lede">No download yet: build it from source. It opens with no Gatekeeper warning.</p>
     <ol class="steps">
       <li>
-        <p>Check that you have Xcode 16 or later, or another Swift 6 toolchain. This must print version 6 or later.</p>
+        <p>Check for Swift 6 or later (Xcode 16).</p>
         <div class="cmd"><pre>swift --version</pre><button class="copy" type="button" aria-label="Copy step 1 command">Copy</button></div>
       </li>
       <li>
@@ -615,16 +1011,16 @@ LUMI       ok      -                     -                     7m ago</pre>
         <div class="cmd"><pre>git clone https://github.com/laitifranz/hpcbar.git &amp;&amp; cd hpcbar</pre><button class="copy" type="button" aria-label="Copy step 2 command">Copy</button></div>
       </li>
       <li>
-        <p>Build the app. This makes a release build, wraps it as <code>build/HPCBar.app</code> with the <code>hpcbar</code> command inside, and signs it for this Mac.</p>
+        <p>Build and sign the app.</p>
         <div class="cmd"><pre>./Scripts/bundle.sh</pre><button class="copy" type="button" aria-label="Copy step 3 command">Copy</button></div>
       </li>
       <li>
-        <p>Copy it to Applications and open it.</p>
+        <p>Install and open.</p>
         <div class="cmd"><pre>cp -R build/HPCBar.app /Applications/ &amp;&amp; open /Applications/HPCBar.app</pre><button class="copy" type="button" aria-label="Copy step 4 command">Copy</button></div>
       </li>
     </ol>
     <div class="after">
-      <p>HPCBar has no Dock icon: it lives in the menu bar. The first time it opens, a welcome window lists three example clusters, JUPITER, Arrhenius and Leonardo. Remove the ones you do not use, and use <span class="ui">Add Clusters…</span> to add your own. Launch at login is on and notifications are off; both can be changed there or in Settings.</p>
+      <p>It lives in the menu bar, with no Dock icon. Remove the example clusters and add yours.</p>
       <details>
         <summary>Updating to a newer version</summary>
         <p>Your clusters and settings are kept. From the folder you cloned, get the latest source and build it:</p>
@@ -632,27 +1028,8 @@ LUMI       ok      -                     -                     7m ago</pre>
         <p>Quit HPCBar with <span class="ui">More → Quit HPCBar</span>, then replace the installed copy and open it:</p>
         <div class="cmd"><pre>rm -rf /Applications/HPCBar.app &amp;&amp; cp -R build/HPCBar.app /Applications/ &amp;&amp; open /Applications/HPCBar.app</pre><button class="copy" type="button" aria-label="Copy the replace command">Copy</button></div>
       </details>
+      <p id="roadmap" class="next"><strong>Coming next:</strong> a Homebrew cask, signed and notarized releases, and <a href="https://github.com/laitifranz/hpcbar/issues/new?template=new_site.yml">more sites</a>.</p>
     </div>
-  </div>
-</section>
-
-<section id="roadmap" aria-labelledby="roadmap-title">
-  <div class="wrap">
-    <h2 id="roadmap-title">Coming next</h2>
-    <ul class="roadmap">
-      <li>
-        <h3>Homebrew</h3>
-        <p>A cask in a tap, so that installing and updating is one command. Until then, build from source.</p>
-      </li>
-      <li>
-        <h3>Signed and notarized releases</h3>
-        <p>The cask needs them: an app downloaded by Homebrew must pass Gatekeeper, and a build signed only on the machine that made it does not.</p>
-      </li>
-      <li>
-        <h3>More sites</h3>
-        <p>If yours is missing, <a href="https://github.com/laitifranz/hpcbar/issues/new?template=new_site.yml">open a “New site” issue</a>.</p>
-      </li>
-    </ul>
   </div>
 </section>
 
@@ -674,6 +1051,37 @@ LUMI       ok      -                     -                     7m ago</pre>
 
 <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
 <script>
+// Scroll reveals. Elements are hidden only by the "js" class set in the head, and are shown
+// when they enter the viewport, staggered within a group.
+(() => {
+  const GROUPS = ".features, .sites, .facts, .steps, .styles, .rules, .cli";
+  const items = [];
+  const mark = (el, i, step) => {
+    el.classList.add("rv");
+    el.style.setProperty("--rv-d", Math.min(i, 8) * step + "ms");
+    items.push(el);
+  };
+  const walk = (box) => {
+    let i = 0;
+    for (const el of box.children) {
+      if (el.matches(GROUPS)) [...el.children].forEach((child, n) => mark(child, n, 60));
+      else if (el.tagName === "DIV" && !el.className) walk(el);
+      else mark(el, i++, 70);
+    }
+  };
+  document.querySelectorAll("main > section:not(.hero) > .wrap").forEach(walk);
+  const show = (el) => el.classList.add("in");
+  if (!("IntersectionObserver" in window)) { items.forEach(show); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      show(entry.target);
+      io.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach((el) => io.observe(el));
+})();
+
 document.querySelectorAll(".copy").forEach(function (button) {
   button.addEventListener("click", function () {
     var text = button.previousElementSibling.textContent;
@@ -705,6 +1113,170 @@ document.querySelectorAll(".copy").forEach(function (button) {
     }
   });
 });
+
+
+(() => {
+  const root = document.querySelector(".teaser");
+  if (!root) return;
+  const stage = root.querySelector(".teaser-stage");
+  const pop = root.querySelector(".teaser-pop");
+  const item = root.querySelector(".teaser-item");
+  const refresh = root.querySelector(".tz-refresh");
+  const pointer = root.querySelector(".teaser-pointer");
+  const caption = root.querySelector(".teaser-caption");
+  const toggle = root.querySelector(".teaser-toggle");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // An invisible copy of the menu in its tallest state reserves the scene's height.
+  const sizer = pop.cloneNode(true);
+  sizer.classList.add("tz-sizer");
+  pop.before(sizer);
+
+  const STATIC = { menu: "open", jobs: "on", jupiter: "down", banner: "off", updated: "new" };
+  const RESET = { menu: "closed", jobs: "off", jupiter: "ok", banner: "off", updated: "old" };
+  const LOOP = 15200;
+  // The menu bar items drop in before the first loop starts.
+  const ENTER = 900;
+  // at: ms from the loop start. point: where the pointer goes. click: press it there.
+  const STEPS = [
+    { at: 0, set: RESET, point: "rest", caption: "One dot per cluster" },
+    { at: 300, point: "item" },
+    { at: 1400, click: true, set: { menu: "open" }, caption: "Health and maintenance" },
+    { at: 3300, point: "refresh" },
+    { at: 4400, click: true, set: { jobs: "on", updated: "new" }, caption: "Your Slurm jobs" },
+    { at: 4600, point: "refresh" }, // follow the button down as the jobs unfold
+    { at: 6900, point: "item" },
+    { at: 7900, click: true, set: { menu: "closed" } },
+    { at: 8400, set: { jupiter: "down", banner: "on" }, caption: "Know when it breaks" },
+    { at: 10500, click: true, set: { menu: "open", banner: "off" } },
+    { at: 11900, set: { jupiter: "ok" }, caption: "And when it’s back" },
+    { at: 13700, click: true, set: { menu: "closed" } },
+    { at: 14100, point: "rest" },
+  ];
+
+  let index = 0, start = 0, elapsed = 0, timer = 0, running = false;
+  let userPaused = false, onScreen = true, target = "rest", captionTimer = 0;
+
+  const setState = (state) => { for (const key in state) root.dataset[key] = state[key]; };
+
+  function pointAt(name) {
+    target = name;
+    const box = stage.getBoundingClientRect();
+    let x = box.width * 0.3, y = box.height * 0.66;
+    const el = name === "item" ? item : name === "refresh" ? refresh : null;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      x = r.left - box.left + r.width * 0.55;
+      y = r.top - box.top + r.height * 0.6;
+    } else {
+      // On a wide screen the copy fills the left: rest just left of the menu instead.
+      const left = sizer.getBoundingClientRect().left - box.left;
+      if (left > box.width * 0.45) { x = left - 64; y = box.height * 0.42; }
+    }
+    pointer.style.transform = `translate(${Math.round(x - 1)}px, ${Math.round(y - 1)}px)`;
+  }
+
+  function click() {
+    pointer.classList.remove("tz-click");
+    void pointer.offsetWidth;
+    pointer.classList.add("tz-click");
+  }
+
+  function setCaption(text) {
+    if (caption.textContent === text) return;
+    clearTimeout(captionTimer);
+    caption.classList.add("tz-out");
+    captionTimer = setTimeout(() => {
+      caption.textContent = text;
+      caption.classList.remove("tz-out");
+    }, 200);
+  }
+
+  function apply(step) {
+    if (step.click) click();
+    if (step.set) setState(step.set);
+    if (step.point) pointAt(step.point);
+    if (step.caption) setCaption(step.caption);
+  }
+
+  function tick() {
+    let t = performance.now() - start;
+    if (t >= LOOP) { start += LOOP * Math.floor(t / LOOP); t = performance.now() - start; index = 0; }
+    while (index < STEPS.length && STEPS[index].at <= t) apply(STEPS[index++]);
+    const next = index < STEPS.length ? STEPS[index].at : LOOP;
+    timer = setTimeout(tick, Math.max(0, next - t));
+  }
+
+  function play() {
+    if (running) return;
+    running = true;
+    start = performance.now() - elapsed;
+    tick();
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    clearTimeout(timer);
+    elapsed = performance.now() - start;
+  }
+
+  function update() {
+    const go = root.dataset.mode === "play" && !userPaused && onScreen && !document.hidden;
+    go ? play() : pause();
+  }
+
+  // Jump to a state with no transitions, e.g. from the static frame to the first step.
+  function instantly(fn) {
+    root.classList.add("tz-instant");
+    fn();
+    void root.offsetWidth;
+    root.classList.remove("tz-instant");
+  }
+
+  function setMode() {
+    pause();
+    if (reduce.matches) {
+      root.dataset.mode = "static";
+      setState(STATIC);
+      toggle.hidden = true;
+      return;
+    }
+    toggle.hidden = false;
+    index = 0;
+    // A negative elapsed time holds the first step back while the menu bar enters.
+    elapsed = -ENTER;
+    instantly(() => {
+      root.classList.remove("tz-entered");
+      root.dataset.mode = "play";
+      setState(RESET);
+      pointAt("rest");
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("tz-entered")));
+    caption.textContent = STEPS[0].caption;
+    update();
+  }
+
+  toggle.addEventListener("click", () => {
+    userPaused = !userPaused;
+    toggle.toggleAttribute("data-paused", userPaused);
+    toggle.setAttribute("aria-label", userPaused ? "Play the animation" : "Pause the animation");
+    update();
+  });
+
+  new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    update();
+  }, { threshold: 0.15 }).observe(root);
+  document.addEventListener("visibilitychange", update);
+  reduce.addEventListener("change", setMode);
+  // Keep the pointer on its target when the scene changes size.
+  new ResizeObserver(() => {
+    if (root.dataset.mode === "play") instantly(() => pointAt(target));
+  }).observe(stage);
+
+  setMode();
+})();
 </script>
 </body>
 </html>
