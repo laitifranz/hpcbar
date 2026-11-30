@@ -13,17 +13,13 @@ struct ClusterList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.menuSpacing) {
             if store.isPaused {
-                PausedBanner(text: Phrases.paused(until: store.preferences.pausedUntil), resume: resume)
+                PausedBanner(text: Phrases.paused(until: store.preferences.pausedUntil), resume: store.resumeNow)
             }
             if let error = store.configError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
-                    .font(.callout)
+                ErrorLabel(error).font(.callout)
             }
             if let error = store.preferencesError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
-                    .font(.callout)
+                ErrorLabel(error).font(.callout)
             }
             if store.visibleClusters.isEmpty {
                 Text(emptyText)
@@ -46,9 +42,5 @@ struct ClusterList: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func resume() {
-        Task { await store.resume() }
     }
 }

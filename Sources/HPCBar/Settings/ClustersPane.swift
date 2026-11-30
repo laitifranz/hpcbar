@@ -66,9 +66,8 @@ struct ClustersPane: View {
             .padding(Metrics.cardPadding)
 
             if let error = store.configError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
+                ErrorLabel(error)
                     .font(.caption)
-                    .foregroundStyle(.red)
                     .padding([.horizontal, .bottom], Metrics.cardPadding)
             }
         }

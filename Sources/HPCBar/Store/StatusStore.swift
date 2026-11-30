@@ -157,6 +157,11 @@ final class StatusStore {
         await refresh(manual: false)
     }
 
+    /// `resume()` for a button, which cannot wait for the refresh.
+    func resumeNow() {
+        Task { await resume() }
+    }
+
     /// Moves the clock forward and ends a pause whose time is up.
     private func tick() {
         now = .now
@@ -270,12 +275,7 @@ final class StatusStore {
         saveCache()
     }
 
-    /// Worst health across all clusters, for the menu bar icon.
-    var overallHealth: Health? {
-        visibleClusters.compactMap { statuses[$0.name]?.health }.max()
-    }
-
-    /// What the menu bar icon shows.
+    /// All shown clusters together: what the menu bar icon and the `{status}` of its text show.
     var menuBarState: MenuBarState {
         MenuBarState.summarize(visibleClusters.compactMap { statuses[$0.name] }, paused: isPaused, now: now)
     }

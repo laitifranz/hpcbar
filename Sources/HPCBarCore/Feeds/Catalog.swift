@@ -129,9 +129,11 @@ public struct Catalog: Sendable {
         }
     }
 
-    /// To support a site whose format already exists, add one entry here. Keep the list sorted
-    /// by name, and save one real response per request as `Fixtures/<id>.json` (or
-    /// `<id>-1.json`, `<id>-2.json`, … for a format with several requests).
+    /// To support a site whose format already exists, add one entry here, at its place by name.
+    /// The list is by name except that GWDG is before CSCS. Its order can show in the app, so
+    /// do not move the sites already here. Save one real response per request as
+    /// `Fixtures/<id>.json`, or `<id>.xml` for an RSS or Atom feed (`<id>-1.json`,
+    /// `<id>-2.json`, … for a format with several requests).
     public static let builtIn = Catalog(sites: [
         Site(
             id: "access", name: "ACCESS", country: "United States", format: ACCESSFormat(),

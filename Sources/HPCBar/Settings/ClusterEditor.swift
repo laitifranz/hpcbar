@@ -40,8 +40,7 @@ struct ClusterEditor: View {
                     }
                 } footer: {
                     Text(siteNote)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .sectionFooter()
                 }
 
                 if let site = store.catalog.site(draft.site) {
@@ -50,8 +49,7 @@ struct ClusterEditor: View {
                             "Match", text: $draft.match, prompt: Text(draft.name.isEmpty ? "Same as name" : draft.name))
                     } footer: {
                         Text("Comma-separated, case-insensitive. \(site.matchHint)")
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .sectionFooter()
                     }
                 }
 
@@ -72,8 +70,7 @@ struct ClusterEditor: View {
                     Text(
                         "A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere."
                     )
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sectionFooter()
                 }
 
                 Section {
@@ -84,8 +81,7 @@ struct ClusterEditor: View {
                     Text(
                         "With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs."
                     )
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sectionFooter()
                 }
             }
             .formStyle(.grouped)

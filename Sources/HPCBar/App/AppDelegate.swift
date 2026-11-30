@@ -1,6 +1,4 @@
 import AppKit
-import HPCBarCore
-import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {

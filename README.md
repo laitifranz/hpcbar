@@ -129,6 +129,9 @@ Open **More → Settings…** in the menu (⌘,).
   nothing to type. **Custom Cluster…** in that list adds one that is not listed. The switch on
   each row of the pane hides a cluster without deleting it: a hidden cluster is not shown, not
   notified about, and its feed is not requested unless a visible cluster uses the same one.
+- **Jobs**: how often your jobs are checked, how long a connection to a login node may take, how
+  long the SSH certificate must still be valid, and how many jobs a card lists (see
+  [Jobs](#jobs-optional-over-ssh)).
 - **Notifications**: a master switch, one switch per kind of event (incidents, recovery, new
   maintenance, announcements, certificate expiry), one switch per cluster, and how early to warn
   about an expiring certificate.

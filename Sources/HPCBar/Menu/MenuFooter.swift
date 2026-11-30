@@ -30,7 +30,7 @@ struct MenuFooter: View {
 
             Menu("More", systemImage: "ellipsis.circle") {
                 if store.isPaused {
-                    Button("Resume Updates", action: resume)
+                    Button("Resume Updates", action: store.resumeNow)
                 } else {
                     Menu("Pause Updates") {
                         Button("For 1 Hour") { pause(hours: 1) }
@@ -57,10 +57,6 @@ struct MenuFooter: View {
             await store.refresh(manual: true)
             await store.refreshJobs(manual: true)
         }
-    }
-
-    private func resume() {
-        Task { await store.resume() }
     }
 
     /// Nil pauses until the user resumes.

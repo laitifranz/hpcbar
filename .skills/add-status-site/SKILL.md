@@ -51,8 +51,9 @@ and time you saved them; the tests need a fixed `now` close to it.
 
 - Fetch once. Do not poll the site while developing; work from the files.
 - Check that they contain no personal data.
-- If the feed is not JSON, save it with its real extension and extend the `fixture(_:)` helper in
-  `Tests/HPCBarCoreTests/HPCBarCoreTests.swift`, which loads `.json` only.
+- An RSS or Atom feed is saved as `.xml`. The `fixture(_:)` helper in
+  `Tests/HPCBarCoreTests/HPCBarCoreTests.swift` loads `.json` and `.xml`; for any other kind, save
+  it with its real extension and extend the helper.
 
 ## 4. Write the format (skip if it exists)
 
@@ -126,8 +127,8 @@ site's zone.
 
 ## 6. Add the site to the catalog
 
-Add one `Site(...)` to `Catalog.builtIn` in `Sources/HPCBarCore/Feeds/Catalog.swift`, keeping the
-list sorted by name:
+Add one `Site(...)` to `Catalog.builtIn` in `Sources/HPCBarCore/Feeds/Catalog.swift`, at its
+place by name and without moving the sites already there:
 
 | Field | What to write |
 |---|---|
@@ -156,8 +157,9 @@ cluster matches something, a broken feed fails cleanly.
 
 For a new format, also add a `@Suite struct <Name>FormatTests` to
 `Tests/HPCBarCoreTests/HPCBarCoreTests.swift`, reading the fixtures with `siteFixtures("<id>")`.
-The file has two fixed times, `now` (2026-11-27) and `saved` (2026-11-28); if your fixture was
-saved on another day, define your own inside the suite. Cover at least:
+The file has four fixed times, one for each day or hour fixtures were saved: `now` (2026-11-27),
+`saved` (2026-11-28), and `savedLater` and `savedXML` (both 2026-11-30). If your fixture was saved
+at another time, define your own inside the suite. Cover at least:
 
 - the requests, if the format builds more than one;
 - only items matching the cluster are kept, and another cluster on the same feed is excluded;

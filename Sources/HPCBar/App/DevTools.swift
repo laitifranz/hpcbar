@@ -4,8 +4,10 @@ import SwiftUI
 
 /// Command-line aids for checking the UI without clicking through it.
 ///
-/// - `HPCBar --snapshot <folder>` renders the menu and each settings pane to PNG
-///   files from cached data and exits.
+/// - `HPCBar --snapshot <folder>` renders the menu, each settings pane at its size in the
+///   settings window, the two sheets of the Clusters pane and the whole settings window to PNG
+///   files and exits. Most come from the saved data; the menu with jobs, the paused menu and
+///   the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
 /// - `HPCBar --selftest-popover` opens the real popover, hides and shows clusters
 ///   and prints the popover's size at each step. It works on a temporary copy of
 ///   the data folder, so real settings are never touched.
@@ -36,15 +38,10 @@ enum DevTools {
 
     private static func writeSnapshots(of store: StatusStore, to folder: URL) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let paneSize = CGSize(width: 520, height: 460)
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu.png"))
-        write(GeneralPane(store: store), size: paneSize, to: folder.appending(path: "general.png"))
-        write(
-            MenuBarPane(store: store), size: CGSize(width: 520, height: 520), to: folder.appending(path: "menubar.png"))
-        write(ClustersPane(store: store), size: paneSize, to: folder.appending(path: "clusters.png"))
-        write(NotificationsPane(store: store), size: paneSize, to: folder.appending(path: "notifications.png"))
-        write(JobsPane(store: store), size: CGSize(width: 520, height: 480), to: folder.appending(path: "jobs.png"))
-        write(AboutPane(store: store), size: paneSize, to: folder.appending(path: "about.png"))
+        for pane in SettingsPane.allCases {
+            write(pane, of: store, to: folder.appending(path: "\(fileName(of: pane)).png"))
+        }
         write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
         write(ClusterBrowser(store: store) {}, size: nil, to: folder.appending(path: "browser.png"))
         writeSettingsWindow(of: store, to: folder.appending(path: "settings-window.png"))
@@ -91,10 +88,7 @@ enum DevTools {
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-jobs.png"))
         store.preferences.menuBar.style = .dots
         store.preferences.menuBar.text = .custom
-        write(
-            MenuBarPane(store: store), size: CGSize(width: 520, height: 520),
-            to: folder.appending(path: "menubar-custom.png")
-        )
+        write(.menuBar, of: store, to: folder.appending(path: "menubar-custom.png"))
         store.pause(until: .now.addingTimeInterval(3600))
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-paused.png"))
     }
@@ -113,6 +107,23 @@ enum DevTools {
         try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
     }
 
+    private static func fileName(of pane: SettingsPane) -> String {
+        switch pane {
+        case .general: "general"
+        case .menuBar: "menubar"
+        case .clusters: "clusters"
+        case .jobs: "jobs"
+        case .notifications: "notifications"
+        case .about: "about"
+        }
+    }
+
+    /// A settings pane at the size the settings window gives it.
+    private static func write(_ pane: SettingsPane, of store: StatusStore, to url: URL) {
+        write(pane.view(store: store), size: pane.size, to: url)
+    }
+
+    /// With no size, the view is drawn at the size it asks for.
     private static func write(_ view: some View, size: CGSize?, to url: URL) {
         let host = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)))
         host.frame = NSRect(origin: .zero, size: size ?? host.fittingSize)

@@ -1,6 +1,5 @@
 import AppKit
 import HPCBarCore
-import SwiftUI
 
 /// What the menu bar item shows right now: an image and, optionally, text beside it.
 @MainActor

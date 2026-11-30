@@ -22,7 +22,7 @@ public struct Cache: Codable, Sendable, Equatable {
     }
 }
 
-/// Reads and writes `clusters.json` and `cache.json`.
+/// Reads and writes `clusters.json`, `settings.json` and `cache.json`.
 public struct Storage: Sendable {
     public let directory: URL
 

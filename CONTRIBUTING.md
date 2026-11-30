@@ -93,15 +93,19 @@ not be merged.
 ## Project layout
 
 - `Sources/HPCBarCore`: models, refresh policy, certificate check, Slurm parsing, SSH runner,
-  storage. No UI.
-- `Sources/HPCBarCore/Feeds`: status feeds. One file per format in `Formats/`, and the list of
-  sites in `Catalog.swift`.
-- `Sources/HPCBar`: the SwiftUI menu bar app. `StatusStore` owns all state and requests.
+  storage. No UI. Logic goes here, where it can be tested: also what the views say (`Phrases`)
+  and how the cluster form becomes a cluster (`ClusterDraft`).
+- `Sources/HPCBarCore/Feeds`: status feeds. `FeedFormat` is the protocol, `Formats/` has one file
+  per format, and `Catalog.swift` lists the sites.
+- `Sources/HPCBar`: the SwiftUI menu bar app, one type per file, in a folder per feature (`App`,
+  `Store`, `Menu`, `MenuBar`, `Settings`, `Support`). `StatusStore` owns all state and requests;
+  views only lay out.
 - `Sources/HPCBarCLI`: the `hpcbar` command. Its logic lives in the core (`CommandLineTool`,
   `StatusReport`); `Scripts/bundle.sh` puts it in `HPCBar.app/Contents/Helpers`.
-- `Tests/HPCBarCoreTests`: parser, policy and notification-rule tests against saved feed responses.
-- `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters) with
-  a fake feed.
+- `Tests/HPCBarCoreTests`: tests of the core: parsers against the saved feed responses in
+  `Fixtures/`, policy, storage, notification rules, the `hpcbar` command, and the view logic.
+- `Tests/HPCBarTests`: store tests (request counting, adding, renaming and removing clusters,
+  jobs, pausing, saving settings) with a fake feed and a fake SSH runner.
 - `Scripts/bundle.sh`: builds `build/HPCBar.app`.
 
 ## Adding a site

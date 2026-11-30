@@ -1,4 +1,3 @@
-import HPCBarCore
 import SwiftUI
 
 struct MenuView: View {

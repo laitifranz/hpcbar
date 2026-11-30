@@ -14,7 +14,7 @@ struct GeneralPane: View {
             if paused {
                 store.pause(until: nil)
             } else {
-                Task { await store.resume() }
+                store.resumeNow()
             }
         }
     }
@@ -41,7 +41,7 @@ struct GeneralPane: View {
             Section {
                 Picker("Check status every", selection: $store.preferences.refreshMinutes) {
                     ForEach(Preferences.refreshChoices, id: \.self) { minutes in
-                        Text(minutes < 60 ? "\(minutes) minutes" : "1 hour").tag(minutes)
+                        Text(Phrases.duration(seconds: minutes * 60)).tag(minutes)
                     }
                 }
                 Picker(selection: $store.preferences.manualRefreshSeconds) {
@@ -62,8 +62,7 @@ struct GeneralPane: View {
                 Text(
                     "Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours."
                 )
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .sectionFooter()
             }
 
             Section("Menu") {

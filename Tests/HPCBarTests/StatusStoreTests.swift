@@ -43,7 +43,7 @@ private actor FakeFeed {
         #expect(await feed.requests == ["jsc"])
         #expect(store.statuses["JUPITER"]?.health == .ok)
         #expect(store.statuses["JUWELS"]?.health == .down)
-        #expect(store.overallHealth == .down)
+        #expect(store.menuBarState == .down)
     }
 
     @Test func repeatedRefreshesAreRateLimited() async throws {
@@ -82,7 +82,7 @@ private actor FakeFeed {
         await store.removeCluster(named: "JUWELS")
         #expect(store.clusters == [jupiter])
         #expect(store.statuses["JUWELS"] == nil)
-        #expect(store.overallHealth == .ok)
+        #expect(store.menuBarState == .ok)
         #expect(try store.storage.loadClusters() == [jupiter])
         #expect(store.storage.loadCache().statuses.keys.sorted() == ["JUPITER"])
     }
@@ -126,7 +126,7 @@ private actor FakeFeed {
         #expect(store.clusters.map(\.name) == ["JUPITER", "JUWELS"])
         #expect(store.visibleClusters == [jupiter])
         #expect(store.statuses["JUWELS"] == nil)
-        #expect(store.overallHealth == .ok)
+        #expect(store.menuBarState == .ok)
         #expect(try store.storage.loadClusters().map(\.isEnabled) == [true, false])
     }
 
@@ -286,7 +286,7 @@ private final class Counter: @unchecked Sendable {
         #expect(await feed.requests.isEmpty)
         #expect(store.errors.isEmpty)
         #expect(store.statuses.isEmpty)
-        #expect(store.overallHealth == nil)
+        #expect(store.menuBarState == .unknown)
         // No certificate configured means a plain key login, which is allowed.
         #expect(await ssh.calls == ["lab"])
         #expect(store.jobs["Lab cluster"]?.running == 1)

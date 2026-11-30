@@ -1,5 +1,4 @@
 import AppKit
-import HPCBarCore
 import SwiftUI
 
 /// The menu bar icon and the popover it opens.

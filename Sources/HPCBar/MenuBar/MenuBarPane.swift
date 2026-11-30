@@ -47,8 +47,7 @@ struct MenuBarPane: View {
                 Text("Text")
             } footer: {
                 Text(note(for: preferences.text))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sectionFooter()
             }
         }
         .formStyle(.grouped)

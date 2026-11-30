@@ -7,8 +7,7 @@ struct SaveErrorSection: View {
     var body: some View {
         if let error {
             Section {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                ErrorLabel(error)
             }
         }
     }

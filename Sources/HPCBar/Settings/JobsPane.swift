@@ -46,8 +46,7 @@ struct JobsPane: View {
                 Text("Login nodes")
             } footer: {
                 Text(hostNote)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sectionFooter()
             }
 
             Section {
@@ -64,8 +63,7 @@ struct JobsPane: View {
             } footer: {
                 Text(marginNote)
                     .foregroundStyle(marginIsRisky ? .orange : .secondary)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sectionFooter()
             }
 
             Section("Menu") {
