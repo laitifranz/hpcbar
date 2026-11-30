@@ -1,6 +1,8 @@
 name: Release
 
-# Pushing a tag such as v0.3.0 builds the app and publishes it as a GitHub release.
+# Pushing a tag such as v0.3.0 checks that the app builds and publishes a GitHub release with
+# notes. No app is attached: a build signed only on the runner does not pass Gatekeeper once
+# downloaded, so until releases are notarized people build HPCBar from the source of the tag.
 on:
   push:
     tags: ["v*"]
@@ -17,12 +19,7 @@ jobs:
         run: swift test
       - name: Build the app bundle
         run: VERSION="${GITHUB_REF_NAME#v}" BUILD="${GITHUB_RUN_NUMBER}" ./Scripts/bundle.sh
-      - name: Zip
-        run: |
-          ZIP="HPCBar-${GITHUB_REF_NAME#v}.zip"
-          ditto -c -k --keepParent build/HPCBar.app "$ZIP"
-          shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" HPCBar-*.zip HPCBar-*.zip.sha256 --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes

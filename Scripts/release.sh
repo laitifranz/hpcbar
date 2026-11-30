@@ -1,6 +1,6 @@
 #!/bin/bash
 # Releases a version: checks that main is ready, then creates and pushes the tag. The release
-# workflow does the rest (build, zip, GitHub release).
+# workflow does the rest (build check, GitHub release with notes).
 #
 #   ./Scripts/release.sh 0.3.0
 set -euo pipefail

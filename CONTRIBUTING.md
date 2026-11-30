@@ -157,7 +157,9 @@ Maintainers release from an up-to-date `main`:
 ```
 
 The script runs the lint and the tests, then creates and pushes the tag `v0.3.0`. The release
-workflow builds the app from the tag, zips it and attaches it to a GitHub release with its SHA-256.
+workflow checks that the app builds from the tag and publishes a GitHub release with generated
+notes. It attaches no app: until releases are signed and notarized, a downloaded build would be
+stopped by Gatekeeper, so people build HPCBar from source.
 
 ## License
 
