@@ -11,7 +11,7 @@ struct ClusterEditor: View {
     init(store: StatusStore, original: Cluster?) {
         self.store = store
         self.original = original
-        _draft = State(initialValue: ClusterDraft(editing: original, catalog: store.catalog))
+        _draft = State(initialValue: ClusterDraft(editing: original))
     }
 
     private var problem: String? {

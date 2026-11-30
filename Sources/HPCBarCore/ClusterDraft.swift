@@ -12,15 +12,13 @@ public struct ClusterDraft: Sendable, Equatable {
     public var sshHost: String
     public var isEnabled: Bool
 
-    /// The fields of `original`, or those of a new cluster at the catalog's first site.
-    public init(editing original: Cluster?, catalog: Catalog) {
-        let site = original.map(\.site) ?? catalog.sites.first?.id
+    /// The fields of `original`, or those of a new cluster with no site: jobs only, until the
+    /// user picks one.
+    public init(editing original: Cluster?) {
         name = original?.name ?? ""
-        self.site = site
+        site = original?.site
         match = original?.match.joined(separator: ", ") ?? ""
-        statusPage =
-            original.map { $0.statusPage?.absoluteString ?? "" }
-            ?? catalog.site(site)?.statusPage.absoluteString ?? ""
+        statusPage = original?.statusPage?.absoluteString ?? ""
         certificate = original?.certificate ?? ""
         isEnabled = original?.isEnabled ?? true
         sshHost = original?.sshHost ?? ""

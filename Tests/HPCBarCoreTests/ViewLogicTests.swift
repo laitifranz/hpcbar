@@ -10,13 +10,20 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 @Suite struct ClusterDraftTests {
     let catalog = Catalog.builtIn
 
-    @Test func aNewDraftStartsAtTheFirstSiteWithItsStatusPage() throws {
-        let first = try #require(catalog.sites.first)
-        let draft = ClusterDraft(editing: nil, catalog: catalog)
+    @Test func aNewDraftStartsWithNoSiteAndNoStatusPage() {
+        let draft = ClusterDraft(editing: nil)
         #expect(draft.name.isEmpty)
-        #expect(draft.site == first.id)
-        #expect(draft.statusPage == first.statusPage.absoluteString)
+        #expect(draft.site == nil)
+        #expect(draft.statusPage.isEmpty)
         #expect(draft.isEnabled)
+    }
+
+    @Test func pickingASiteOnANewDraftFillsInItsStatusPage() throws {
+        let first = try #require(catalog.sites.first)
+        var draft = ClusterDraft(editing: nil)
+        draft.site = first.id
+        draft.followStatusPage(from: nil, in: catalog)
+        #expect(draft.statusPage == first.statusPage.absoluteString)
     }
 
     @Test func editingAndSavingUnchangedGivesTheSameCluster() {
@@ -25,15 +32,15 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
             statusPage: URL(string: "https://example.org/status"), certificate: "~/.ssh/id-cert.pub",
             sshHost: "leonardo", isEnabled: false
         )
-        #expect(ClusterDraft(editing: original, catalog: catalog).cluster == original)
+        #expect(ClusterDraft(editing: original).cluster == original)
         let jobsOnly = Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")
-        let draft = ClusterDraft(editing: jobsOnly, catalog: catalog)
+        let draft = ClusterDraft(editing: jobsOnly)
         #expect(draft.site == nil)
         #expect(draft.statusPage.isEmpty)
     }
 
     @Test func fieldsAreTrimmedAndBlankOnesBecomeNil() {
-        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        var draft = ClusterDraft(editing: nil)
         draft.name = "  JUWELS "
         draft.match = " Booster , ,Cluster "
         draft.statusPage = " "
@@ -48,7 +55,7 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
     }
 
     @Test func withNoPatternTheNameIsThePattern() {
-        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        var draft = ClusterDraft(editing: nil)
         draft.name = "JUWELS"
         #expect(draft.cluster.match == ["JUWELS"])
         draft.name = ""
@@ -58,7 +65,7 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
     @Test func theStatusPageFollowsTheSiteUnlessTyped() throws {
         let sites = catalog.sites
         let (first, second) = (try #require(sites.first), try #require(sites.dropFirst().first))
-        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        var draft = ClusterDraft(editing: nil)
         draft.site = second.id
         draft.followStatusPage(from: first.id, in: catalog)
         #expect(draft.statusPage == second.statusPage.absoluteString)
@@ -76,7 +83,7 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 
     @Test func aChosenCertificateIsWrittenRelativeToHome() {
         let home = URL(filePath: "/Users/someone", directoryHint: .isDirectory)
-        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        var draft = ClusterDraft(editing: nil)
         draft.setCertificate(file: URL(filePath: "/Users/someone/.ssh/id-cert.pub"), home: home)
         #expect(draft.certificate == "~/.ssh/id-cert.pub")
         draft.setCertificate(file: URL(filePath: "/Users/someone-else/.ssh/id-cert.pub"), home: home)
