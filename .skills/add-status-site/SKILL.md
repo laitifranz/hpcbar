@@ -170,8 +170,9 @@ at another time, define your own inside the suite. Cover at least:
 
 ## 8. Document and verify
 
-Add a row to the site table in `README.md` (section "Settings"), or the cluster to its site's
-row.
+Add a row to the site table in `docs/clusters-and-menu-bar.md` (section "Supported sites"), or
+the cluster to its site's row. For a new site, also add its name to the list of built-in sites in
+`README.md` (section "Settings") and correct the count in the README's first list.
 
 ```bash
 swift build && swift test

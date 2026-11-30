@@ -21,13 +21,13 @@ build the bundle, render the snapshots and look at the PNG files.
 ## Layout
 
 - `Sources/HPCBarCore`: models, refresh policy, certificate check, Slurm parsing, SSH runner,
-  storage. No UI. Put logic here so it can be tested.
+  SSH config reading, preferences, storage. No UI. Put logic here so it can be tested.
 - `Sources/HPCBarCore/Feeds`: everything about status feeds. `FeedFormat` is the protocol,
   `Formats/` has one file per format, `Catalog.swift` lists the sites.
 - `Sources/HPCBar`: the SwiftUI app, one type per file, in a folder per feature (`App`, `Store`,
-  `Menu`, `MenuBar`, `Settings`, `Support`). `StatusStore` owns all state and all requests. Views
-  only lay out: what they say and how a form becomes a cluster is in the core (`Phrases`,
-  `ClusterDraft`, `Catalog.search`).
+  `Menu`, `MenuBar`, `Settings`, `Welcome`, `Support`). `StatusStore` owns all state and all
+  requests. Views only lay out: what they say and how a form becomes a cluster is in the core
+  (`Phrases`, `ClusterDraft`, `Catalog.search`, `Welcome`, `MenuBarText`).
 - `Sources/HPCBarCLI`: the `hpcbar` command, a few lines. Its logic is `CommandLineTool` and
   `StatusReport` in the core, where it is tested.
 - `Tests/HPCBarCoreTests`, `Tests/HPCBarTests`: Swift Testing suites. `Fixtures/` holds real feed
@@ -39,8 +39,10 @@ build the bundle, render the snapshots and look at the PNG files.
   with a fake feed and a fake SSH runner.
 - Parsers are pure. They take `now` as an argument and never call `Date()`.
 - All network access goes through `FeedClient` and `RefreshPolicy`. Do not add another path, and do
-  not lower the limits (10 minutes minimum between requests to one feed).
+  not lower the limits: a feed is read at most once per refresh interval, which is never below 10
+  minutes, and the refresh button at most once per `manualMinimum`, never below 30 seconds.
 - The only command run over SSH is `squeue --me`, with `BatchMode`, only on a user action.
+  Certificates and `~/.ssh/config` are read on the Mac; reading them connects to nothing.
 - No new dependencies, no telemetry.
 - Adding a site or a format touches only `Sources/HPCBarCore/Feeds` and the tests. Views and
   `StatusStore` never mention a particular site.

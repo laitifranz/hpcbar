@@ -8,7 +8,7 @@ Key facts:
 - Licence: MIT. No account, no telemetry.
 - Install: there is no download or Homebrew cask yet. It is built from source with `git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar && ./Scripts/bundle.sh`, then `build/HPCBar.app` is copied to `/Applications`. A Homebrew cask and signed, notarized releases are on the roadmap.
 - Built-in sites (17): ACCESS, Digital Research Alliance of Canada, CHTC (UW–Madison), CINECA, CSCS, GWDG, Harvard FASRC, JSC (Jülich), LUMI, NAISS, NERSC, NeSI, OLCF (Oak Ridge), Pawsey, Sigma2 / NRIS, TACC, UC Davis HPC. Other clusters can be added by hand, with or without a status page.
-- Status feeds: public feeds only, each read at most once every 10 minutes (the refresh interval is 10 minutes to 1 hour). Updates can be paused.
+- Status feeds: public feeds only, each read once per refresh interval (30 minutes by default, 10 minutes to 1 hour). The refresh button is limited too, to once every 2 minutes by default. Updates can be paused.
 - Jobs: optional. With an SSH host set for a cluster, HPCBar runs one `squeue --me` there, only when the menu is opened or refresh is pressed. Nothing touches a cluster until an SSH host is set, and HPCBar never causes a sign-in prompt.
 - SSH certificates: the expiry is read locally on the Mac; nothing is sent anywhere.
 - Notifications: incidents, recovery, new maintenance and expiring certificates. Off until switched on.
@@ -38,7 +38,8 @@ Health is `ok`, `degraded`, `major` or `down`, and is left out for sites that pu
 ## Docs
 
 - [Website](https://laitifranz.github.io/hpcbar/): overview, screenshots and install steps.
-- [README](https://github.com/laitifranz/hpcbar/blob/main/README.md): full documentation: install, update, settings, menu bar item, jobs, command line, pausing, request policy, uninstall.
+- [README](https://github.com/laitifranz/hpcbar/blob/main/README.md): install, update, uninstall, settings, jobs, command line.
+- [Clusters and the menu bar item](https://github.com/laitifranz/hpcbar/blob/main/docs/clusters-and-menu-bar.md): every supported site with its clusters and what it provides, match patterns, the files HPCBar keeps, and the icons, colours and text of the menu bar item.
 - [Skill for coding agents](https://github.com/laitifranz/hpcbar/blob/main/.skills/check-cluster-status/SKILL.md): how an agent should check a cluster with `hpcbar` before submitting jobs.
 
 ## Contributing
@@ -50,5 +51,4 @@ Health is `ok`, `degraded`, `major` or `down`, and is left out for sites that pu
 
 ## Optional
 
-- [Security policy](https://github.com/laitifranz/hpcbar/blob/main/SECURITY.md): how to report a vulnerability.
 - [Licence](https://github.com/laitifranz/hpcbar/blob/main/LICENSE): MIT.
