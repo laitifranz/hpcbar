@@ -166,6 +166,76 @@ private func date(_ string: String) -> Date {
     }
 }
 
+@Suite struct SSHConfigTests {
+    @Test func listsTheAliasesOfHostLines() {
+        let text = """
+            # Clusters
+            Host jupiter
+                HostName login.jupiter.example.org
+                User me
+            host leonardo lumi
+            Host=booster
+            Host = "quoted"   # a comment
+            Match host other
+            """
+        #expect(SSHConfig.hosts(in: text) == ["jupiter", "leonardo", "lumi", "booster", "quoted"])
+    }
+
+    @Test func leavesOutPatternsAndRepeats() {
+        let text = """
+            Host *
+            Host *.example.org !bastion lab
+            Host node?? lab
+            Host -oProxyCommand=evil ok
+            """
+        #expect(SSHConfig.hosts(in: text) == ["lab", "ok"])
+    }
+
+    @Test func followsIncludesInTheOrderSSHReadsThem() {
+        let files = [
+            "/home/.ssh/config": "Host first\nInclude config.d/* ~/extra /etc/ssh/more\nHost last\n",
+            "/home/.ssh/config.d/a": "Host a\n",
+            "/home/.ssh/config.d/b": "Host b first\n",
+            "/home/extra": "Host extra\n",
+            "/etc/ssh/more": "Host more\n",
+        ]
+        let hosts = SSHConfig.hosts(at: "/home/.ssh/config", home: "/home") {
+            files[$0]
+        } expand: { pattern in
+            pattern.hasSuffix("/*") ? files.keys.filter { $0.hasPrefix(pattern.dropLast()) }.sorted() : [pattern]
+        }
+        #expect(hosts == ["first", "a", "b", "extra", "more", "last"])
+    }
+
+    @Test func aFileThatIncludesItselfOrIsMissingIsNoProblem() {
+        let files = ["/home/.ssh/config": "Include config missing\nHost only\n"]
+        let hosts = SSHConfig.hosts(at: "/home/.ssh/config", home: "/home") {
+            files[$0]
+        } expand: {
+            [$0]
+        }
+        #expect(hosts == ["only"])
+        #expect(
+            SSHConfig.hosts(at: "/nowhere", home: "/home") { _ in
+                nil
+            } expand: {
+                [$0]
+            }.isEmpty)
+    }
+
+    @Test func readsTheUsersOwnFile() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let folder = home.appending(path: ".ssh/config.d")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("Include config.d/*.conf\nHost main\n".utf8).write(to: home.appending(path: ".ssh/config"))
+        try Data("Host included\n".utf8).write(to: folder.appending(path: "one.conf"))
+        try Data("Host ignored\n".utf8).write(to: folder.appending(path: "two.txt"))
+        #expect(SSHConfig.userHosts(home: home) == ["included", "main"])
+        #expect(SSHConfig.userHosts(home: home.appending(path: "none")).isEmpty)
+    }
+}
+
 @Suite struct CertificateTests {
     let utc = TimeZone(identifier: "UTC")!
 

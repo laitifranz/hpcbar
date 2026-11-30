@@ -44,7 +44,11 @@ enum DevTools {
         for pane in SettingsPane.allCases {
             write(pane, of: store, to: folder.appending(path: "\(fileName(of: pane)).png"))
         }
-        write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
+        write(
+            ClusterEditor(store: store, original: nil) { [] }, size: nil, to: folder.appending(path: "editor.png"))
+        write(
+            ClusterEditor(store: store, original: nil) { ["jupiter", "leonardo"] }, size: nil,
+            to: folder.appending(path: "editor-hosts.png"))
         write(ClusterBrowser(store: store) {}, size: nil, to: folder.appending(path: "browser.png"))
         write(SettingsWindow.make(store: store), to: folder.appending(path: "settings-window.png"))
         write(WelcomeWindow.make(store: store) {}, to: folder.appending(path: "welcome.png"))

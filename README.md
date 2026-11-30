@@ -244,7 +244,9 @@ A token with no value yet shows `–`.
 ## Jobs (optional, over SSH)
 
 Give a cluster an **SSH host** (an alias from `~/.ssh/config`) and its card also lists your running
-and pending Slurm jobs. This is the only part of HPCBar that touches a cluster, so it is strict:
+and pending Slurm jobs. The editor offers the aliases it finds in that file, and in the files it
+includes, under **Choose…**; you can also type one. This is the only part of HPCBar that touches a
+cluster, so it is strict:
 
 - it runs one command, `squeue --me`, in one connection per cluster;
 - only when you open the menu or press refresh, never in the background;

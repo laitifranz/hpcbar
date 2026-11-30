@@ -5,12 +5,19 @@ import SwiftUI
 struct ClusterEditor: View {
     let store: StatusStore
     let original: Cluster?
+    /// Reads the aliases to offer for the SSH host. Replaced in snapshots, which must not
+    /// depend on the files of the Mac they are made on.
+    var loadHosts: @Sendable () -> [String] = { SSHConfig.userHosts() }
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ClusterDraft
+    /// The aliases of `~/.ssh/config`, offered for the SSH host. Empty until read, and when
+    /// there are none: then the field stands alone.
+    @State private var knownHosts: [String] = []
 
-    init(store: StatusStore, original: Cluster?) {
+    init(store: StatusStore, original: Cluster?, loadHosts: (@Sendable () -> [String])? = nil) {
         self.store = store
         self.original = original
+        if let loadHosts { self.loadHosts = loadHosts }
         _draft = State(initialValue: ClusterDraft(editing: original))
     }
 
@@ -74,7 +81,23 @@ struct ClusterEditor: View {
                 }
 
                 Section {
-                    TextField("SSH host", text: $draft.sshHost, prompt: Text("Optional alias from ~/.ssh/config"))
+                    if knownHosts.isEmpty {
+                        TextField("SSH host", text: $draft.sshHost, prompt: Text("Optional alias from ~/.ssh/config"))
+                    } else {
+                        LabeledContent("SSH host") {
+                            HStack {
+                                TextField("SSH host", text: $draft.sshHost, prompt: Text("Optional alias"))
+                                    .labelsHidden()
+                                Menu("Choose…") {
+                                    ForEach(knownHosts, id: \.self) { host in
+                                        Button(host) { draft.sshHost = host }
+                                    }
+                                }
+                                .fixedSize()
+                                .help("Hosts from ~/.ssh/config")
+                            }
+                        }
+                    }
                 } header: {
                     Text("Jobs")
                 } footer: {
@@ -102,6 +125,10 @@ struct ClusterEditor: View {
             .padding(Metrics.barPadding)
         }
         .frame(width: Metrics.sheetWidth, height: 640)
+        .task {
+            // Read once per sheet, off the main actor: it is a few small files on this Mac.
+            knownHosts = await Task.detached(operation: loadHosts).value
+        }
     }
 
     private func cancel() {
