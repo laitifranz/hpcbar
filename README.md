@@ -18,7 +18,7 @@
 HPCBar is a small menu bar app that tells you, at a glance, whether the clusters you use are up:
 
 - **Service health, scheduled maintenance and announcements** from each site's public status feed.
-  Eleven sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF and TACC.
+  Seventeen sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF and TACC.
 - **Your Slurm jobs**, optionally, read over SSH with one `squeue --me` per cluster.
 - **SSH certificate expiry**, so a login does not surprise you in the middle of the day.
 - **Notifications** for incidents, recovery, new maintenance and expiring certificates.
@@ -101,8 +101,13 @@ A cluster has:
 
 | Site | `site` in `clusters.json` | Clusters to tick | Provides |
 |---|---|---|---|
+| ACCESS (United States) | `access` | Anvil, Bridges-2, Delta, Expanse, Jetstream2, Ookami | Current outages |
+| Alliance Canada | `fir`, `killarney`, `narval`, `nibi`, `rorqual`, `tamia`, `trillium`, `vulcan` | Fir, Killarney, Narval, Nibi, Rorqual, tamIA, Trillium, Vulcan | Incidents from the last 14 days |
+| CHTC (UW–Madison, United States) | `chtc` | CHTC HTC, CHTC HPC, Tiger | Service health, incidents, maintenance |
 | CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance |
+| CSCS (Switzerland) | `cscs` | Daint, Clariden, Säntis, Eiger | Incidents, announcements and maintenance |
 | GWDG (Germany) | `gwdg` | Emmy, Grete | Service health, incidents, maintenance |
+| Harvard FASRC (United States) | `fasrc` | Cannon | Overall health, incidents, maintenance |
 | JSC (Jülich, Germany) | `jsc` | JUPITER, JUWELS, JURECA, JUSUF | Per-service health, next maintenance |
 | LUMI (Finland) | `lumi` | LUMI | Service health, incidents, maintenance |
 | NAISS (Sweden) | `naiss` | Arrhenius, Dardel | Announcements from the last 14 days |
@@ -112,6 +117,7 @@ A cluster has:
 | Pawsey (Australia) | `pawsey` | Setonix | Service health, incidents, maintenance |
 | Sigma2 / NRIS (Norway) | `sigma2` | Betzy, Saga, Olivia | Service health, incidents, maintenance |
 | TACC (United States) | `tacc` | Stampede3, Vista, Lonestar6 | System health, maintenance |
+| UC Davis HPC (United States) | `ucdavis` | Farm, Hive, Franklin | Service health, incidents, maintenance |
 | None (jobs only) | left out | Any, as a custom cluster | Nothing; the card shows only your jobs and certificate (needs an SSH host) |
 
 Any other machine at one of these sites works as a custom cluster with its own match patterns.

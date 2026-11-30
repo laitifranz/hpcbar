@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Nibi</title>
+  <link href="https://status.alliancecan.ca/system/Nibi" rel="alternate"/>
+  <updated>2026-11-30 07:32:30+00:00</updated>
+
+  
+  <entry>
+    <id>1508</id>
+    <title>Scheduler problem - Problème d&#39;ordonnanceur</title>
+    <content type="html">&lt;p&gt;&amp;nbsp;A problem is causing job failures with&amp;nbsp;&lt;span style=&#34;font-size: 1rem;&#34;&gt;unexpected &#34;Permission denied&#34; errors for a subset of users and nodes.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;We believe these failures have stopped.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1508"/>
+    <updated>2026-01-16 17:00</updated>
+    <published>2026-01-14 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1516</id>
+    <title>Access is now restricted to users who requested access - L&#39;accès est maintenant réservé aux personnes qui ont demandé l&#39;accès</title>
+    <content type="html">&lt;p&gt;We have discovered that a misconfiguration allowed users who had not requested access to Nibi. This has been fixed. Access to Nibi can be requested here:&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;a href=&#34;https://ccdb.alliancecan.ca/me/access_systems&#34; target=&#34;_blank&#34;&gt;https://ccdb.alliancecan.ca/me/access_systems&lt;/a&gt;&lt;/p&gt;&lt;p&gt;-&amp;nbsp;&lt;/p&gt;&lt;p&gt;Nous avons découvert qu&#39;un problème de configuration permettait aux usagers n&#39;ayant pas demandé accès à Nibi d&#39;y avoir accès. Ceci a été corrigé. L&#39;accès à Nibi peut être demandé ici :&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;a href=&#34;https://ccdb.alliancecan.ca/me/access_systems&#34; target=&#34;_blank&#34; style=&#34;background-color: rgb(255, 255, 255);&#34;&gt;https://ccdb.alliancecan.ca/me/access_systems&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1516"/>
+    <updated>2026-01-23 18:09</updated>
+    <published>2026-01-22 21:24</published>
+  </entry>
+  
+  <entry>
+    <id>1530</id>
+    <title>Scheduler problem - Problème d&#39;ordonnanceur</title>
+    <content type="html">&lt;p&gt;The job scheduler is misbehaving, which may impair the ability to start new jobs. We are investigating.
+/
+L&#39;ordonnanceur a un problème, ce qui peut empêcher de démarrer de nouvelles tâches. Nous investiguons actuellement ce qui se passe.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1530"/>
+    <updated>2026-02-09 15:05</updated>
+    <published>2026-02-09 12:10</published>
+  </entry>
+  
+  <entry>
+    <id>1532</id>
+    <title>Nibi Cloud Dashboard Update</title>
+    <content type="html">&lt;p&gt;We’re currently seeing intermittent dashboard issues. Running virtual machines are operating normally and are not impacted.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1532"/>
+    <updated>2026-02-13 14:58</updated>
+    <published>2026-02-12 14:18</published>
+  </entry>
+  
+  <entry>
+    <id>1533</id>
+    <title>Scheduler problem - Problème d&#39;ordonnanceur</title>
+    <content type="html">&lt;p&gt;The job scheduler is misbehaving, which may impair the ability to start new jobs. We are investigating.
+/
+L&#39;ordonnanceur a un problème, ce qui peut empêcher de démarrer de nouvelles tâches. Nous investiguons actuellement ce qui se passe.&lt;/p&gt;&lt;p&gt;The ultimate trigger of this problem seems to have been a power issue early this morning.&amp;nbsp; It caused a cascade of effects involving VMs being moved between hypervisors, some VMs rebooting, possibly some storage issues, and affected a number of daemons (sssd, munge, slurmd on compute nodes, slurm controller and DB VMs) that would give user-visible errors.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1533"/>
+    <updated>2026-02-13 16:00</updated>
+    <published>2026-02-13 15:30</published>
+  </entry>
+  
+  <entry>
+    <id>1566</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">We are investigating a power outage at Nibi, all compute nodes are unavailable atm.&amp;nbsp;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1566"/>
+    <updated>2026-03-28 23:10</updated>
+    <published>2026-03-28 15:01</published>
+  </entry>
+  
+  <entry>
+    <id>1588</id>
+    <title>Operating, but some operations may be disrupted.</title>
+    <content type="html">&lt;p&gt;Nibi is online and operating, but some operations may be disrupted.&lt;/p&gt;&lt;p&gt;Specifically, there was an initial, emergency mitigation of a recent security flaw which involved disabling set-uid features.&amp;nbsp; This would have prevented any user of fusermount (sshfs, squashfs, some others), and may have affected virtual desktop creation (via OnDemand, including the Jupyterlab component).&lt;/p&gt;&lt;p&gt;A final fix for the security issue is in place and we&#39;ll be restoring these specific edge cases shortly.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1588"/>
+    <updated>2026-04-30 14:30</updated>
+    <published>2026-04-29 07:30</published>
+  </entry>
+  
+  <entry>
+    <id>1593</id>
+    <title>some login and robot failures</title>
+    <content type="html">&lt;p&gt;A problem relating to security settings caused connection failures for login and robot nodes during this time.&amp;nbsp; We apologize for the disruption!&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1593"/>
+    <updated>2026-05-06 16:30</updated>
+    <published>2026-05-06 14:00</published>
+  </entry>
+  
+  <entry>
+    <id>1604</id>
+    <title>/nearline filesystem problem - Problème avec le système de fichiers /nearline</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;There is a problem with the /nearline filesystem.&lt;/p&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;ul&gt;
+&lt;li&gt;Impacts: slow access or no access&lt;/li&gt;
+&lt;li&gt;Cause: To be determined&lt;/li&gt;
+&lt;li&gt;Solution: To be determined&lt;/li&gt;
+&lt;li&gt;Estimate time to solution: To be determined&lt;/li&gt;
+&lt;/ul&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;p&gt;Il y a un problème avec le système de fichiers /nearline.&lt;/p&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;ul&gt;
+&lt;li&gt;Impacts : accès lents ou accès bloquants&lt;/li&gt;
+&lt;li&gt;Cause : à déterminer&lt;/li&gt;
+&lt;li&gt;Solution : à déterminer&lt;/li&gt;
+&lt;li&gt;Heure estimée de résolution : à déterminer&lt;/li&gt;
+&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1604"/>
+    <updated>2026-05-14 20:27</updated>
+    <published>2026-05-14 04:00</published>
+  </entry>
+  
+  <entry>
+    <id>1627</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the /nearline filesystem on Nibi, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers /nearline sur la grappe Nibi, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1627"/>
+    <updated>2026-06-02 22:30</updated>
+    <published>2026-06-02 16:00</published>
+  </entry>
+  
+  <entry>
+    <id>1650</id>
+    <title>Regional power-reduction effort</title>
+    <content type="html">&lt;p&gt;At the request of power authorities, we&#39;re reducing power usage between 6-8pm tonight.&lt;/p&gt;&lt;p&gt;Y&lt;span style=&#34;font-size: 1rem;&#34;&gt;our job may be delayed in starting if its expected runtime intersects with this period.&amp;nbsp; No running jobs will be affected.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1650"/>
+    <updated>2026-07-01 00:00</updated>
+    <published>2026-06-30 22:00</published>
+  </entry>
+  
+  <entry>
+    <id>1651</id>
+    <title>Reduced throughput / power shedding</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The power utility has requested that we reduce power usage between 4-8PM today.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The scheduler has been configured to drain nodes during this time, so your job may be delayed in starting.&amp;nbsp; Note that already running jobs will not be affected - neither will short jobs which end before the event.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1651"/>
+    <updated>2026-07-07 02:00</updated>
+    <published>2026-07-02 22:00</published>
+  </entry>
+  
+  <entry>
+    <id>1661</id>
+    <title>Reduced Throughput / Power Shedding</title>
+    <content type="html">&lt;p&gt;The power utility has requested that we reduce power usage between 5-9pm today, Jul 14/26.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The scheduler has been configured to drain nodes during this time, so your job may be delayed in starting. Note that already running jobs will not be affected - neither will short jobs which end before the event.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1661"/>
+    <updated>2026-07-15 01:00</updated>
+    <published>2026-07-14 21:00</published>
+  </entry>
+  
+  <entry>
+    <id>1665</id>
+    <title>Reduced Throughput / Power Shedding for July 15/26</title>
+    <content type="html">&lt;p&gt;The power utility has requested that we reduce power usage between 1-5pm today, Jul 15/26.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The scheduler has been configured to drain nodes during this time, so your job may be delayed in starting. Note that already running jobs will not be affected - neither will short jobs which end before the event.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1665"/>
+    <updated>2026-07-15 21:00</updated>
+    <published>2026-07-15 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1679</id>
+    <title>Reduced throughput / power shedding</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;The power utility has requested that we reduce power usage between 4:00PM and 8:00PM today.&lt;/p&gt;&lt;p&gt;The scheduler has been configured to drain nodes during this time, so your job may be delayed in starting.&amp;nbsp; Note that already running jobs will not be affected - neither will short jobs which end before the event.&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1679"/>
+    <updated>2026-08-06 00:00</updated>
+    <published>2026-08-05 20:00</published>
+  </entry>
+  
+  <entry>
+    <id>1681</id>
+    <title>Reduced throughput / power shedding</title>
+    <content type="html">&lt;p&gt;The power utility has requested that we reduce power usage between 3pm and 7pm today.&lt;/p&gt;&lt;p&gt;The scheduler has been configured to drain nodes during this time, so your job may be delayed in starting.&amp;nbsp; Note that already running jobs will not be affected - neither will short jobs which end before the event.&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1681"/>
+    <updated>2026-08-06 23:00</updated>
+    <published>2026-08-06 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1693</id>
+    <title>Job Submission and Queries Unavailable</title>
+    <content type="html">&lt;p&gt;We have a short outage ( ~ 15-20min ) on Nibi&#39;s scheduler service. User&#39;s are unable to submit or query jobs (running jobs should be unaffected) during this period.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1693"/>
+    <updated>2026-08-27 18:40</updated>
+    <published>2026-08-27 18:02</published>
+  </entry>
+  
+  <entry>
+    <id>1708</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;The login nodes fail to mount CVMFS causing problems with modules and some basic commands. We are investigating.&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&amp;nbsp;&lt;br&gt;=====&lt;br&gt;Les noeuds de connexion ne parviennent pas à monter CVMFS et cause des problèmes avec les modules et certaines commandes de base. Nous investiguons.&amp;nbsp;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1708"/>
+    <updated>2026-09-09 01:51</updated>
+    <published>2026-09-08 20:00</published>
+  </entry>
+  
+  <entry>
+    <id>1728</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;Nibi suffered a power outage on Saturday Oct 3/26 @ ~ 1:15pm. All running jobs were killed and might have reported &#34;NODE_FAIL&#34; because of this outage. The cause will be investigated and discussed Monday morning with Plant Operations at UWaterloo.&amp;nbsp;&lt;br&gt;&lt;br&gt;Nodes have been put back in service and are currently running jobs.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1728"/>
+    <updated>2026-10-06 14:44</updated>
+    <published>2026-10-04 17:15</published>
+  </entry>
+  
+  <entry>
+    <id>1734</id>
+    <title>Partial power outage</title>
+    <content type="html">&lt;p&gt;On October 10th, 2026, at 7:40am the Graham Data Center which hosts the Nibi cluster experienced an partial power outage causing some of the GPU and CPU nodes, as well as some of the networking equipment to reboot. Some of the infrastructure remains offline, and while the cluster is up, it is operating at a reduced capacity and the H100 GPU nodes are unavailable.&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1734"/>
+    <updated>2026-10-13 12:42</updated>
+    <published>2026-10-10 11:40</published>
+  </entry>
+  
+  <entry>
+    <id>1747</id>
+    <title>GPUs issues / problèmes</title>
+    <content type="html">&lt;p&gt;Some GPU nodes have been experiencing issues, some jobs &lt;b&gt;may&lt;/b&gt;&amp;nbsp;thus fail to discover a device or libraries.&lt;/p&gt;&lt;p&gt;---&amp;nbsp;&lt;br&gt;&lt;br&gt;Des problèmes affectent actuellement certains nœuds GPU. Certaines tâches (jobs) &lt;b&gt;peuvent&lt;/b&gt; donc d&#39;échouer lors de la détection du GPU ou de bibliothèques.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1747"/>
+    <updated>2026-10-16 16:34</updated>
+    <published>2026-10-16 01:42</published>
+  </entry>
+  
+  <entry>
+    <id>1751</id>
+    <title>Reduced Throughput </title>
+    <content type="html">&lt;p&gt;Due to an important security update, all of Nibi&#39;s compute nodes have been set to drain and reboot. Any currently running jobs will complete but new jobs will only be started on nodes that have finished their current jobs and have rebooted. Users may notice a delay in starting jobs.&lt;/p&gt;&lt;p&gt;Note that this update will also require a reboot of the login nodes.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1751"/>
+    <updated>2026-10-28 14:53</updated>
+    <published>2026-10-21 14:28</published>
+  </entry>
+  
+  <entry>
+    <id>1760</id>
+    <title>Reduced Throughput</title>
+    <content type="html">&lt;p&gt;Due to some more important security updates, all of Nibi&#39;s compute nodes have been set to drain and reboot. Any currently running jobs will complete but new jobs will only be started on nodes that have finished their current jobs and have rebooted. Users may notice a delay in starting jobs.&amp;nbsp;&lt;span style=&#34;font-family: -apple-system, BlinkMacSystemFont, &amp;quot;Segoe UI&amp;quot;, Roboto, &amp;quot;Helvetica Neue&amp;quot;, Arial, sans-serif, &amp;quot;Apple Color Emoji&amp;quot;, &amp;quot;Segoe UI Emoji&amp;quot;, &amp;quot;Segoe UI Symbol&amp;quot;; font-size: 1rem;&#34;&gt;Note that this update will also require a reboot of the login nodes.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1760"/>
+    <updated>2026-11-12 19:52</updated>
+    <published>2026-11-04 20:36</published>
+  </entry>
+  
+  <entry>
+    <id>1773</id>
+    <title>Scheduling Communication Issues</title>
+    <content type="html">&lt;p&gt;There seems to be an issue with communication between compute nodes and the &#34;srun&#34; command.&lt;br&gt;We are currently investigating.&amp;nbsp;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1773"/>
+    <updated>2026-11-12 20:53</updated>
+    <published>2026-11-12 19:52</published>
+  </entry>
+  
+  <entry>
+    <id>1779</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There seems to have been a power outage at Nibi and most compute nodes are down and we are unable to power them back up. We are currently investigating the issue but won&#39;t be able to gain access to the site until Monday morning.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1779"/>
+    <updated>2026-11-16 14:51</updated>
+    <published>2026-11-15 18:08</published>
+  </entry>
+  
+  <entry>
+    <id>1475</id>
+    <title>Network Maintenance</title>
+    <content type="html">&lt;p&gt;The SHARCNET team will be performing some work on the Nibi network. This is not expected to have any impact on users.&amp;nbsp;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1475"/>
+    <updated>2025-12-09 13:35</updated>
+    <published>2025-12-09 12:00</published>
+  </entry>
+  
+  <entry>
+    <id>1499</id>
+    <title>Planned power outage - Interruption de courant planifiée</title>
+    <content type="html">&lt;p&gt;A planned electrical maintenance period January 14 from 8am to 10am will require shutting down the compute nodes.&lt;/p&gt;&lt;p&gt;Jobs scheduled to complete after the start of each maintenance window will remain in the queue until the cluster returns&amp;nbsp;to service.&lt;/p&gt;&lt;p&gt;UPDATE: Electricians are still working. Maintenance has been extended to 12pm EST.&amp;nbsp;&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Une période de maintenance électrique&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;le 14 janvier de 08h00 à 10h00&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;nous oblige à éteindre les nœuds de calcul.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Les tâches qui risquent de se terminer après le début de la période de maintenance resteront en file d’attente jusqu’à la fin des travaux.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1499"/>
+    <updated>2026-01-14 17:10</updated>
+    <published>2026-01-14 13:00</published>
+  </entry>
+  
+  <entry>
+    <id>1551</id>
+    <title>Network Maintenance</title>
+    <content type="html">&lt;p&gt;The SHARCNET team will be performing a network maintenance. &lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;During this maintenance there may be a brief interruption for any active user sessions to the Nibi login nodes.&amp;nbsp;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&lt;br&gt;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;24/03/2026: This work is complete.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1551"/>
+    <updated>2026-03-24 11:00</updated>
+    <published>2026-03-24 10:00</published>
+  </entry>
+  
+  <entry>
+    <id>1567</id>
+    <title>CPU Node Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;The CPU node portion of the Nibi cluster will be unavailable on Wednesday April 8, 2026 from 8am until 4pm.&amp;nbsp;&lt;/p&gt;&lt;p&gt;All other Nibi services will remain online and available to users.&amp;nbsp;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1567"/>
+    <updated>2026-04-08 20:00</updated>
+    <published>2026-04-08 12:00</published>
+  </entry>
+  
+  <entry>
+    <id>1634</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;UPDATE: networking problems are delaying return to service.&amp;nbsp; Expected time: 4pm.&lt;/p&gt;&lt;p&gt;Nibi compute nodes will be unavailable from 2026-06-11 9PM to noon the next day, 2026-06-12 12PM. During this time, you WILL be able to login and access storage, but no jobs will be running. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&amp;nbsp; Slurm will avoid starting jobs whose expected completion overlaps with this outage.&lt;/p&gt;&lt;p&gt;This does not affect Nibi cloud.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1634"/>
+    <updated>2026-06-12 20:00</updated>
+    <published>2026-06-12 01:00</published>
+  </entry>
+  
+  <entry>
+    <id>1635</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Nibi will be unavailable from 2026-07-12 7AM to 2026-07-13 12PM. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;
+&lt;br&gt;&lt;/p&gt;&lt;p&gt;Nibi ne sera pas disponible 2026-07-12 7AM to 2026-07-13 12PM. Durant cette période, les utilisateurs ne pourront pas se connecter ni exécuter des tâches sur Nibi. Toute tâche en cours au moment de l’arrêt de service sera arrêtée et devra être soumise à nouveau une fois les travaux terminés.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1635"/>
+    <updated>2026-07-13 16:00</updated>
+    <published>2026-07-12 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1692</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p dir=&#34;ltr&#34;&gt;Nibi compute nodes will be down for maintenance starting &lt;strong&gt;September 2, 2026 at 8:00 AM&lt;/strong&gt;, running through &lt;strong&gt;September 3, 2026 at 8:00 AM&lt;/strong&gt;.&lt;/p&gt;
+&lt;p dir=&#34;ltr&#34;&gt;Login access and storage will remain available throughout this window, so you can still get in and manage your files as needed. However, no jobs will be running during this period. If you have a job in progress when the outage begins, it will be terminated and will need to be resubmitted once the system is back up.&lt;/p&gt;
+&lt;p dir=&#34;ltr&#34;&gt;To help avoid disruptions, Slurm has been configured to hold off on starting any jobs that wouldn&#39;t finish before the maintenance begins.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1692"/>
+    <updated>2026-09-03 12:00</updated>
+    <published>2026-09-02 12:00</published>
+  </entry>
+  
+  <entry>
+    <id>1743</id>
+    <title>External network maintenance</title>
+    <content type="html">&lt;p&gt;On October 28th at 22:30 EST the network provider for SHARCNET will be performing scheduled maintenance at the Waterloo POP. This POP provides all external network connectivity to Nibi and all other SHARCNET services at both the University of Waterloo and University of Western Ontario locations. The maintenance and downtime are expected to last 90 minutes.&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1743"/>
+    <updated>2026-10-29 03:59</updated>
+    <published>2026-10-29 02:30</published>
+  </entry>
+  
+  <entry>
+    <id>1782</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;h4 style=&#34;margin: 12pt 0px; padding: 0px; word-break: break-word; color: rgb(0, 0, 0); font-family: &amp;quot;Helvetica Neue&amp;quot;, Helvetica, Arial, Verdana, sans-serif; line-height: 1.5; direction: ltr; background-color: rgb(251, 250, 250);&#34;&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Due to physical adjustment of equipment, the Nibi cluster will be unavailable &lt;/span&gt;&lt;strong&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;from 8:00 AM Tuesday, November 24 to 4:00 PM EST Thursday, November 26, 2026.&lt;/span&gt;&lt;/strong&gt;&lt;/h4&gt;&lt;p class=&#34;m_-5634189077965697307mcePastedContent&#34; style=&#34;margin: 12pt 0px; padding: 0px; word-break: break-word; color: rgb(0, 0, 0); font-family: &amp;quot;Helvetica Neue&amp;quot;, Helvetica, Arial, Verdana, sans-serif; line-height: 1.2; direction: ltr; background-color: rgb(251, 250, 250);&#34;&gt;&lt;strong&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Impacted&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;&lt;ul style=&#34;margin-bottom: 0px; color: rgb(0, 0, 0); font-family: &amp;quot;Helvetica Neue&amp;quot;, Helvetica, Arial, Verdana, sans-serif; font-size: small; background-color: rgb(251, 250, 250);&#34;&gt;&lt;li style=&#34;margin-left: 15px;&#34;&gt;&lt;p class=&#34;m_-5634189077965697307mcePastedContent&#34; style=&#34;margin: 12pt 0px 0pt; padding: 0px; word-break: break-word; font-size: 16px; line-height: 1.2; letter-spacing: 0px; direction: ltr;&#34;&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Compute and login nodes will be unavailable during the maintenance window&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;li style=&#34;margin-left: 15px;&#34;&gt;&lt;p class=&#34;m_-5634189077965697307mcePastedContent&#34; style=&#34;margin: 12pt 0px; padding: 0px; word-break: break-word; font-size: 16px; line-height: 1.2; letter-spacing: 0px; direction: ltr;&#34;&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Running jobs will be terminated before the shutdown&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;li style=&#34;margin-left: 15px;&#34;&gt;&lt;p class=&#34;m_-5634189077965697307mcePastedContent&#34; style=&#34;margin: 0pt 0px 12pt; padding: 0px; word-break: break-word; font-size: 16px; line-height: 1.2; letter-spacing: 0px; direction: ltr;&#34;&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Job scheduling will be disabled during this period&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;/li&gt;&lt;li style=&#34;margin-left: 15px;&#34;&gt;&lt;p class=&#34;m_-5634189077965697307mcePastedContent&#34; style=&#34;margin: 12pt 0px 0pt; padding: 0px; word-break: break-word; font-size: 16px; line-height: 1.2; letter-spacing: 0px; direction: ltr;&#34;&gt;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;Globus file transfer will be unavailable during&amp;nbsp;&lt;span style=&#34;font-family: Arial, &amp;quot;Helvetica Neue&amp;quot;, Helvetica, sans-serif;&#34;&gt;this period&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;
+
+Note that the job scheduler has been configured to hold off on starting any jobs that wouldn&#39;t finish before the maintenance begins so users may notice a delay is starting jobs.</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1782"/>
+    <updated>2026-11-26 21:00</updated>
+    <published>2026-11-24 13:00</published>
+  </entry>
+  
+
+</feed>

@@ -85,7 +85,8 @@ public struct FeedClient: Sendable {
 
 extension Health {
     /// Maps the words status pages commonly use to HPCBar's scale, so every format reports
-    /// the same thing for the same word. Case, `_` and `-` are ignored.
+    /// the same thing for the same word. Case, `_` and `-` are ignored. Instatus writes its
+    /// words without spaces (`MAJOROUTAGE`), so those are listed too.
     ///
     /// Nil for anything else. In particular "under maintenance" is not a health level (it is
     /// a maintenance window), and an unknown word must never be read as "operational".
@@ -96,8 +97,12 @@ extension Health {
         switch word {
         case "operational", "ok", "up", "online", "active", "available", "healthy", "normal": self = .ok
         case "degraded", "degraded performance", "minor", "minor outage", "warning": self = .degraded
-        case "partial outage", "major", "disrupted": self = .major
-        case "major outage", "outage", "critical", "down", "offline", "unavailable": self = .down
+        case "degradedperformance", "minoroutage": self = .degraded
+        // Instatus's word for a page with an open incident. It does not say how bad, so it
+        // is read as the mildest level that is not operational.
+        case "hasissues": self = .degraded
+        case "partial outage", "partialoutage", "major", "disrupted": self = .major
+        case "major outage", "majoroutage", "outage", "critical", "down", "offline", "unavailable": self = .down
         default: return nil
         }
     }

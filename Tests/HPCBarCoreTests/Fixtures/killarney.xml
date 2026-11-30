@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Killarney</title>
+  <link href="https://status.alliancecan.ca/system/Killarney" rel="alternate"/>
+  <updated>2026-11-30 07:32:32+00:00</updated>
+
+  
+  <entry>
+    <id>1536</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1536"/>
+    <updated>2026-02-17 15:35</updated>
+    <published>2026-02-17 03:30</published>
+  </entry>
+  
+  <entry>
+    <id>1556</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1556"/>
+    <updated>2026-03-17 17:45</updated>
+    <published>2026-03-16 16:20</published>
+  </entry>
+  
+  <entry>
+    <id>1648</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;Killarney is completely currently offline due to a cooling issue at the SciNet data centre. SciNet is investigating.&amp;nbsp;&lt;/p&gt;&lt;p&gt;Running jobs would have died. Pending jobs would remain in the queue. Logins and accessing data is not possible.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1648"/>
+    <updated>2026-07-02 15:30</updated>
+    <published>2026-06-29 22:05</published>
+  </entry>
+  
+  <entry>
+    <id>1777</id>
+    <title>External network outage - Panne du réseau externe</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;The external network is down. 
+/
+Le réseau externe est hors ligne.&lt;/p&gt;&lt;p&gt;We have contacted our upstream provider (who is also affected) and they are investigating.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;As of Friday (11/13) at 09:30 there is no ETA for restoration of connectivity.&lt;/span&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1777"/>
+    <updated>2026-11-13 14:40</updated>
+    <published>2026-11-13 14:20</published>
+  </entry>
+  
+  <entry>
+    <id>1548</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;
+
+&lt;/p&gt;&lt;p&gt;Killarney will be unavailable Tuesday and Wednesday, March 24 and 25, 2025, starting at 07:00 EDT (11:00 UTC) on Tuesday. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;During this time l&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;ogin nodes and file systems will &lt;i&gt;not&lt;/i&gt; be available.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1548"/>
+    <updated>2026-03-24 20:30</updated>
+    <published>2026-03-24 10:00</published>
+  </entry>
+  
+  <entry>
+    <id>1610</id>
+    <title>Killarney has reduced availability due to implementing security fixes.</title>
+    <content type="html">Killarney has reduced availability due to implementing security fixes. Upgrading of nvidia driver to 580 series.
+
+Expectation for fill back in service: 4:00pm EDT
+~                                                                               
+</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1610"/>
+    <updated>2026-05-20 20:17</updated>
+    <published>2026-05-20 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1617</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;On&amp;nbsp;&lt;b&gt;Tuesday and Wednesday, June 9-10&lt;/b&gt;, 2026&amp;nbsp;Vector&#39;s&lt;b&gt;&amp;nbsp;Killarney&lt;/b&gt;&amp;nbsp;high performance computing grid&amp;nbsp;&lt;b&gt;will be shut down&lt;/b&gt;&amp;nbsp;as U of T/SciNet will be performing data centre-wide maintenance upgrades to the environmental and electrical systems.&lt;/p&gt;&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;During this period users will be &lt;b&gt;unable to login&lt;/b&gt;. HPC compute nodes in the cluster will be shut down and queued jobs will not execute. Running jobs will be cancelled.&lt;/p&gt;&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;The Scientific Computing team will take advantage of these maintenance windows to perform upgrades to address security, performance and add enhancements to the environment.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1617"/>
+    <updated>2026-06-10 15:00</updated>
+    <published>2026-06-09 00:00</published>
+  </entry>
+  
+  <entry>
+    <id>1618</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;/p&gt;&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;On&amp;nbsp;&lt;b&gt;Monday to Friday, &lt;/b&gt;&lt;b&gt;June 22-26&lt;/b&gt;, 2026&amp;nbsp;Vector&#39;s&lt;b&gt;&amp;nbsp;Killarney&lt;/b&gt;&amp;nbsp;high performance computing grid&amp;nbsp;&lt;b&gt;will be shut down&lt;/b&gt;&amp;nbsp;as U of T/SciNet will be performing data centre-wide maintenance upgrades to the environmental and electrical systems. A power down of the equipment will begin June 21, &lt;b&gt;20:00 ET&lt;/b&gt;.&lt;/p&gt;&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;During this period users will be &lt;b&gt;unable to login&lt;/b&gt;. HPC compute nodes in all clusters will be shut down and queued jobs will not execute. Running jobs will be cancelled.&lt;/p&gt;&lt;p style=&#34;caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-family: Helvetica; font-size: 14px;&#34;&gt;The Scientific Computing team will take advantage of these maintenance windows to perform upgrades to address security, performance and add enhancements to the environment.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1618"/>
+    <updated>2026-06-26 21:00</updated>
+    <published>2026-06-22 08:00</published>
+  </entry>
+  
+  <entry>
+    <id>1619</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Killarney will be unavailable Wednesday, May 20, 2026, from &lt;/span&gt;&lt;b style=&#34;font-size: 1rem;&#34;&gt;15:00 to 16:00&lt;/b&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt; ET. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online. Pending/queued jobs will be scheduled once service has been restored.&lt;/span&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1619"/>
+    <updated>2026-05-20 20:00</updated>
+    <published>2026-05-20 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1660</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;
+
+&lt;/p&gt;&lt;p&gt;Killarney will be unavailable 2026-07-20 (20:00 ET) to 2026-07-22 (18:00), Monday to Wednesday. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Killarney ne sera pas disponible 2026-07-20 (20:00 ET) to 2026-07-22 (18:00), lundi au mercerdi. Durant cette période, les utilisateurs ne pourront pas se connecter ni exécuter des tâches sur Killarney. Toute tâche en cours au moment de l’arrêt de service sera arrêtée et devra être soumise à nouveau une fois les travaux terminés.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1660"/>
+    <updated>2026-07-22 22:00</updated>
+    <published>2026-07-21 00:00</published>
+  </entry>
+  
+  <entry>
+    <id>1706</id>
+    <title>Software maintenance</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;On &lt;b&gt;Tuesday&lt;/b&gt;, September 8, from &lt;b&gt;09:00&lt;/b&gt; to 15:00 EDT (13:00-19:00 UTC) there will be software maintenance done on the Killarney cluster.&lt;/p&gt;&lt;p&gt;New jobs will not start during this time period, but already-running jobs should continue to execute. This is being done to deal with an somewhat urgent software issue.&lt;/p&gt;&lt;p&gt;It will still be possible to SSH into the login nodes.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1706"/>
+    <updated>2026-09-08 19:00</updated>
+    <published>2026-09-08 13:00</published>
+  </entry>
+  
+  <entry>
+    <id>1776</id>
+    <title>External network outage - Panne du réseau externe</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;The external network will be down due to emergency maintenance.&lt;/p&gt;&lt;p&gt;Work will begin at approximate 21:00 ET and should be finished by 23:59.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1776"/>
+    <updated>2026-11-13 04:59</updated>
+    <published>2026-11-13 02:00</published>
+  </entry>
+  
+
+</feed>

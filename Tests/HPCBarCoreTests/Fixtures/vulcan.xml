@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Vulcan</title>
+  <link href="https://status.alliancecan.ca/system/Vulcan" rel="alternate"/>
+  <updated>2026-11-30 07:32:32+00:00</updated>
+
+  
+  <entry>
+    <id>1626</id>
+    <title>Filesystem Maintenance</title>
+    <content type="html">&lt;p&gt;We will be upgrading the OneFS software on our PowerScale storage system. We do not expect any downtime, but there may be some filesystem performance degradation.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1626"/>
+    <updated>2026-06-04 22:00</updated>
+    <published>2026-06-02 15:27</published>
+  </entry>
+  
+  <entry>
+    <id>1644</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Vulcan will be unavailable August 21st to 26th. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online. Power will be shut off to the data center which means the file system will not be available and the login nodes will not be accessible.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1644"/>
+    <updated>2026-08-25 00:00</updated>
+    <published>2026-08-21 23:00</published>
+  </entry>
+  
+
+</feed>

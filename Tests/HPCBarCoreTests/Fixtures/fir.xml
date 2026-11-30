@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Fir</title>
+  <link href="https://status.alliancecan.ca/system/Fir" rel="alternate"/>
+  <updated>2026-11-30 07:32:30+00:00</updated>
+
+  
+  <entry>
+    <id>1478</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1478"/>
+    <updated>2025-12-01 00:04</updated>
+    <published>2025-11-30 18:00</published>
+  </entry>
+  
+  <entry>
+    <id>1480</id>
+    <title>External network outage - Panne du réseau externe</title>
+    <content type="html">&lt;p&gt;Fir external network connection will be moved from dark fiber to a DWDM channel between Dec. 2 1PM to 2PM. Network connection will failover to the backup 400G link during the outage. We do not expect any significant loss of network connection during the change.&lt;/p&gt;&lt;p&gt;---&lt;/p&gt;&lt;p&gt;Le réseau externe de Fir sera mis à jour le 2 décembre entre 13:00 et 14:00. Pendant cette période, les connexions seront routées vers le lien de secours à 400G.&amp;nbsp; Nous n’anticipons pas de perte de données réseau significatives pendant ce changement.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1480"/>
+    <updated>2025-12-02 22:30</updated>
+    <published>2025-12-02 21:00</published>
+  </entry>
+  
+  <entry>
+    <id>1485</id>
+    <title>External network outage - Panne du réseau externe</title>
+    <content type="html">&lt;p&gt;Due to a linecard failure at SFU campus core router, access from SFU campus to FIR is currently unavailable. This outage does not affect any off campus traffic to FIR&lt;/p&gt;&lt;p&gt;SFU IT fixed the issue.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1485"/>
+    <updated>2025-12-06 16:18</updated>
+    <published>2025-12-06 09:00</published>
+  </entry>
+  
+  <entry>
+    <id>1495</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1495"/>
+    <updated>2025-12-23 21:04</updated>
+    <published>2025-12-23 19:55</published>
+  </entry>
+  
+  <entry>
+    <id>1506</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1506"/>
+    <updated>2026-01-10 17:55</updated>
+    <published>2026-01-10 01:00</published>
+  </entry>
+  
+  <entry>
+    <id>1515</id>
+    <title>Fir nearline maintenance − Maintenance de nearline sur Fir</title>
+    <content type="html">&lt;p&gt;Fir&#39;s nearline backup service will be undergoing maintenance on 2026-02-04&amp;nbsp;&lt;/p&gt;&lt;p&gt;During this time restores from tape will be unavailable.&lt;/p&gt;&lt;p&gt;The work is expected to be completed by the end of the day.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Il y aura une maintenance du service de sauvegarde nearline de Fir le 4 février.&lt;/p&gt;&lt;p&gt;Pendant ce temps, il ne sera pas possible de restaurer des données à partir des sauvegardes sur ruban.&lt;/p&gt;&lt;p&gt;Nous planifions que le service sera de retour en fin de journée.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1515"/>
+    <updated>None</updated>
+    <published>2026-02-04 16:00</published>
+  </entry>
+  
+  <entry>
+    <id>1523</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the (CHOOSE TYPE(S): /home /project /scratch ) filesystem on SYSTEM, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers (CHOOSE TYPE(S): /home /project /scratch ) sur la grappe SYSTEM, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1523"/>
+    <updated>None</updated>
+    <published>2026-01-30 18:35</published>
+  </entry>
+  
+  <entry>
+    <id>1538</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;Unfortunately, this morning we noticed that fir&#39;s lustre filesystem became unstable again. We are aware that there is currently a regression bug in lustre that causes this issue. We are investigating with the vendor and are working on bringing the filesystem back into service.&lt;/p&gt;&lt;p&gt;Thank you for your patience&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1538"/>
+    <updated>2026-02-20 21:05</updated>
+    <published>2026-02-20 17:18</published>
+  </entry>
+  
+  <entry>
+    <id>1541</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;The process took much longer than anticipated.&amp;nbsp; The vendor had requested that we wait so they could gather some analysis.&amp;nbsp; We resolved this current issue overnight.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;There is a problem with the /home /project /scratch filesystems on Fir, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers /home /project /scratch sur la grappe Fir, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;/p&gt;&lt;p&gt;We are actively monitoring and the fix is known, it will just take a relatively short period of time.&lt;/p&gt;&lt;p&gt;Thanks for your patience.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1541"/>
+    <updated>2026-02-26 10:02</updated>
+    <published>2026-02-25 22:05</published>
+  </entry>
+  
+  <entry>
+    <id>1543</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the /home /project /scratch filesystems on Fir, which seems to be unresponsive. We are investigating. / Il y a un problème avec le système de fichiers /home /project /scratch sur la grappe Fir, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;/p&gt;&lt;p&gt;We are actively working to restore service and the fix is known.&lt;/p&gt;&lt;p&gt;Thanks for your patience.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1543"/>
+    <updated>2026-04-13 19:18</updated>
+    <published>2026-04-13 19:17</published>
+  </entry>
+  
+  <entry>
+    <id>1562</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;Update:&lt;/p&gt;&lt;p&gt;Power was restored; the power outage took all compute nodes offline and running jobs were, as a result, cancelled.&amp;nbsp;&amp;nbsp;&lt;/p&gt;&lt;p&gt;We took the opportunity to patch a filesystem bug which will hopefully make the filesystem quite a bit more stable than before.&lt;/p&gt;&lt;p&gt;-----------------&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1562"/>
+    <updated>2026-03-23 23:00</updated>
+    <published>2026-03-23 20:48</published>
+  </entry>
+  
+  <entry>
+    <id>1563</id>
+    <title>Partial Outage - Panne</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;CDU is back online and the GPUs that were affected are also back online.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&lt;br&gt;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Fir is currently partially offline due to a cooling issue. Roughly 50% of the GPUs are offline after a Cooling Distribution Unit (CDU) suffered a failure during routine maintenance and testing. We are working with the vendor to resolve the issue.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1563"/>
+    <updated>2026-03-25 21:00</updated>
+    <published>2026-03-24 20:34</published>
+  </entry>
+  
+  <entry>
+    <id>1565</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Fir will be at reduced capacity from Friday March 27, 2026 through March 30th. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1565"/>
+    <updated>2026-03-30 22:35</updated>
+    <published>2026-03-28 01:13</published>
+  </entry>
+  
+  <entry>
+    <id>1586</id>
+    <title>Temporarily blocked access - Accès bloqués temporairement</title>
+    <content type="html">&lt;p&gt;Following a security incident, we have temporarily suspended login 
+and JupyterHub access. We are actively working to resolve the situation 
+and will provide further details shortly.&lt;/p&gt;
+&lt;p&gt;Thank you for your patience and understanding.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Suite à un incident de sécurité, nous avons procédé à la fermeture 
+temporaire des accès aux noeuds de connexion et à JupyterHub. Nous 
+travaillons activement à résoudre la situation et reviendrons vers vous 
+avec plus de détails sous peu.&lt;/p&gt;
+&lt;p&gt;Merci de votre compréhension.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;
+            &lt;p&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1586"/>
+    <updated>2026-05-01 16:06</updated>
+    <published>2026-04-29 21:14</published>
+  </entry>
+  
+  <entry>
+    <id>1594</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Due to cooling system maintenance.&lt;/p&gt;&lt;p&gt;Fir will be unavailable on May 12 for the whole day. During this time, login node service may be frequently unavailable as we upgrade the storage.&amp;nbsp; Compute nodes and interactive jobs will be completely unavailable as we attempt to upgrade other services during this outage time.&amp;nbsp; Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1594"/>
+    <updated>2026-05-14 00:00</updated>
+    <published>2026-05-12 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1606</id>
+    <title>`ptrace` unavailable − `ptrace` indisponible</title>
+    <content type="html">&lt;p&gt;ptrace functionality has been restored as another mitigation is in place.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;We have temporarily disabled the `ptrace` function due to a security issue. Tools that use `ptrace` do not work at this time, notably debuggers (GDB...) and profilers (perf, Valgrind...).&lt;/p&gt;&lt;p&gt;---&lt;/p&gt;&lt;p&gt;Nous avons temporairement désactivé la fonction `ptrace` à cause d’un problème de sécurité. Les outils qui utilisent `ptrace` ne fonctionnent pas en ce moment, notamment les débogueurs (GDB...) et profileurs (perf, Valgrind...).&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1606"/>
+    <updated>2026-05-26 05:47</updated>
+    <published>2026-05-14 14:01</published>
+  </entry>
+  
+  <entry>
+    <id>1614</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the filesystem on Fir, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers sur la grappe Fir, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1614"/>
+    <updated>None</updated>
+    <published>2026-05-21 20:01</published>
+  </entry>
+  
+  <entry>
+    <id>1657</id>
+    <title>GPUs errors - Erreurs GPUs</title>
+    <content type="html">&lt;p&gt;There is an issue with GPUs erroring and needing a reset, on Fir. You can check the state of the devices with the command `nvidia-smi`. &lt;br&gt;You can also exclude faulty nodes from your job submission with: `--exclude=node[01-05,12]`.&lt;br&gt;We are investigating.&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Un problème affecte les GPUs sur Fir, provoquant des erreurs et nécessitant une réinitialisation. Vous pouvez vérifier l&#39;état des périphériques à l&#39;aide de la commande `nvidia-smi`.&lt;br&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Vous pouvez également exclure les nœuds défectueux lors de la soumission de vos tâches en utilisant : `--exclude=node[01-05,12]`.&lt;br&gt;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Nous enquêtons actuellement sur ce problème.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1657"/>
+    <updated>None</updated>
+    <published>2026-05-01 15:20</published>
+  </entry>
+  
+  <entry>
+    <id>1658</id>
+    <title>Login nodes - noeuds de connexion | Input/Output errors/erreurs </title>
+    <content type="html">&lt;p&gt;&lt;/p&gt;&lt;p&gt;There is a problem with the logins nodes on Fir, which refuse or close connections, or return errors like&amp;nbsp;&lt;span style=&#34;font-size: 1rem;&#34;&gt;`Cannot send after transport endpoint shutdown` or `Input/Output error`.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;We are investigating.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Un problème affecte les nœuds de connexion de Fir, qui refusent ou ferment les connexions ou retournent des erreurs telles que « Cannot send after transport endpoint shutdown » ou « Input/Output error ».&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Nous enquêtons actuellement sur la situation.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1658"/>
+    <updated>None</updated>
+    <published>2026-05-19 15:27</published>
+  </entry>
+  
+  <entry>
+    <id>1667</id>
+    <title>Outage</title>
+    <content type="html">Hello,&lt;br&gt;&lt;br&gt;The Fir cluster is currently undergoing unscheduled maintenance to apply kernel security updates. This work requires rebooting compute nodes and cannot be deferred.&lt;br&gt;&lt;br&gt;What to expect:&lt;br&gt;- Some running jobs may be killed as nodes are drained and rebooted.&lt;br&gt;- New job submissions will queue normally and start once nodes return to service.&lt;br&gt;- Login nodes may be unavailable during the update window.&lt;br&gt;&lt;br&gt;We expect all work to be complete by 4:00 PM today (Pacific). If your job was interrupted, please resubmit once the cluster is back in production.&lt;br&gt;&lt;br&gt;We apologize for the short notice and the disruption. Security updates of this severity have to be applied promptly.&lt;br&gt;&lt;br&gt;We will send a follow-up message once the cluster is fully back in service.&lt;br&gt;&lt;br&gt;Thank you for your patience,&lt;br&gt;Fir Cluster Operations&lt;br&gt;Digital Research Alliance of Canada</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1667"/>
+    <updated>None</updated>
+    <published>2026-07-16 17:19</published>
+  </entry>
+  
+  <entry>
+    <id>1672</id>
+    <title>Planned Maintenance: Fir Cluster Shutdown</title>
+    <content type="html">&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Due to urgent cooling system maintenance, the Fir cluster will be unavailable &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;strong&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;from 9:00 AM Monday, July 27 to 4:00 PM PDT&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/strong&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt; on &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;strong&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Tuesday, July 28, 2026.&amp;nbsp;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;strong&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Impacts&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li style=&#34;list-style-type: disc; font-size: 11pt; font-family: Arial,sans-serif; color: #000000; background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; text-decoration: none; vertical-align: baseline; white-space: pre; line-height: 1.5; mso-line-height-alt: 150%;&#34;&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 0pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Compute nodes will be unavailable during the maintenance window&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;li style=&#34;list-style-type: disc; font-size: 11pt; font-family: Arial,sans-serif; color: #000000; background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; text-decoration: none; vertical-align: baseline; white-space: pre; line-height: 1.5; mso-line-height-alt: 150%;&#34;&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 0pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Job scheduling will be disabled during this period&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;/li&gt;&lt;li style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 12pt; direction: ltr;&#34;&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 0pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 0pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Jupyterhub will not be will be unavailable&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Login
+ nodes, storage systems, and cloud services are expected to remain 
+available, although brief network interruptions may occur.&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;p class=&#34;mcePastedContent&#34; style=&#34;line-height: 1.5; margin-top: 12pt; margin-bottom: 12pt; mso-line-height-alt: 150%; direction: ltr;&#34;&gt;&lt;span style=&#34;color:rgb(0, 0, 0);&#34;&gt;&lt;span style=&#34;font-family: Arial, &#39;Helvetica Neue&#39;, Helvetica, sans-serif&#34;&gt;&lt;span style=&#34;background-color: transparent&#34;&gt;Please plan workloads accordingly.&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1672"/>
+    <updated>None</updated>
+    <published>2026-07-27 16:00</published>
+  </entry>
+  
+  <entry>
+    <id>1718</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There is an unexpected partial power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1718"/>
+    <updated>2026-09-22 05:12</updated>
+    <published>2026-09-21 19:05</published>
+  </entry>
+  
+  <entry>
+    <id>1733</id>
+    <title>GPU nodes temporarily unavailable due to cuda updates</title>
+    <content type="html">&lt;p&gt;We are currently in the process of updating the cuda driver to the latest version to fix security vulnerabilities.&lt;/p&gt;&lt;p&gt;We expect this process to be finished by the end of the day.&lt;/p&gt;&lt;p&gt;Thank you for your understanding&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1733"/>
+    <updated>2026-10-08 23:40</updated>
+    <published>2026-10-08 20:53</published>
+  </entry>
+  
+  <entry>
+    <id>1742</id>
+    <title>GPU nodes temporarily unavailable due to cuda updates</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Update:&lt;br&gt;GPU nodes were successfully updated.&amp;nbsp; New GPU driver and Infiniband firmware.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;-------------&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&lt;br&gt;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;We are currently in the process of updating the cuda driver to the latest version to fix security vulnerabilities.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;We expect this process to be finished within 2 hours.&lt;/p&gt;&lt;p&gt;Thank you for your understanding&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1742"/>
+    <updated>2026-10-13 18:50</updated>
+    <published>2026-10-13 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1753</id>
+    <title>slurm will currently not start new jobs</title>
+    <content type="html">&lt;p&gt;Please be advised that the slurm scheduler is currently &lt;b&gt;paused for starting new jobs.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Currently running jobs are not affected&lt;/p&gt;&lt;p&gt;Job submission is not affected&lt;/p&gt;&lt;p&gt;Jobs will continue to start once this maintenance is finished&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;thank you for your understanding&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1753"/>
+    <updated>2026-10-21 23:00</updated>
+    <published>2026-10-21 21:53</published>
+  </entry>
+  
+  <entry>
+    <id>1763</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;We were able to track the issue down to some incorrect file system usage pattern that the filesystem was not capable of managing or reporting on very well.&amp;nbsp; The vendor will work on patching these areas.&amp;nbsp;&lt;/p&gt;&lt;p&gt;The pattern has also been stopped.&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1763"/>
+    <updated>2026-11-06 21:00</updated>
+    <published>2026-11-05 06:34</published>
+  </entry>
+  
+  <entry>
+    <id>1764</id>
+    <title>lustre filesystem issues</title>
+    <content type="html">&lt;p&gt;We are currently investigating an issue with the lustre filesystem that manifests in /home, /project and /scratch being unavailable.&lt;/p&gt;&lt;p&gt;Meanwhile login nodes might not work as expected. Sorry for the inconvenience.&amp;nbsp;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1764"/>
+    <updated>2026-11-06 07:27</updated>
+    <published>2026-11-06 00:20</published>
+  </entry>
+  
+  <entry>
+    <id>1765</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;We were able to track the issue down to some incorrect file system usage pattern that the filesystem was not capable of managing or reporting on very well.&amp;nbsp; The vendor will work on patching these areas.&amp;nbsp;&lt;/p&gt;&lt;p&gt;The pattern has also been stopped.&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Fir is currently offline due to an unknown issue. We are investigating.&lt;/p&gt;&lt;p&gt;Fir est actuellement hors ligne en raison d&#39;un problème inconnu. Nous menons actuellement une enquête.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1765"/>
+    <updated>2026-11-06 21:00</updated>
+    <published>2026-11-06 09:54</published>
+  </entry>
+  
+  <entry>
+    <id>1770</id>
+    <title>Fir compute is offline due to CVMFS Filesystem problem</title>
+    <content type="html">&lt;p&gt;Fir compute is offline due to CVMFS Filesystem problem, it is being investigated.&lt;/p&gt;&lt;p&gt;New jobs will most likely have failed upon launch.&amp;nbsp; Scheduler has been paused to avoid new jobs starting until this is resolved.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1770"/>
+    <updated>2026-11-12 00:41</updated>
+    <published>2026-11-11 01:50</published>
+  </entry>
+  
+  <entry>
+    <id>1772</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1772"/>
+    <updated>2026-11-12 15:38</updated>
+    <published>2026-11-12 13:02</published>
+  </entry>
+  
+  <entry>
+    <id>1774</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Fir will be unavailable starting on 2026-11-17 to 2026-11-20. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;
+&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;
+&lt;/p&gt;&lt;p&gt;Fir&amp;nbsp;ne sera pas disponible 2026-11-17 de 2026-11-20. Durant cette période, les utilisateurs ne pourront pas se connecter ni exécuter des tâches sur Fir. Toute tâche en cours au moment de l’arrêt de service sera arrêtée et devra être soumise à nouveau une fois les travaux terminés.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1774"/>
+    <updated>2026-11-20 06:00</updated>
+    <published>2026-11-17 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1791</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1791"/>
+    <updated>None</updated>
+    <published>2026-11-24 12:30</published>
+  </entry>
+  
+  <entry>
+    <id>1497</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Work was completed.&amp;nbsp; Majority of effect would have been noticed at around 1200 to 1300 PST.&amp;nbsp; Otherwise, very little would have been seen as an effect.&lt;/p&gt;&lt;p&gt;Storage received upgrades and the system is back online.&lt;/p&gt;&lt;p&gt;------------------&lt;/p&gt;&lt;p&gt;Fir will be unavailable on January 12. During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Fir ne sera pas disponible le 12 janvier. Durant cette période, les utilisateurs ne pourront pas se connecter ni exécuter des tâches sur Fir. Toute tâche en cours au moment de l’arrêt de service sera arrêtée et devra être soumise à nouveau une fois les travaux terminés.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1497"/>
+    <updated>2026-01-13 05:10</updated>
+    <published>2026-01-12 14:00</published>
+  </entry>
+  
+  <entry>
+    <id>1640</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Fir will be unavailable Monday June 15 from 0900h to 1700h PST.&lt;/p&gt;&lt;p&gt;During this time, you will not be able to log in or run jobs on the cluster. Any jobs that are running at the time of the outage will be terminated and you will need to re-submit them once the cluster is back online.&lt;/p&gt;&lt;p&gt;We need to do maintenance on the network which will take all compute nodes, login and storage offline.&lt;/p&gt;&lt;p&gt;Apologies for the short notice, this is required maintenance to hopefully resolve the login node storage drops that we&#39;ve been feeling lately.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1640"/>
+    <updated>2026-06-16 06:00</updated>
+    <published>2026-06-15 16:00</published>
+  </entry>
+  
+  <entry>
+    <id>1698</id>
+    <title>2026-09-01 Planned Slurm upgrade</title>
+    <content type="html">&lt;p&gt;This cluster will undergo planned Slurm updates on September 1st, 2026, starting at 10 am. Users may experience temporary service interruptions while the updates are completed.&lt;/p&gt;&lt;p&gt;Note:
+A reservation has been set such that jobs that would not end before the beginning of the maintenance will remain in the waiting queue.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1698"/>
+    <updated>2026-09-01 22:00</updated>
+    <published>2026-09-01 17:00</published>
+  </entry>
+  
+
+</feed>

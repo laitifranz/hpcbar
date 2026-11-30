@@ -3,12 +3,17 @@ import Testing
 @testable import HPCBarCore
 
 // Fixtures are real responses; tests never touch the network. Those of JSC, NAISS and CINECA
-// were saved on 2026-11-27, the others on 2026-11-28 (see `saved`).
+// were saved on 2026-11-27, those of CHTC, UC Davis, FASRC and ACCESS on 2026-11-30 (see
+// `savedLater`) and those of the Alliance and CSCS later that morning (see `savedXML`), the
+// others on 2026-11-28 (see `saved`).
 private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 
+/// A saved response: `<name>.json`, or `<name>.xml` for a feed that is RSS or Atom.
 private func fixture(_ name: String) throws -> Data {
-    let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
-    return try Data(contentsOf: url)
+    let found = ["json", "xml"].lazy.compactMap {
+        Bundle.module.url(forResource: name, withExtension: $0, subdirectory: "Fixtures")
+    }
+    return try Data(contentsOf: #require(found.first))
 }
 
 /// The saved responses of a site, one per request: `<id>.json`, or `<id>-1.json`, `<id>-2.json`, …
@@ -23,6 +28,12 @@ private func siteFixtures(_ id: String) throws -> [Data] {
 
 /// When the fixtures of the sites added on 2026-11-28 were saved.
 private let saved = try! Date("2026-11-28T18:05:00Z", strategy: .iso8601)
+
+/// When the fixtures of the sites added on 2026-11-30 were saved.
+private let savedLater = try! Date("2026-11-30T07:22:00Z", strategy: .iso8601)
+
+/// When the XML fixtures of the Alliance and CSCS were saved.
+private let savedXML = try! Date("2026-11-30T07:33:00Z", strategy: .iso8601)
 
 private func date(_ string: String) -> Date {
     try! Date(string, strategy: .iso8601)
@@ -607,6 +618,10 @@ private func date(_ string: String) -> Date {
 @Suite struct CatalogTests {
     static let siteIDs = Catalog.builtIn.sites.map(\.id)
 
+    /// Sites whose feed lists only recent incidents and had none when it was saved, so their
+    /// fixture rightly yields nothing. `AllianceFormatTests` reads their older entries.
+    static let quiet: Set<String> = ["narval", "tamia", "trillium", "vulcan"]
+
     private func site(_ id: String) throws -> Site {
         try #require(Catalog.builtIn.site(id))
     }
@@ -633,7 +648,9 @@ private func date(_ string: String) -> Date {
         #expect(!site.clusters.isEmpty)
         let everything = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
         let statuses = try site.clusters.map { try site.format.parse(documents, for: site.cluster($0), now: now) }
-        #expect(statuses.contains { !($0.services.isEmpty && $0.maintenances.isEmpty && $0.news.isEmpty) })
+        #expect(
+            Self.quiet.contains(id)
+                || statuses.contains { !($0.services.isEmpty && $0.maintenances.isEmpty && $0.news.isEmpty) })
         if !everything.services.isEmpty {
             // The site reports health, so each of its clusters must find its own.
             for (known, status) in zip(site.clusters, statuses) {
@@ -662,7 +679,9 @@ private func date(_ string: String) -> Date {
         #expect(documents.count == site.requests.count)
         // No pattern matches everything, so a real response must yield something.
         let status = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
-        #expect(!(status.services.isEmpty && status.maintenances.isEmpty && status.news.isEmpty))
+        #expect(
+            Self.quiet.contains(id)
+                || !(status.services.isEmpty && status.maintenances.isEmpty && status.news.isEmpty))
         #expect(status.fetchedAt == now)
     }
 
@@ -681,12 +700,15 @@ private func date(_ string: String) -> Date {
         ("degraded_performance", .degraded), ("Minor", .degraded),
         ("partial_outage", .major), ("major", .major),
         ("major_outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
+        // Instatus writes its words without spaces.
+        ("HASISSUES", .degraded), ("DEGRADEDPERFORMANCE", .degraded), ("MINOROUTAGE", .degraded),
+        ("PARTIALOUTAGE", .major), ("MAJOROUTAGE", .down),
     ])
     func mapsCommonWords(word: String, expected: Health) {
         #expect(Health(keyword: word) == expected)
     }
 
-    @Test(arguments: ["under_maintenance", "maintenance", "unknown", "", "fine, probably"])
+    @Test(arguments: ["under_maintenance", "UNDERMAINTENANCE", "maintenance", "unknown", "", "fine, probably"])
     func neverGuesses(word: String) {
         #expect(Health(keyword: word) == nil)
     }
@@ -740,6 +762,53 @@ private func date(_ string: String) -> Date {
         #expect(status.nextMaintenance?.start == date("2026-11-29T19:30:00Z"))
     }
 
+    @Test func readsCHTCByComponentAndGroup() throws {
+        let site = try #require(Catalog.builtIn.site("chtc"))
+        #expect(site.requests.map(\.absoluteString) == ["https://status.chtc.wisc.edu/api/v2/summary.json"])
+        func status(_ name: String) throws -> ClusterStatus {
+            let known = try #require(site.clusters.first { $0.name == name })
+            return try format.parse(siteFixtures(site), for: site.cluster(known), now: savedLater)
+        }
+        let htc = try status("CHTC HTC")
+        // The pool and the system itself were under maintenance, which is not a health.
+        #expect(
+            htc.services.map(\.name) == [
+                "Access Points", "External Pools (OSPool, Campus HTCondor Pools)", "File Transfers",
+                "Staging and Projects Space",
+            ])
+        // The only window was due to end on 2026-11-19.
+        #expect(htc.maintenances.isEmpty)
+        let hpc = try status("CHTC HPC")
+        let names = hpc.services.map(\.name)
+        #expect(names.contains("Cluster Nodes and Jobs") && names.contains("High Performance Computing (HPC) System"))
+        #expect(!names.contains("Access Points"))
+        #expect(hpc.health == .ok)
+        #expect(try status("Tiger").services == [ServiceStatus(name: "Tiger Cluster", health: .ok)])
+    }
+
+    @Test func readsUCDavisClustersAndTheirIncidents() throws {
+        let site = try #require(Catalog.builtIn.site("ucdavis"))
+        #expect(site.requests.map(\.absoluteString) == ["https://status.hpc.ucdavis.edu/api/v2/summary.json"])
+        func status(_ name: String) throws -> ClusterStatus {
+            let known = try #require(site.clusters.first { $0.name == name })
+            return try format.parse(siteFixtures(site), for: site.cluster(known), now: savedLater)
+        }
+        let farm = try status("Farm")
+        #expect(farm.services.map(\.name) == ["Cluster: Farm", "Login Node", "Scheduler (Slurm)"])
+        // The storage was degraded, but it is not among Farm's components.
+        #expect(farm.health == .ok)
+        #expect(
+            farm.news.map(\.title) == [
+                "Storage Array FS7 Offline. HPC@UCD is unable to process new storage orders.",
+                "Quobyte issues accessing some files",
+            ])
+        #expect(try status("Hive").news.count == 2)
+        // Both incidents name Farm and Hive only.
+        let franklin = try status("Franklin")
+        #expect(franklin.services.map(\.name) == ["Cluster: Franklin", "Login Node", "Scheduler (Slurm)"])
+        #expect(franklin.news.isEmpty)
+    }
+
     @Test func maintenanceAndUnknownWordsAreNotHealth() throws {
         let page = #"""
             {"components": [
@@ -750,6 +819,210 @@ private func date(_ string: String) -> Date {
         let cluster = Cluster(name: "Alpha", site: "pawsey", match: ["Alpha"])
         let status = try format.parse(Data(page.utf8), for: cluster, now: saved)
         #expect(status.services == [ServiceStatus(name: "Alpha storage", health: .major)])
+    }
+}
+
+@Suite struct InstatusFormatTests {
+    let format = InstatusFormat()
+    let cannon = Cluster(name: "Cannon", site: "fasrc", match: ["FAS Research Computing"])
+    let alpha = Cluster(name: "Alpha", site: "fasrc", match: ["Alpha"])
+
+    private func parse(_ json: String, for cluster: Cluster) throws -> ClusterStatus {
+        try format.parse(Data(json.utf8), for: cluster, now: savedLater)
+    }
+
+    @Test func readsThePageHealthAndItsMaintenance() throws {
+        let status = try format.parse(siteFixtures("fasrc"), for: cannon, now: savedLater)
+        #expect(status.services == [ServiceStatus(name: "FAS Research Computing", health: .ok)])
+        #expect(status.news.isEmpty)
+        #expect(status.maintenances.count == 1)
+        let window = try #require(status.nextMaintenance)
+        #expect(window.title == "FASRC Monthly Maintenance December 7, 2026 9am - 1pm")
+        #expect(window.start == date("2026-12-07T14:00:00Z"))
+        // 240 minutes later.
+        #expect(window.end == date("2026-12-07T18:00:00Z"))
+        #expect(window.url?.host() == "status.rc.fas.harvard.edu")
+    }
+
+    @Test func aClusterThatDoesNotMatchThePageSeesOnlyItsOwnTitles() throws {
+        let other = try format.parse(siteFixtures("fasrc"), for: alpha, now: savedLater)
+        #expect(other == ClusterStatus(fetchedAt: savedLater))
+        let monthly = Cluster(name: "Monthly", site: "fasrc", match: ["Monthly Maintenance"])
+        let status = try format.parse(siteFixtures("fasrc"), for: monthly, now: savedLater)
+        #expect(status.maintenances.count == 1)
+        // The page's health is not this cluster's.
+        #expect(status.health == nil)
+    }
+
+    @Test func keepsMaintenanceInProgressAndDropsFinished() throws {
+        let during = try format.parse(siteFixtures("fasrc"), for: cannon, now: date("2026-12-07T15:00:00Z"))
+        #expect(during.isInMaintenance(at: date("2026-12-07T15:00:00Z")))
+        let after = try format.parse(siteFixtures("fasrc"), for: cannon, now: date("2026-12-07T18:30:00Z"))
+        #expect(after.maintenances.isEmpty)
+    }
+
+    // The fixture has no incident; these follow the Instatus documentation.
+    @Test func anOpenIncidentMakesThePageHealthWorse() throws {
+        let page = #"""
+            {"page": {"name": "FAS Research Computing", "url": "https://example.org", "status": "HASISSUES"},
+             "activeIncidents": [
+               {"id": "a", "name": "Alpha login fails", "started": "2026-11-30T05:00:00.000Z",
+                "status": "INVESTIGATING", "impact": "MAJOROUTAGE", "url": "https://example.org/a",
+                "updatedAt": "2026-11-30T06:00:00.000Z"},
+               {"id": "b", "name": "Beta is slow", "started": "2026-11-29T05:00:00.000Z",
+                "status": "RESOLVED", "impact": "MAJOROUTAGE", "updatedAt": "2026-11-29T06:00:00.000Z"}]}
+            """#
+        let status = try parse(page, for: cannon)
+        #expect(status.services == [ServiceStatus(name: "FAS Research Computing", health: .down)])
+        #expect(status.news == [NewsItem(title: "Alpha login fails", body: "", date: date("2026-11-30T06:00:00Z"))])
+        // Another cluster gets the incident that names it, but not the page's health.
+        #expect(try parse(page, for: alpha).news.count == 1)
+        #expect(try parse(page, for: alpha).health == nil)
+        let plain = #"{"page": {"name": "FAS Research Computing", "status": "HASISSUES"}}"#
+        #expect(try parse(plain, for: cannon).health == .degraded)
+    }
+
+    @Test(arguments: ["UNDERMAINTENANCE", "SOMETHINGNEW", ""])
+    func maintenanceAndUnknownWordsAreNotHealth(word: String) throws {
+        // Not even when an incident claims to have no impact.
+        let page = #"""
+            {"page": {"name": "FAS Research Computing", "status": "\#(word)"},
+             "activeIncidents": [
+               {"name": "Notice", "impact": "OPERATIONAL", "updatedAt": "2026-11-30T06:00:00.000Z"}],
+             "activeMaintenances": [
+               {"name": "Running", "start": "2026-11-30T07:00:00.000Z", "status": "INPROGRESS", "duration": "60"},
+               {"name": "Over", "start": "2026-11-30T06:00:00.000Z", "status": "COMPLETED", "duration": 600},
+               {"name": "Open", "start": "2026-12-01T06:00:00.000Z", "status": "NOTSTARTEDYET", "duration": null}]}
+            """#
+        let status = try parse(page, for: cannon)
+        #expect(status.services.isEmpty)
+        #expect(status.health == nil)
+        // The duration is read as a number or as text; without one the window has no end.
+        #expect(
+            status.maintenances == [
+                Maintenance(title: "Running", start: date("2026-11-30T07:00:00Z"), end: date("2026-11-30T08:00:00Z")),
+                Maintenance(title: "Open", start: date("2026-12-01T06:00:00Z")),
+            ])
+        #expect(status.isInMaintenance(at: savedLater))
+    }
+
+    @Test func incidentsOfAnUnexpectedShapeAreSkipped() throws {
+        let page = #"{"page": {"name": "FAS Research Computing", "status": "UP"}, "activeIncidents": {"count": 2}}"#
+        let status = try parse(page, for: cannon)
+        #expect(status.health == .ok)
+        #expect(status.news.isEmpty)
+    }
+}
+
+@Suite struct ACCESSFormatTests {
+    let format = ACCESSFormat()
+
+    private func cluster(_ name: String) throws -> Cluster {
+        let site = try #require(Catalog.builtIn.site("access"))
+        return site.cluster(try #require(site.clusters.first { $0.name == name }))
+    }
+
+    @Test func readsOnlyTheOutagesOfThisClustersResources() throws {
+        let anvil = try format.parse(siteFixtures("access"), for: cluster("Anvil"), now: savedLater)
+        #expect(
+            anvil.maintenances == [
+                Maintenance(
+                    title: "Anvil Downtime (December 4-6)", start: date("2026-11-24T16:00:00Z"),
+                    end: date("2026-12-05T05:59:00Z"))
+            ])
+        let bridges = try format.parse(siteFixtures("access"), for: cluster("Bridges-2"), now: savedLater)
+        #expect(
+            bridges.maintenances.map(\.title) == [
+                "Bridges-2 Migration Scheduled Downtime: November 9 Through December 2026"
+            ])
+        #expect(bridges.nextMaintenance?.start == date("2026-11-09T14:00:00Z"))
+        #expect(bridges.nextMaintenance?.end == date("2026-12-14T17:00:00Z"))
+        #expect(bridges.isInMaintenance(at: savedLater))
+        #expect(bridges.news.isEmpty)
+    }
+
+    @Test func anOutageWithoutAnEndIsShownWithItsText() throws {
+        let anvil = try format.parse(siteFixtures("access"), for: cluster("Anvil"), now: savedLater)
+        #expect(anvil.news.count == 1)
+        let item = try #require(anvil.news.first)
+        #expect(item.title == "Anvil Login Issues")
+        #expect(item.date == date("2026-11-19T06:02:00Z"))
+        #expect(item.body.hasPrefix("Update:\nAs of 11/19/26 @ 3 PM EDT, Anvil login issues have been resolved."))
+        #expect(item.body.hasSuffix("\nThe Anvil Team"))
+        #expect(!item.body.contains("<") && !item.body.contains("&nbsp;"))
+    }
+
+    @Test func theFeedHasNoHealth() throws {
+        // No outage was listed for Delta. That is not a report that Delta works.
+        let delta = try format.parse(siteFixtures("access"), for: cluster("Delta"), now: savedLater)
+        #expect(delta == ClusterStatus(fetchedAt: savedLater))
+        #expect(delta.health == nil)
+        #expect(try format.parse(siteFixtures("access"), for: cluster("Anvil"), now: savedLater).health == nil)
+    }
+
+    @Test func dropsAnOutageThatIsOver() throws {
+        let later = date("2026-12-06T00:00:00Z")
+        #expect(try format.parse(siteFixtures("access"), for: cluster("Anvil"), now: later).maintenances.isEmpty)
+        #expect(try format.parse(siteFixtures("access"), for: cluster("Bridges-2"), now: later).maintenances.count == 1)
+    }
+
+    // The fixture names only Anvil, Bridges-2 and Neocortex. The other resource IDs here were
+    // read from the full list of ACCESS news on 2026-11-30, which is not kept; "deltaai" is
+    // made up, to show that Delta's patterns leave a machine with a longer name alone.
+    @Test(arguments: [
+        ("Delta", ["Delta CPU"]), ("Expanse", ["Expanse"]), ("Jetstream2", ["Jetstream2"]), ("Ookami", ["Ookami"]),
+        ("Anvil", []),
+    ])
+    func knownClustersSelectTheirResources(name: String, expected: [String]) throws {
+        let feed = #"""
+            {"results": [
+              {"Subject": "Delta CPU", "OutageStart": "2026-12-01T14:00:00Z", "OutageEnd": "2026-12-01T20:00:00Z",
+               "OutageType": "Full", "AffectedResources": [
+                 {"ResourceID": "delta-cpu.ncsa.access-ci.org"}, {"ResourceID": "delta.ncsa.access-ci.org"}]},
+              {"Subject": "Another machine", "OutageStart": "2026-12-01T14:00:00Z",
+               "OutageEnd": "2026-12-01T20:00:00Z", "OutageType": "Full",
+               "AffectedResources": [{"ResourceID": "deltaai.ncsa.access-ci.org"}]},
+              {"Subject": "Expanse", "OutageStart": "2026-12-02T14:00:00Z", "OutageEnd": "2026-12-02T20:00:00Z",
+               "OutageType": "Partial", "AffectedResources": [
+                 {"ResourceID": "expanse-gpu.sdsc.access-ci.org"}, {"ResourceID": "expanse.sdsc.access-ci.org"}]},
+              {"Subject": "Jetstream2", "OutageStart": "2026-12-03T14:00:00Z", "OutageEnd": "2026-12-03T20:00:00Z",
+               "OutageType": "Degraded", "AffectedResources": [{"ResourceID": "jetstream2-gpu.indiana.access-ci.org"}]},
+              {"Subject": "Ookami", "OutageStart": "2026-12-04T14:00:00Z", "OutageEnd": "2026-12-04T20:00:00Z",
+               "OutageType": "Full", "AffectedResources": [{"ResourceID": "ookami.sbu.access-ci.org"}]},
+              {"Subject": "Everyone", "OutageStart": "2026-12-05T14:00:00Z", "OutageEnd": "2026-12-05T20:00:00Z",
+               "OutageType": "Full", "AffectedResources": []}]}
+            """#
+        let status = try format.parse(Data(feed.utf8), for: cluster(name), now: savedLater)
+        #expect(status.maintenances.map(\.title) == expected)
+        // An outage that names no resource reaches only a cluster without patterns.
+        let all = Cluster(name: "All", site: "access", match: [])
+        #expect(try format.parse(Data(feed.utf8), for: all, now: savedLater).maintenances.count == 6)
+    }
+
+    @Test func noticesAreNewsAndAnOpenEndedFutureOutageIsAWindow() throws {
+        let feed = #"""
+            {"results": [
+              {"Subject": " New scheduler ", "Content": "<p>Slurm &amp; friends</p>",
+               "OutageStart": "2026-12-01T14:00:00Z", "OutageEnd": "2026-12-20T20:00:00Z",
+               "OutageType": "Reconfiguration", "AffectedResources": [{"ResourceID": "anvil.purdue.access-ci.org"}]},
+              {"Subject": "Power work", "OutageStart": "2026-12-02T14:00:00Z", "OutageEnd": null,
+               "OutageType": "A new type", "AffectedResources": [{"ResourceID": "anvil.purdue.access-ci.org"}]}]}
+            """#
+        let status = try format.parse(Data(feed.utf8), for: cluster("Anvil"), now: savedLater)
+        #expect(
+            status.news == [
+                NewsItem(title: "New scheduler", body: "Slurm & friends", date: date("2026-12-01T14:00:00Z"))
+            ])
+        #expect(status.maintenances == [Maintenance(title: "Power work", start: date("2026-12-02T14:00:00Z"))])
+        #expect(status.health == nil)
+    }
+
+    @Test func stripsHTML() {
+        let html =
+            "<p dir=\"ltr\"><span>Dear&nbsp;users,</span></p>\n\n<ul><li>one</li><li>a &lt; b</li></ul>"
+            + "<p>See <a href=\"https://example.org\">the   page</a>.<br/>Thanks</p>"
+        #expect(plainText(html: html) == "Dear users,\none\na < b\nSee the page.\nThanks")
+        #expect(plainText(html: "") == "")
     }
 }
 
@@ -1102,5 +1375,184 @@ private func date(_ string: String) -> Date {
     @Test(arguments: ["", "h", "soon", "-2h"])
     func rejectsWhatIsNotADuration(text: String) {
         #expect(CommandLineTool.duration(text) == nil)
+    }
+}
+
+@Suite struct AllianceFormatTests {
+    let format = AllianceFormat()
+
+    private func cluster(_ name: String, match: [String] = []) -> Cluster {
+        Cluster(name: name, site: name.lowercased(), match: match)
+    }
+
+    private func feed(_ entries: String) -> Data {
+        Data("<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\">\(entries)</feed>".utf8)
+    }
+
+    @Test func everySystemIsASiteOfOneGroup() throws {
+        let sites = Catalog.builtIn.sites.filter { $0.group == "Alliance Canada" }
+        #expect(sites.count == 8)
+        #expect(sites.allSatisfy { $0.requests.count == 1 && $0.clusters.count == 1 && $0.clusters[0].match.isEmpty })
+        let fir = try #require(Catalog.builtIn.site("fir"))
+        #expect(fir.requests.map(\.absoluteString) == ["https://status.alliancecan.ca/system/Fir/all.rss"])
+        let group = try #require(Catalog.builtIn.groups.first { $0.name == "Alliance Canada" })
+        #expect(group.sites.map(\.id) == sites.map(\.id))
+        #expect(group.country == "Canada")
+        // A site without a group is listed alone, under its own name.
+        #expect(Catalog.builtIn.groups.first { $0.name == "CSCS" }?.sites.map(\.id) == ["cscs"])
+    }
+
+    @Test func readsRecentIncidentsNewestFirst() throws {
+        let status = try format.parse(siteFixtures("fir"), for: cluster("Fir"), now: savedXML)
+        #expect(status.news.count == 2)
+        #expect(status.news[0].title == "Problem with login nodes - Problème avec les noeuds de connexion")
+        #expect(status.news[0].date == date("2026-11-24T12:30:00Z"))
+        #expect(status.news.map(\.date) == status.news.map(\.date).sorted(by: >))
+        #expect(status.maintenances.isEmpty)
+        #expect(status.services.isEmpty)
+        #expect(status.health == nil)
+    }
+
+    @Test func dropsIncidentsOlderThanTwoWeeks() throws {
+        // tamIA's last incident was on 2026-10-06.
+        #expect(try format.parse(siteFixtures("tamia"), for: cluster("tamIA"), now: savedXML).news.isEmpty)
+        var patient = AllianceFormat()
+        patient.maxAge = 400 * 86400
+        patient.maxItems = 100
+        let all = try patient.parse(siteFixtures("tamia"), for: cluster("tamIA"), now: savedXML).news
+        #expect(all.count == 15)
+        #expect(all.last?.title == "Outage - Panne")
+        #expect(all.last?.date == date("2025-12-02T21:00:00Z"))
+        // The text is the HTML of the entry without its tags.
+        #expect(all.last?.body.hasPrefix("A switch has unexpectedly restarted, affecting some servers.") == true)
+        #expect(all.allSatisfy { !$0.body.contains("<") })
+    }
+
+    @Test func keepsOnlyTitlesMatchingThePatterns() throws {
+        let planned = try format.parse(
+            siteFixtures("fir"), for: cluster("Fir", match: ["planned outage"]), now: savedXML)
+        #expect(planned.news.map(\.title) == ["Planned Outage - Arrêt planifié"])
+        let none = try format.parse(siteFixtures("fir"), for: cluster("Fir", match: ["no such thing"]), now: savedXML)
+        #expect(none == ClusterStatus(fetchedAt: savedXML))
+    }
+
+    /// The fixtures hold nothing in the future, so this shape is assumed.
+    @Test func readsAnEntryDatedAheadAsPlannedWork() throws {
+        let document = feed(
+            """
+            <entry><id>1</id><title>Planned Outage</title><content type="html">&lt;p&gt;Soon&lt;/p&gt;</content>
+            <link href="https://status.alliancecan.ca/view_incident?incident=1"/>
+            <updated>2026-12-03 18:00</updated><published>2026-12-02 13:00</published></entry>
+            <entry><id>2</id><title>Open end</title><updated>None</updated><published>2026-12-05 08:00</published></entry>
+            <entry><id>3</id><title>No date</title><published>soon</published></entry>
+            """)
+        let status = try format.parse(document, for: cluster("Fir"), now: savedXML)
+        #expect(
+            status.maintenances == [
+                Maintenance(
+                    title: "Planned Outage", start: date("2026-12-02T13:00:00Z"), end: date("2026-12-03T18:00:00Z"),
+                    url: URL(string: "https://status.alliancecan.ca/view_incident?incident=1")),
+                Maintenance(title: "Open end", start: date("2026-12-05T08:00:00Z")),
+            ])
+        #expect(status.news.isEmpty)
+    }
+
+    @Test func rejectsADocumentThatIsNotAFeed() {
+        let rss = Data("<rss><channel><item><title>x</title></item></channel></rss>".utf8)
+        #expect(throws: FeedError.self) { try format.parse(rss, for: cluster("Fir"), now: savedXML) }
+        #expect(throws: FeedError.self) {
+            try format.parse(Data("<feed><entry>".utf8), for: cluster("Fir"), now: savedXML)
+        }
+    }
+}
+
+@Suite struct OneUptimeFormatTests {
+    let format = OneUptimeFormat()
+
+    private func cluster(_ name: String) throws -> Cluster {
+        let site = try #require(Catalog.builtIn.site("cscs"))
+        return try site.cluster(#require(site.clusters.first { $0.name == name }))
+    }
+
+    @Test func readsIncidentsAndAnnouncementsNewestFirst() throws {
+        let daint = try format.parse(siteFixtures("cscs"), for: cluster("Daint"), now: savedXML)
+        #expect(
+            daint.news.map(\.title) == [
+                "Announcement: Upcoming per-user quotas on iopsstor /scratch", "Incident: Issue with capstor",
+                "Incident: Issue with Capstor",
+            ])
+        #expect(daint.news[1].date == date("2026-11-25T06:57:59Z"))
+        #expect(daint.news[1].body.hasPrefix("We are investigating a problem affecting the capstor/store file system"))
+        #expect(daint.maintenances.isEmpty)
+        #expect(daint.services.isEmpty)
+        #expect(daint.health == nil)
+    }
+
+    @Test func keepsOnlyTitlesMatchingTheCluster() throws {
+        // Eiger does not use Iopsstor, so the announcement about it is left out.
+        let eiger = try format.parse(siteFixtures("cscs"), for: cluster("Eiger"), now: savedXML)
+        #expect(
+            eiger.news.map(\.date)
+                == ["2026-11-25T06:57:59Z", "2026-11-23T14:45:00Z"].map(date))
+        let other = Cluster(name: "Other", site: "cscs", match: ["no such thing"])
+        #expect(try format.parse(siteFixtures("cscs"), for: other, now: savedXML) == ClusterStatus(fetchedAt: savedXML))
+    }
+
+    @Test func keepsARunningMaintenanceAndDropsItWhenOver() throws {
+        let during = date("2026-11-18T08:00:00Z")
+        let clariden = try format.parse(siteFixtures("cscs"), for: cluster("Clariden"), now: during)
+        #expect(
+            clariden.maintenances == [
+                Maintenance(
+                    title: "Clariden Monthly Maintenance - Wednesday 18 November 2026",
+                    start: date("2026-11-18T07:00:00Z"), end: date("2026-11-18T15:00:00Z"),
+                    url: URL(string: "https://status.cscs.ch/scheduled-events/8a0ae84f-7fb5-4708-8633-9ee3c6b30be8"))
+            ])
+        #expect(clariden.isInMaintenance(at: during))
+        let after = try format.parse(siteFixtures("cscs"), for: cluster("Clariden"), now: date("2026-11-18T15:00:00Z"))
+        #expect(after.maintenances.isEmpty)
+    }
+
+    @Test func findsSäntisWrittenWithoutItsUmlaut() throws {
+        let during = date("2026-10-02T09:00:00Z")
+        let säntis = try format.parse(siteFixtures("cscs"), for: cluster("Säntis"), now: during)
+        // The one that is running, then the next one, which was already announced.
+        #expect(
+            säntis.maintenances.map(\.title) == [
+                "Clariden, Daint and Santis – Hot patch",
+                "Scheduled Maintenance: Säntis Monthly Maintenance: Wednesday 18 November 2026",
+            ])
+        #expect(säntis.maintenances.first?.end == date("2026-10-03T10:00:00Z"))
+    }
+
+    @Test func readsTheWindowFromTheText() {
+        let sameDay = OneUptimeFormat.window("Scheduled from Wed, 18 Nov 2026 07:00 to 15:00 UTC.\n\nMore text")
+        #expect(sameDay?.start == date("2026-11-18T07:00:00Z"))
+        #expect(sameDay?.end == date("2026-11-18T15:00:00Z"))
+        let twoDays = OneUptimeFormat.window("Scheduled from Fri, 02 Oct 2026 08:00 UTC to Sat, 03 Oct 2026 10:00 UTC.")
+        #expect(twoDays?.start == date("2026-10-02T08:00:00Z"))
+        #expect(twoDays?.end == date("2026-10-03T10:00:00Z"))
+        #expect(OneUptimeFormat.window("We will update the kernel.") == nil)
+        #expect(OneUptimeFormat.window("Scheduled from Wed, 18 Nov 2026 15:00 to 07:00 UTC.") == nil)
+    }
+
+    /// Without a window in its text, a maintenance starts when its item is dated and has no end.
+    @Test func fallsBackToTheDateOfTheItem() throws {
+        let document = Data(
+            """
+            <rss version="2.0"><channel><title>Updates</title>
+            <item><title>Scheduled Maintenance: Kernel update</title><description>We will update the kernel.</description>
+            <link>https://status.example.org/scheduled-events/1</link><pubDate>Wed, 02 Dec 2026 07:00:00 GMT</pubDate></item>
+            <item><title>Incident: No date</title><pubDate>soon</pubDate></item>
+            </channel></rss>
+            """.utf8)
+        let status = try format.parse(document, for: Cluster(name: "All", site: "cscs", match: []), now: savedXML)
+        #expect(
+            status.maintenances == [
+                Maintenance(
+                    title: "Kernel update", start: date("2026-12-02T07:00:00Z"),
+                    url: URL(string: "https://status.example.org/scheduled-events/1"))
+            ])
+        #expect(status.news.isEmpty)
     }
 }

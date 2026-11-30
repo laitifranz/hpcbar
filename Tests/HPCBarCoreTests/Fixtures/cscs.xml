@@ -1,0 +1,1532 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>CSCS Status Page Updates</title>
+<description>The page monitors the status of major services provided to the CSCS users community</description>
+<link>https://status.cscs.ch</link>
+<atom:link href="https://status.cscs.ch/rss" rel="self" type="application/rss+xml" />
+
+<item>
+<title>Announcement: Upcoming per-user quotas on iopsstor /scratch</title>
+<description>During the **week of 1 December 2026**, per-user quotas will be enforced on **iopsstor `/scratch`**:
+
+- **50 TB** of space per user
+- **50 million inodes (files)** per user
+
+We expect to apply them **between Tuesday 1 and Friday 5 December 2026**, and the exact day will be confirmed here once they are in place.
+
+`/scratch` is temporary, job-scoped storage (copy in, process, copy out, clean up), not a place to keep datasets long term. These quotas keep the filesystem healthy and performant for all workloads.
+
+**What you should do:** keep only what you currently need on `/scratch`, and move or clean up the rest.
+
+Users currently over either limit will be contacted individually and will have until **1 January 2027** to get back under quota.
+
+If you have a genuine need to keep larger data on iopsstor, please open a Service Desk ticket describing your use case; we will evaluate it case by case and get back to you on how to proceed.</description>
+<link>https://status.cscs.ch/announcements/ec3d1b5d-cc20-425c-b9d9-19d251c32717</link>
+<guid>https://status.cscs.ch/announcements/ec3d1b5d-cc20-425c-b9d9-19d251c32717</guid>
+<pubDate>Fri, 27 Nov 2026 14:36:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Issue with capstor</title>
+<description>We are investigating a problem affecting the capstor/store file system, which is also affecting logins. CSCS engineers are working together with HPE to identify the root cause.</description>
+<link>https://status.cscs.ch/incidents/0ce1aad1-da97-4656-ba6f-413ae64d8a26</link>
+<guid>https://status.cscs.ch/incidents/0ce1aad1-da97-4656-ba6f-413ae64d8a26</guid>
+<pubDate>Wed, 25 Nov 2026 06:57:59 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Issue with Capstor</title>
+<description>Some users are experiencing slowdowns using the Capstor file system, which seems to be related to a heavy load on one of the Capstor servers.</description>
+<link>https://status.cscs.ch/incidents/af3548de-6a0b-442f-a60e-fb37912a49d7</link>
+<guid>https://status.cscs.ch/incidents/af3548de-6a0b-442f-a60e-fb37912a49d7</guid>
+<pubDate>Mon, 23 Nov 2026 14:45:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Maintenance on Developer Portal and API Gateway: 18 November 2026 from 09:00 to 10:00 CET</title>
+<description>Scheduled from Wed, 18 Nov 2026 08:00 to 09:00 UTC.
+
+The Developer Portal and API Gateway will be under maintenance on Wednesday, 18 November 2026, from 09:00 to 10:00 CET. As a consequence, all FirecREST APIs — and other APIs interfaced by api.cscs.ch — will be unavailable during this period.
+
+</description>
+<link>https://status.cscs.ch/scheduled-events/e56c05fe-ab70-4bb3-a266-80a9bd9673e9</link>
+<guid>https://status.cscs.ch/scheduled-events/e56c05fe-ab70-4bb3-a266-80a9bd9673e9</guid>
+<pubDate>Wed, 18 Nov 2026 08:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Monthly Maintenance - Wednesday 18 November 2026</title>
+<description>Scheduled from Wed, 18 Nov 2026 07:00 to 15:00 UTC.
+
+Scheduled maintenance is planned for **Clariden on Wednesday, 18 November 2026, from 08:00 to 16:00 CET**.
+
+A node image update will be performed across all compute and login nodes to deploy a new kernel, alongside updates to several user-facing services.
+
+Access to login nodes should therefore be considered at risk throughout this period**. **Slurm queues will be run down to accommodate the above actions.
+
+Full changelogs for Clariden will be published at the conclusion of the maintenance activities: [https://docs.cscs.ch/clusters/clariden/#change-log](https://docs.cscs.ch/clusters/clariden/#change-log)</description>
+<link>https://status.cscs.ch/scheduled-events/8a0ae84f-7fb5-4708-8633-9ee3c6b30be8</link>
+<guid>https://status.cscs.ch/scheduled-events/8a0ae84f-7fb5-4708-8633-9ee3c6b30be8</guid>
+<pubDate>Wed, 18 Nov 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Scheduled Maintenance: Säntis Monthly Maintenance: Wednesday 18 November 2026</title>
+<description>Scheduled from Wed, 18 Nov 2026 07:00 to 11:00 UTC.
+
+Scheduled maintenance is planned for **Daint and Eiger on Wednesday, 18 November 2026, from 08:00 to 12:00 CET**. 
+
+A node image update will be performed across all compute and login nodes to deploy a new kernel, alongside updates to several user-facing services. 
+
+Access to login nodes should therefore be considered at risk throughout this period**. **Slurm queues will be run down to accommodate the above actions.
+
+Full changelogs for Daint and Eiger will be published at the conclusion of the maintenance activities: https://docs.cscs.ch/clusters/santis/#change-log</description>
+<link>https://status.cscs.ch/scheduled-events/da5a6be1-5742-46d4-923d-de64346b6058</link>
+<guid>https://status.cscs.ch/scheduled-events/da5a6be1-5742-46d4-923d-de64346b6058</guid>
+<pubDate>Wed, 18 Nov 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Monthly Maintenance: Wednesday 18 November 2026 </title>
+<description>Scheduled from Wed, 18 Nov 2026 07:00 to 15:00 UTC.
+
+Scheduled maintenance is planned for **Daint and Eiger on Wednesday, 18 November 2026, from 08:00 to 16:00 CET**. The following services will be affected:
+
+- **Eiger compute nodes:** Hardware maintenance will be carried out on cabinets hosting Eiger compute nodes, temporarily reducing the number of nodes available through Slurm. In particular, **all nodes in the debug partition will be unavailable** during this intervention. In addition, a rolling update will be performed across all compute nodes to deploy a new kernel, alongside updates to several user-facing services.
+- **Daint compute nodes:** A rolling update will be performed across all compute nodes to deploy a new kernel, alongside updates to several user-facing services.
+- **Login node access:** Daint and Eiger login nodes will be rebooted sequentially during the maintenance window. Access to login nodes should therefore be considered at risk throughout this period.
+
+Slurm queues will be run down to accommodate the above actions. 
+
+Full changelogs for Daint and Eiger will be published at the conclusion of the maintenance activities:
+
+Daint: https://docs.cscs.ch/clusters/daint/#change-log
+Eiger: https://docs.cscs.ch/clusters/eiger/#change-log</description>
+<link>https://status.cscs.ch/scheduled-events/f5c66349-1821-4074-a8e9-4870a9bb2ee8</link>
+<guid>https://status.cscs.ch/scheduled-events/f5c66349-1821-4074-a8e9-4870a9bb2ee8</guid>
+<pubDate>Wed, 18 Nov 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Issue with Capstor</title>
+<description>We are investigating a problem affecting the capstor/store file system, which is also affecting logins. CSCS engineers are working together with HPE to identify the root cause.</description>
+<link>https://status.cscs.ch/incidents/15d0013a-a9c4-4565-ba2a-4aa00857c88a</link>
+<guid>https://status.cscs.ch/incidents/15d0013a-a9c4-4565-ba2a-4aa00857c88a</guid>
+<pubDate>Mon, 16 Nov 2026 07:09:51 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Issue with Capstor </title>
+<description>We are investigating a problem affecting the capstor/store file system, which is also affecting logins. CSCS engineers are working together with HPE to identify the root cause.</description>
+<link>https://status.cscs.ch/incidents/3ea5d3f6-b849-49db-b8bf-24578061ae90</link>
+<guid>https://status.cscs.ch/incidents/3ea5d3f6-b849-49db-b8bf-24578061ae90</guid>
+<pubDate>Thu, 12 Nov 2026 20:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Reminder: Scratch Filesystem Cleanup Policies</title>
+<description>We would like to remind you of the **[automatic cleanup policies](https://docs.cscs.ch/storage/filesystems/#cleanup-and-expiration_1)** that apply to the scratch filesystems.
+
+- `/capstor/scratch/cscs/$USER`
+- `/iopsstor/scratch/cscs/$USER`
+- `/ritom/scratch/cscs/$USER`
+
+Until now, the cleanup policy has not been enforced on **Ritom (VAST Data)**. However, you should be aware that the policy also applies to Ritom and that automatic cleanup will be enabled imminently.
+
+**We strongly encourage you to review the contents of your scratch directories and move any data you wish to retain to an appropriate long-term storage location.**
+
+Please remember that scratch filesystems are intended for temporary storage of data associated with running computations and should not be used for long-term data retention.
+
+For further information, please refer to our [filesystem documentation](https://docs.cscs.ch/storage/filesystems/#cleanup-and-expiration_1).</description>
+<link>https://status.cscs.ch/announcements/ce2eafcc-22d2-4c64-bd18-17a757505313</link>
+<guid>https://status.cscs.ch/announcements/ce2eafcc-22d2-4c64-bd18-17a757505313</guid>
+<pubDate>Mon, 26 Oct 2026 15:08:05 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden, Daint and Santis – Hot patch</title>
+<description>Scheduled from Fri, 02 Oct 2026 08:00 UTC to Sat, 03 Oct 2026 10:00 UTC.
+
+Dear users,
+
+Today we will be applying a hot patch to the **Clariden**, **Daint **and** Santis** clusters. The systems should remain largely available throughout, but you may notice some temporary disruptions:
+
+- **Jobs:** some jobs may wait in the queue slightly longer than usual. No action is required.
+- **Login nodes:** these will be rebooted one at a time, so you may be logged out and need to reconnect.
+
+We apologise for any inconvenience and thank you for your understanding and support.</description>
+<link>https://status.cscs.ch/scheduled-events/3fa70397-d960-45ca-b2a0-fe945ddfa916</link>
+<guid>https://status.cscs.ch/scheduled-events/3fa70397-d960-45ca-b2a0-fe945ddfa916</guid>
+<pubDate>Fri, 02 Oct 2026 08:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Bristen GPU nodes unavailable</title>
+<description>Scheduled from Tue, 29 Sep 2026 05:00 UTC to Fri, 04 Dec 2026 17:00 UTC.
+
+Dear Bristen Users,
+
+Starting on the morning of **Tuesday, 29 September**, the GPU nodes will be removed from Bristen, as they are required for other activities at CSCS. No GPU nodes will be available on Bristen during this period.
+
+The nodes are expected to be unavailable until at least 27 November. As the exact timeline depends on several factors, we are announcing the unavailability through Friday, 4 December (included). If the nodes can be returned earlier, we will update this page and notify you as soon as they are back in service.
+
+Please plan your workloads accordingly. Jobs that cannot complete before the nodes are removed will not be able to start, and queued jobs requiring GPU nodes will remain pending until the nodes are returned.
+
+We apologize for the inconvenience and thank you for your understanding. If you have any questions, please contact us through the usual support channels.
+
+Best regards,
+The ML Platform Team</description>
+<link>https://status.cscs.ch/scheduled-events/bcaec9d1-3739-4560-b03c-2a7343439645</link>
+<guid>https://status.cscs.ch/scheduled-events/bcaec9d1-3739-4560-b03c-2a7343439645</guid>
+<pubDate>Tue, 29 Sep 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Fabric network degraded</title>
+<description>We are facing issues on the fabric network, this will have an effect on your running jobs, especially when they are doing communication over the wire, but also the parallel filesystems are affected, i.e. capstor, iopsstor and ritom. Potentially also the home directories are affected, our engineers are looking into the issue and we hope to resolve it quickly.</description>
+<link>https://status.cscs.ch/incidents/5ee3a30d-c538-4737-8309-d7f0ab103c8a</link>
+<guid>https://status.cscs.ch/incidents/5ee3a30d-c538-4737-8309-d7f0ab103c8a</guid>
+<pubDate>Thu, 24 Sep 2026 11:56:50 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: IAM - Account Management Service Migration</title>
+<description>Scheduled from Wed, 23 Sep 2026 05:00 to 07:00 UTC.
+
+Dear Users,
+
+On September 23, from 07:00 to 09:00 CEST, we will migrate the service that manages user accounts to a new, improved backend systems. 
+During this window, new user registration, course account creation and service account creation will be unavailable. SSH key generation via the web interface may also experience short interruptions.
+Access to the clusters and the rest of the infrastructure will not be affected. Timings are approximate; we will post updates here should anything change.
+
+We apologize for any inconvenience and thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/c4c1d1c8-b0f0-42ce-b78d-e3aba95f8161</link>
+<guid>https://status.cscs.ch/scheduled-events/c4c1d1c8-b0f0-42ce-b78d-e3aba95f8161</guid>
+<pubDate>Wed, 23 Sep 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: FirecREST 2.6.0: Breaking Changes Effective 16 September</title>
+<description>Scheduled from Wed, 16 Sep 2026 08:00 to 10:00 UTC.
+
+Dear FirecREST users,
+
+On Wednesday, 16 September 2026, the FirecREST team will deploy the latest version of FirecREST-v2 on our production systems.
+
+This new release of FirecREST (2.6.0) includes the following breaking changes to the API:
+
+- Refactored UserInfo response; group and groups objects have been merged.
+- GET /compute/{systemname}/jobs now defaults to a 24h historical lookback window. Previously, the lookback was fixed at 7 days on SSH/CLI-based clusters, and unbounded on REST-based clusters (no time filter was sent to slurmdb). Pass timewindow=7d for the widest supported window.
+
+Full release notes are available at https://github.com/eth-cscs/firecrest-v2/releases#release-2.6.0.
+
+We recommend using the latest version of pyfirecrest (3.10.0) for the new version.
+
+Best regards</description>
+<link>https://status.cscs.ch/scheduled-events/ed3c79bf-3726-46bb-b885-47ba72a58a88</link>
+<guid>https://status.cscs.ch/scheduled-events/ed3c79bf-3726-46bb-b885-47ba72a58a88</guid>
+<pubDate>Wed, 16 Sep 2026 08:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Säntis Monthly Maintenance incl. CAPSTOR works - Wednesday, 16 and 17 September</title>
+<description>Scheduled from Wed, 16 Sep 2026 05:00 UTC to Thu, 17 Sep 2026 16:00 UTC.
+
+Dear Säntis Users,
+
+This Wednesday, 16 September, we will start conducting scheduled maintenance on the vCluster starting at 07:00 CEST. The maintenance includes our regular service updates on the vCluster, as well as a software update of the CAPSTOR storage system by CSCS. The maintenance is expected to last through 17 September; we will confirm an exact end time as the work progresses.
+
+The CAPSTOR update is intended to address the file system issues experienced in the past. Because CAPSTOR provides essential file systems, most system access will be unavailable during the maintenance window. To prevent workloads from being impacted, a SLURM reservation will prevent any job from running during this period.
+
+We will post updates on the progress of the maintenance activities here. A summary of any changes applied to the system will be published in the changelogs:
+[https://docs.cscs.ch/clusters/santis/#change-log](https://docs.cscs.ch/clusters/santis/#change-log)</description>
+<link>https://status.cscs.ch/scheduled-events/7dcc0f33-9a7a-461f-a547-b791b0134b7a</link>
+<guid>https://status.cscs.ch/scheduled-events/7dcc0f33-9a7a-461f-a547-b791b0134b7a</guid>
+<pubDate>Wed, 16 Sep 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Monthly Maintenance</title>
+<description>Scheduled from Wed, 16 Sep 2026 05:00 UTC to Thu, 17 Sep 2026 10:00 UTC.
+
+A scheduled maintenance will take place on Clariden to upgrade the software of the Capstor file system. The upgrade aims to resolve the file system performance issues that users have recently experienced.
+
+The maintenance starts on **Wednesday, 16 September, at 07:00 CEST** and may last up to one and a half days. All timings are approximate and may change as the work progresses.
+
+**Impact during the maintenance**
+
+- **Capstor not available:** Capstor will be unmounted from all Clariden login and compute nodes for the whole maintenance. Data under `/capstor/scratch` and `/capstor/store` ($PROJECT) will not be reachable during this time. Note that `$SCRATCH` on Clariden is hosted on Iopsstor and is not affected by the Capstor upgrade.
+- **Login node access:** Clariden login nodes may be unreachable for short periods while the work is ongoing. Access should therefore be considered at risk for the entire maintenance window.
+
+**Important:** We expect compute nodes to be back in service before Capstor is remounted, tentatively around noon on Wednesday. If your jobs read or write data on Capstor (e.g.`/capstor/scratch` or `/capstor/store`), please put your pending jobs on hold so they don&apos;t start while Capstor is still unavailable:
+
+`scontrol hold &lt;job_id&gt;`
+
+Once Capstor is available again, you can release them with:
+
+`scontrol release &lt;job_id&gt;`
+
+Jobs that only use `$SCRATCH` do not need to be held. If you are unsure whether a job depends on Capstor, we recommend holding it.
+
+**Changes and updates**
+
+This maintenance will also include the following changes:
+
+- Container Engine: version 26.09.1
+- uenv: version 10.1.0
+- Slurm: version 25.09.9
+- Preemptible partitions: new preemptible partitions will be introduced on Clariden. Further details will be shared in the course of next week.
+
+We will post progress updates on this status page and in the usual Slack channels, and confirm once Capstor is remounted and the maintenance is complete.</description>
+<link>https://status.cscs.ch/scheduled-events/a2d75ba1-dc7b-494e-b02a-72eb6c4f0fe1</link>
+<guid>https://status.cscs.ch/scheduled-events/a2d75ba1-dc7b-494e-b02a-72eb6c4f0fe1</guid>
+<pubDate>Wed, 16 Sep 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Monthly Maintenance: Wednesday 16 September 2026 </title>
+<description>Scheduled from Wed, 16 Sep 2026 05:00 UTC to Thu, 17 Sep 2026 10:00 UTC.
+
+A scheduled maintenance is planned for Daint and Eiger to perform a software upgrade of the Capstor file system. The upgrade is intended to address the recent filesystem performance issues experienced by users. 
+
+The maintenance will begin on Wednesday, 16 September, at 7:00 CEST, and is expected to take up to one and a half days to complete. During this time, the following services will be affected:
+
+- Capstor unavailable: Capstor will be unmounted from compute nodes and login nodes for the entire duration of the maintenance. This means that files in `/capstor/scratch` and `/capstor/store` (`$PROJECT`) will not be accessible.
+- Login node access: Daint and Eiger login nodes will be unavailable for short periods of time during the maintenance activity. Access to these systems should therefore be considered at risk for the entire duration of the maintenance window.
+
+**Important**: We expect to be able to return the compute nodes to service before Capstor is remounted on the clusters — tentatively around noon on Wednesday. Therefore, if your batch jobs depend on data stored on Capstor (i.e., `/capstor/scratch` or `/capstor/store`), please hold any pending Slurm jobs to prevent them from starting before Capstor is remounted. Pending jobs can be held by issuing the following command:
+
+`scontrol hold &lt;job_id&gt;`.
+
+After Capstor is remounted on the clusters, jobs can be released with:
+
+`scontrol release &lt;job_id&gt;`.
+
+We will also make the following changes and updates:
+
+- Change to the `$SCRATCH` environment variable: `$SCRATCH` will be updated to point to the new Ritom filesystem (`$SCRATCH` → `/ritom/scratch/cscs/$USER`). A new environment variable, `$SCRATCH_OLD`, will point to the existing Capstor scratch directory (`$SCRATCH_OLD` → `/capstor/scratch/cscs/$USER`).
+- Container Engine: Update to version 26.09.1.
+- Uenv: Update to version 10.1.0.
+- Slurm: Update to version 25.09.9.
+
+Progress updates will be provided on the CSCS Status Pages at https://status.cscs.ch/scheduled-events. 
+
+Full changelogs for Daint and Eiger will be published at the conclusion of the maintenance activities:
+
+Daint: https://docs.cscs.ch/clusters/daint/#change-log
+Eiger: https://docs.cscs.ch/clusters/eiger/#change-log</description>
+<link>https://status.cscs.ch/scheduled-events/d880c0c6-818f-432b-818f-8af4cbfc0c95</link>
+<guid>https://status.cscs.ch/scheduled-events/d880c0c6-818f-432b-818f-8af4cbfc0c95</guid>
+<pubDate>Wed, 16 Sep 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Bristen GPU nodes unavailable</title>
+<description>Scheduled from Mon, 07 Sep 2026 06:00 UTC to Mon, 14 Sep 2026 16:00 UTC.
+
+GPU nodes are required for other activities and will be removed from bristen.
+No GPU nodes will be available on bristen during this period.</description>
+<link>https://status.cscs.ch/scheduled-events/a6e31fa6-ede5-4d95-b11a-22809dca8539</link>
+<guid>https://status.cscs.ch/scheduled-events/a6e31fa6-ede5-4d95-b11a-22809dca8539</guid>
+<pubDate>Mon, 07 Sep 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Filesystem access issues (Capstor)</title>
+<description>Further investigation has shown that the issues reported since 27 August are not caused by the Slingshot fabric, but by a problem affecting Capstor, one of our storage systems. The symptoms observed by users - difficulties accessing file systems, slow or failing logins, and degraded application performance - are a consequence of this.
+
+CSCS engineers are working together with HPE to identify the root cause. The situation has been more stable over the past few days, but the system cannot yet be considered fully healthy. Resolving the underlying problem is likely to require a corrective intervention on the storage system, which may involve an extraordinary maintenance window. If that is the case, it will be announced in advance through the usual channels with as much notice as possible.
+
+This page is the reference point for this incident and will be updated as soon as new information becomes available.
+
+We apologise for the disruption and we thank you for your patience.</description>
+<link>https://status.cscs.ch/incidents/30ffec64-707e-469a-b10e-6799289bd9f7</link>
+<guid>https://status.cscs.ch/incidents/30ffec64-707e-469a-b10e-6799289bd9f7</guid>
+<pubDate>Thu, 27 Aug 2026 11:47:01 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Säntis Monthly Maintenance: Wednesday 26 August 2026 </title>
+<description>Scheduled from Wed, 26 Aug 2026 05:00 to 17:00 UTC.
+
+Dear Säntis users,
+
+The Climate and Weather platform services will be unavailable on Wednesday, 26 August, from 07:00 CEST until close of business due to scheduled platform and infrastructure maintenance. Säntis login nodes will also be unavailable for part of the maintenance window.
+
+We will provide updates here and via Slack as the maintenance progresses, and will confirm once the work has been completed. We expect to return some compute nodes to service on the same day; however, depending on the progress of the maintenance, the cluster may operate at reduced capacity until the following day.
+
+Full changelogs will be published here: [https://docs.cscs.ch/clusters/santis/#change-log](https://docs.cscs.ch/clusters/santis/#change-log).</description>
+<link>https://status.cscs.ch/scheduled-events/89ba2570-5015-4f81-b415-4a3bf30a54ff</link>
+<guid>https://status.cscs.ch/scheduled-events/89ba2570-5015-4f81-b415-4a3bf30a54ff</guid>
+<pubDate>Wed, 26 Aug 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Monthly Maintenance</title>
+<description>Scheduled from Wed, 26 Aug 2026 05:00 to 17:00 UTC.
+
+Clariden will be unavailable for the monthly maintenance.Currently the following changes are planned (more details will follow):
+- updates to the kernel
+- slurm partitions updates (preemptable partition)
+- improved usage of reservations
+- inference nodes reshuffle
+- global network reset</description>
+<link>https://status.cscs.ch/scheduled-events/9ed9203f-e502-4d8c-9d7c-ef05f13b787f</link>
+<guid>https://status.cscs.ch/scheduled-events/9ed9203f-e502-4d8c-9d7c-ef05f13b787f</guid>
+<pubDate>Wed, 26 Aug 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Monthly Maintenance: Wednesday 26 August 2026 </title>
+<description>Scheduled from Wed, 26 Aug 2026 05:00 to 17:00 UTC.
+
+Daint and Eiger will be unavailable on **Wednesday, 26 August, from 07:00 CEST until close of business **due to scheduled infrastructure and platform maintenance. Login nodes will also be unavailable for part of the maintenance window.
+
+We will provide updates here and via the Slack channels as the maintenance progresses, and will confirm once the work has been completed. We expect to return some compute nodes to service on the same day; however, depending on the progress of the maintenance, the clusters may operate at reduced capacity until the following day.
+
+Eiger users: As previously announced, following this maintenance Eiger will run a new compute node image. In addition, the Cray Programming Environment (CPE) will no longer be available through modules.
+
+Full changelogs will be published on the documentation pages for [Daint](https://docs.cscs.ch/clusters/daint/#change-log) and [Eiger](https://docs.cscs.ch/clusters/eiger/#change-log).
+
+Best regards
+
+HPC Platform Service Managers</description>
+<link>https://status.cscs.ch/scheduled-events/b905b379-8b98-4bda-a929-9e3b856c3940</link>
+<guid>https://status.cscs.ch/scheduled-events/b905b379-8b98-4bda-a929-9e3b856c3940</guid>
+<pubDate>Wed, 26 Aug 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Upcoming Säntis SLURM configuration change: node sharing, new partitions, and GPU P2P flag</title>
+<description>Dear Säntis users,
+
+We are planning to roll out a change to the SLURM configuration on Säntis on Wednesday, 26 August. 
+The main goal is improve overall utilisation and queue throughput.
+
+Below is a summary of what changes and what you may need to adapt in your job scripts.
+
+#### **1. What is changing**
+
+#### 
+
+#### *Node Sharing on all GH200 nodes*
+
+- Resources will be allocated per GH200 chip instead of per node
+- 1 requested GPU → 1 chip (72 cores, 1 GPU with ~115 GB GPU memory, ~217 GB total memory)
+- 4 requested GPUs per node → whole node exclusive usage
+
+*New &apos;low&apos; partition*
+
+- Intended for overflow work and quota-exhausted projects; lower scheduling priority
+- This partition is not pre-empted
+
+*Concurrent job limit*
+
+- Each user may have at most 20 running jobs at the same time across `normal`, `tier0`, `debug`, and `low`
+
+*Partition shared removed*
+
+- Their nodes are merged into `normal`, `tier0`, and `low`
+
+#### **2. What you need to adjust in your workflows:**
+
+*Request the number of GPUs per node explicitly*
+
+- Without adding the options
+
+```
+--gpus-per-node=[1,2,3,4] or --gres=gpu:[1,2,3,4] 
+```
+
+SLURM might only allocate a single GH200 chip on each node of your SLURM job.
+
+- Do you want to have the same behaviour as you were used to until now, you need to specify
+
+```
+--gpus-per-node=4 or --gres=gpu:4 
+```
+
+*Multi-GPU P2P/IPC jobs need an extra flag*
+
+- Because device isolation is enforced via cgroups, jobs that rely on intra-node GPU communication must add the following parameter to your SLURM job scripts:
+
+```
+--gres-flags=allow-task-sharing 
+```
+
+This keeps all GPUs allocated to the job visible to all tasks while preserving the per-task `CUDA_VISIBLE_DEVICES` binding. &lt;u&gt;Without this flag, intra-node GPU communication may fail!&lt;/u&gt;
+
+*No more &quot;shared&quot; partition*
+
+- Please update any references to the `shared` partition.
+
+#### **3. Known limitations**
+
+SLURM accounting still bills per node-hour. A single-chip job is currently accounted as one full node-hour until chip-level accounting is implemented. Compensation for node-hours lost due to this lag will be evaluated on a case-by-case basis.
+
+Please open a ticket at https://support.cscs.ch in case you encounter any issues.</description>
+<link>https://status.cscs.ch/announcements/34131767-dc15-45d2-9f8c-9e66f975b6a8</link>
+<guid>https://status.cscs.ch/announcements/34131767-dc15-45d2-9f8c-9e66f975b6a8</guid>
+<pubDate>Thu, 20 Aug 2026 09:51:36 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Bristen GPU nodes unavailable</title>
+<description>Scheduled from Mon, 17 Aug 2026 11:30 UTC to Fri, 21 Aug 2026 11:30 UTC.
+
+GPU nodes are required for other activities and will be removed from bristen.
+
+No GPU nodes will be available on bristen during this period.</description>
+<link>https://status.cscs.ch/scheduled-events/def2def2-977b-46ec-95b0-452b9b706b96</link>
+<guid>https://status.cscs.ch/scheduled-events/def2def2-977b-46ec-95b0-452b9b706b96</guid>
+<pubDate>Mon, 17 Aug 2026 11:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Eiger Operating at Reduced Capacity due to Electrical Storm </title>
+<description>The CSCS datacenter was affected by electrical storm activity in Lugano on Sunday, 16 August 2026, from around 17:00 CEST. As a result, approximately 500 nodes of Eiger were powered down. The service was fully restored by Monday, 17 August 2026, at 10:00 CEST.</description>
+<link>https://status.cscs.ch/incidents/0a4eb64c-555e-41d8-b76a-ca5cdbd4b73a</link>
+<guid>https://status.cscs.ch/incidents/0a4eb64c-555e-41d8-b76a-ca5cdbd4b73a</guid>
+<pubDate>Sun, 16 Aug 2026 15:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Scheduled Maintenance on FirecREST: Wednesday 12 Aug 2026</title>
+<description>Scheduled from Wed, 12 Aug 2026 08:45 to 10:00 UTC.
+
+We will perform scheduled maintenance on FirecREST on Wednesday, 12 August, from 10:45 to 12:00 CEST. 
+
+During this period, the HPC Console, JupyterHub and CI/CD services will be unavailable.</description>
+<link>https://status.cscs.ch/scheduled-events/6e2aa6eb-97ea-4308-a618-e45898c11793</link>
+<guid>https://status.cscs.ch/scheduled-events/6e2aa6eb-97ea-4308-a618-e45898c11793</guid>
+<pubDate>Wed, 12 Aug 2026 08:45:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Reboot of Säntis to deploy kernel upgrade</title>
+<description>Scheduled from Wed, 12 Aug 2026 06:00 to 10:00 UTC.
+
+Dear Säntis users,
+
+In response to a recent CVE, we need to roll out a kernel upgrade. To do so, Säntis will be rebooted on 12 August starting at 08:00 CEST.
+
+The login nodes will also be rebooted, so access to Säntis will be disrupted for the entire duration of the activity. As usual, a SLURM reservation will ensure that no jobs are scheduled on 12 August from 08:00 until 12:00 CEST. The kernel upgrade itself is expected to take approx. 2 hours; the remaining time is reserved as a safety buffer. Once the work is successfully completed, we will restore access to the service immediately, likely well before the end of the reservation window.
+
+We apologise for the extraordinary service disruption and thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/7e604fe9-16d6-46ad-b5f9-e405894c2806</link>
+<guid>https://status.cscs.ch/scheduled-events/7e604fe9-16d6-46ad-b5f9-e405894c2806</guid>
+<pubDate>Wed, 12 Aug 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Extended Alps maintenance on 26 August 2026</title>
+<description>Dear Alps users,
+
+CSCS is planning an infrastructure-wide maintenance on Alps, involving a fabric reset. The fabric reset was requested by HPE as part of ongoing debugging efforts between HPE and CSCS, following network and storage issues observed over recent months. The exact timeline within the day and the full scope of impact are not yet confirmed, and may depend on additional activities still under discussion with HPE and internally.
+
+This maintenance is scheduled for 26 August 2026 and will also be combined with our regular, monthly maintenance activities. Due to the added scope of the fabric reset, the maintenance window is extended beyond the usual 4 hours, and is expected to last the entire day.
+
+This activity will affect the availability of all systems on Alps, including storage systems.
+
+We will share more details and a clearer timeline once available, and thank you for your understanding given the extended maintenance window.</description>
+<link>https://status.cscs.ch/announcements/70f70ec3-e5d7-4165-a73e-fe16d54d73ab</link>
+<guid>https://status.cscs.ch/announcements/70f70ec3-e5d7-4165-a73e-fe16d54d73ab</guid>
+<pubDate>Fri, 07 Aug 2026 09:21:08 GMT</pubDate>
+</item>
+<item>
+<title>Incident: FirecREST API and Developer Portal Unavailable</title>
+<description>We are currently investigating an issue affecting the FirecREST API and Developer Portal (https://api.cscs.ch and https://developer.cscs.ch). As a result, the external CI/CD service is currently unavailable.
+
+The HPC Console and JupyterHub services remain fully operational.</description>
+<link>https://status.cscs.ch/incidents/496ab088-f6e4-480c-863f-71e4ce1f06e2</link>
+<guid>https://status.cscs.ch/incidents/496ab088-f6e4-480c-863f-71e4ce1f06e2</guid>
+<pubDate>Mon, 03 Aug 2026 11:00:20 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Bristen: scheduled unavailability</title>
+<description>Scheduled from Tue, 28 Jul 2026 06:00 UTC to Mon, 03 Aug 2026 06:00 UTC.
+
+Dear Bristen users,
+
+The Bristen cluster will be unavailable **from Tuesday 28 July until Monday 3 August** due to planned infrastructure work.
+Access will be suspended at the start of the maintenance window, and jobs still running or queued at that point will be interrupted.
+We expect the system to return to service by Monday 3 August at the latest, possibly earlier. We will update this page as soon as we have news, and notify you immediately should the timeline change.
+
+Sorry for the short notice, and thanks for your understanding and support.</description>
+<link>https://status.cscs.ch/scheduled-events/97ac7b3b-172d-4068-91a1-abcf5ddc42c1</link>
+<guid>https://status.cscs.ch/scheduled-events/97ac7b3b-172d-4068-91a1-abcf5ddc42c1</guid>
+<pubDate>Tue, 28 Jul 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Säntis Monthly Maintenance</title>
+<description>Scheduled from Wed, 15 Jul 2026 06:00 to 10:00 UTC.
+
+We would like to inform you that our maintenance schedule has changed to a monthly cadence and Säntis will be unavailable on Wednesday, 15 July, from 08:00 until 12:00 CEST.
+
+As with previous maintenance activities, jobs will be suspended during this time through a system reservation.
+
+Please note that the provided timelines are approximate. We will keep you updated here and via the Slack channels as the maintenance progresses and once it has been completed.
+
+Thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/9379c475-1ee1-455f-a6fe-49427b5b15be</link>
+<guid>https://status.cscs.ch/scheduled-events/9379c475-1ee1-455f-a6fe-49427b5b15be</guid>
+<pubDate>Wed, 15 Jul 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint Monthly Maintenance</title>
+<description>Scheduled from Wed, 15 Jul 2026 06:00 to 10:00 UTC.
+
+Daint will be unavailable on Wednesday, 15 July 2026, from 08:00 to 12:00 CEST.
+
+To prepare the cluster for maintenance, a Slurm reservation is in place to allow running jobs to complete gracefully ahead of the maintenance window.
+
+Please note that the indicated timelines are approximate. We will provide updates here and via the Slack channels as the maintenance progresses and once it has been completed.</description>
+<link>https://status.cscs.ch/scheduled-events/d3e8ce8c-d2e6-47bc-9fd6-9f43b0c5a4e1</link>
+<guid>https://status.cscs.ch/scheduled-events/d3e8ce8c-d2e6-47bc-9fd6-9f43b0c5a4e1</guid>
+<pubDate>Wed, 15 Jul 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Access to HPC resources is closed</title>
+<description>We are closing access to all HPC resources. More communication will follow.</description>
+<link>https://status.cscs.ch/incidents/bccc3321-03ca-4030-89b1-472871767fe4</link>
+<guid>https://status.cscs.ch/incidents/bccc3321-03ca-4030-89b1-472871767fe4</guid>
+<pubDate>Tue, 07 Jul 2026 09:59:36 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Eiger: Upgrade of software stack and removal of CPE modules (Postponed to 19 August 2026)</title>
+<description>Dear Eiger Users,
+
+We would like to share some important updates regarding the Eiger cluster; please take a moment to review the information below.
+
+**Updated software stack; transition away from CPE**
+
+We are pleased to announce that a new node image is planned for deployment on Eiger on Wednesday, 19 August 2026. This update is based on SUSE Linux Enterprise Server (SLES) 15 SP6 and brings many valuable improvements, including:
+
+- An updated Linux kernel (5.14.21 to 6.4.0).
+- An updated glibc (2.31 to 2.38).
+- Support for Cray MPICH version 9.
+- Improved system stability.
+- A transition away from the (deprecated) Cray Programming Environment (CPE).
+
+What this means for you
+
+- Applications built with uenv (our recommended and supported workflow) will continue to run smoothly after the upgrade, as will containerized applications. Note: if you are using Spack to build software in a uenv and encounter any issues, please contact us for support.
+- The CPE (accessed via “module load cray&quot;) will no longer be available.
+
+If you are still using the CPE, we are here to help you transition. Please contact us at https://support.cscs.ch. You can find documentation for working with uenv at https://docs.cscs.ch/software/uenv/.</description>
+<link>https://status.cscs.ch/announcements/8ce08235-e756-47fa-8a4b-6ea63ac5ade0</link>
+<guid>https://status.cscs.ch/announcements/8ce08235-e756-47fa-8a4b-6ea63ac5ade0</guid>
+<pubDate>Fri, 26 Jun 2026 10:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Maintenance on Developer Portal and API Gateway: Wednesday 24 June 2026 from 09:00 to 10:00 CEST</title>
+<description>Scheduled from Wed, 24 Jun 2026 07:00 to 08:00 UTC.
+
+The Developer Portal and API Gateway will be upgraded on Wednesday, 24 June 2026, from 09:00 to 10:00 CEST. As a consequence, all FirecREST APIs — and other APIs interfaced by api.cscs.ch — will be unavailable during this period.</description>
+<link>https://status.cscs.ch/scheduled-events/d638d2de-edcf-4cda-9836-1fd2395a3fb3</link>
+<guid>https://status.cscs.ch/scheduled-events/d638d2de-edcf-4cda-9836-1fd2395a3fb3</guid>
+<pubDate>Wed, 24 Jun 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Säntis Monthly Maintenance</title>
+<description>Scheduled from Wed, 17 Jun 2026 06:00 to 12:00 UTC.
+
+Säntis will be unavailable on Wednesday, 17 June 2026, from 08:00 to 14:00 CEST.
+
+To prepare the cluster for maintenance, a Slurm reservation will be put in place to allow running jobs to complete gracefully ahead of the maintenance window.
+
+Please note that the indicated timelines are approximate. We will provide updates here and via the Slack channels as the maintenance progresses and once it has been completed.</description>
+<link>https://status.cscs.ch/scheduled-events/6e42c1a1-314f-4017-9fb7-86d354529749</link>
+<guid>https://status.cscs.ch/scheduled-events/6e42c1a1-314f-4017-9fb7-86d354529749</guid>
+<pubDate>Wed, 17 Jun 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Monthly maintenance</title>
+<description>Scheduled from Wed, 17 Jun 2026 06:00 to 12:00 UTC.
+
+Clariden will be unavailable on Wednesday 17 June, from 08:00 until 13:00 CEST.
+Jobs that cannot complete before the maintenance window will remain queued (pending) and will start automatically once the maintenance is over. No action is required on your side. 
+Planned changes:
+
+- Container engine update (vs-container-engine v26.06.1), routine update; existing container workflows should continue to work as before.
+- uenv update to v10.0.1.
+- VAST network/storage tuning, aimed at improving storage access performance.
+
+What we recommend before Wednesday:
+
+- Check that any automation or pipelines depending on Clariden tolerate a half-day of downtime.
+
+Please note that the provided timelines are approximate. We will keep you updated here and via the Slack channels as the maintenance progresses and once it has been completed.
+Thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/c4243a01-bdbd-4cd4-b45e-9ba153e39152</link>
+<guid>https://status.cscs.ch/scheduled-events/c4243a01-bdbd-4cd4-b45e-9ba153e39152</guid>
+<pubDate>Wed, 17 Jun 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Monthly Maintenance</title>
+<description>Scheduled from Wed, 17 Jun 2026 06:00 to 15:00 UTC.
+
+Daint and Eiger will be unavailable on Wednesday, 17 June 2026, from 08:00 to 17:00 CEST.
+
+To prepare the clusters for maintenance, Slurm reservations will be put in place to allow running jobs to complete gracefully ahead of the maintenance window.
+
+Please note that the indicated timelines are approximate. We will provide updates here and via the Slack channels as the maintenance progresses and once it has been completed.</description>
+<link>https://status.cscs.ch/scheduled-events/e14a6065-b312-41b1-ad68-a082b4fe34b2</link>
+<guid>https://status.cscs.ch/scheduled-events/e14a6065-b312-41b1-ad68-a082b4fe34b2</guid>
+<pubDate>Wed, 17 Jun 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Alps unavailable</title>
+<description>Due to a power outage last night most of Alps has shut down.
+More details will follow at a later time.
+
+Our engineers are working hard to bring the clusters back.
+We apologize for any disruption to your work.</description>
+<link>https://status.cscs.ch/incidents/3d73a120-e7e3-483b-9164-7ded31b912fc</link>
+<guid>https://status.cscs.ch/incidents/3d73a120-e7e3-483b-9164-7ded31b912fc</guid>
+<pubDate>Fri, 12 Jun 2026 05:20:28 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Temporary disruption of the SSH service</title>
+<description>We observe SSH failures. Team is working to restore the service.</description>
+<link>https://status.cscs.ch/incidents/bca9dc81-53a7-4f2d-879d-db89a03c6cda</link>
+<guid>https://status.cscs.ch/incidents/bca9dc81-53a7-4f2d-879d-db89a03c6cda</guid>
+<pubDate>Tue, 09 Jun 2026 13:54:13 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Maintenance on JupyterHub on Wednesday 3 June 2026 from 9:00 until 10:00 CEST</title>
+<description>Scheduled from Wed, 03 Jun 2026 07:00 to 08:00 UTC.
+
+JupyterHub maintenance is scheduled on all production instances from 09:00 to 10:00 CEST on Wednesday, 3 June 2026. During this period, the JupyterHub services on Santis, Daint, Eiger and Clariden may experience limited availability.</description>
+<link>https://status.cscs.ch/scheduled-events/f70bf8d5-e1d6-4e0d-b4de-5e3606a56802</link>
+<guid>https://status.cscs.ch/scheduled-events/f70bf8d5-e1d6-4e0d-b4de-5e3606a56802</guid>
+<pubDate>Wed, 03 Jun 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Bristen: access suspended until further notice</title>
+<description>Dear Bristen users,
+
+We need to temporarily suspend access to the Bristen cluster to address urgent operational requirements on the Alps infrastructure.
+
+The suspension is being applied immediately, so running and queued jobs are being interrupted. The system will be unavailable until further notice.
+
+We are not able to provide a timeline at this stage, but we will notify you as soon as access can be restored.
+
+Please reach out if you need any details. We apologize for the short notice and for any disruption to your work.</description>
+<link>https://status.cscs.ch/incidents/4042ac04-bdbb-4b6a-9b7d-474e69394f37</link>
+<guid>https://status.cscs.ch/incidents/4042ac04-bdbb-4b6a-9b7d-474e69394f37</guid>
+<pubDate>Tue, 02 Jun 2026 14:04:49 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Maintenance on FirecREST on Monday 1 June 2026 from 9:00 until 9:30 CEST</title>
+<description>Scheduled from Mon, 01 Jun 2026 07:00 to 07:30 UTC.
+
+FirecREST maintenance is scheduled on all production instances from 09:00 to 09:30 CEST on Monday, 1 June 2026. During this period, the FirecREST API, HPC Console, JupyterHub, and services that depend on the FirecREST API may experience limited availability.</description>
+<link>https://status.cscs.ch/scheduled-events/fc2ec8fe-a9fa-4620-866b-9ffa31e0e81f</link>
+<guid>https://status.cscs.ch/scheduled-events/fc2ec8fe-a9fa-4620-866b-9ffa31e0e81f</guid>
+<pubDate>Mon, 01 Jun 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Säntis Monthly Maintenance </title>
+<description>Scheduled from Wed, 20 May 2026 06:00 to 11:00 UTC.
+
+We would like to inform you that our maintenance schedule has changed to a monthly cadence and Säntis will be unavailable on Wednesday, 20 May, from 08:00 until 13:00 CEST.
+
+As with previous maintenance activities, jobs will be suspended during this time through a system reservation.
+
+Please note that the provided timelines are approximate. We will keep you updated here and via the Slack channels as the maintenance progresses and once it has been completed.
+
+Thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/448d9360-67ed-44b1-a4b7-a1c3ff905526</link>
+<guid>https://status.cscs.ch/scheduled-events/448d9360-67ed-44b1-a4b7-a1c3ff905526</guid>
+<pubDate>Wed, 20 May 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Monthly Maintenance</title>
+<description>Scheduled from Wed, 20 May 2026 06:00 to 11:00 UTC.
+
+We would like to inform you that our maintenance schedule has transitioned to a monthly cadence. 
+
+As part of this change, Daint and Eiger will be unavailable on Wednesday, 20 May, from 08:00 to 13:00 CEST.
+
+To prepare the clusters for maintenance, Slurm reservations will be put in place to allow running jobs to complete gracefully ahead of the maintenance window.
+
+Please note that the indicated timelines are approximate. We will provide updates here and via the Slack channels as the maintenance progresses and once it has been completed.
+
+Best regards</description>
+<link>https://status.cscs.ch/scheduled-events/697d3b99-de7b-4e38-b95f-7efbb9455ed3</link>
+<guid>https://status.cscs.ch/scheduled-events/697d3b99-de7b-4e38-b95f-7efbb9455ed3</guid>
+<pubDate>Wed, 20 May 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden monthly maintenance</title>
+<description>Scheduled from Wed, 20 May 2026 06:00 to 16:00 UTC.
+
+Clariden will be unavailable for the entire day on **Wednesday 20 May** for maintenance.
+
+**Planned changes:**
+
+- SLURM upgrade to 25.05.4, minor version bump, no breaking changes expected for job submissions.
+- Dedicated SLURM partition for JupyterHub, improves the reliability and overall experience of JupyterHub sessions on Clariden.
+- **Debug partition** improvements, tuning to make the debug partition more responsive for short interactive jobs.
+- **Container engine update** (vs-container-engine v26.04.1), routine update; existing container workflows should continue to work as before.
+
+**What we recommend before Wednesday:**
+
+- Check that any automation or pipelines depending on Clariden tolerate a full day of downtime.</description>
+<link>https://status.cscs.ch/scheduled-events/6d054d1c-8075-41a2-a1c3-e8fabe38f6c4</link>
+<guid>https://status.cscs.ch/scheduled-events/6d054d1c-8075-41a2-a1c3-e8fabe38f6c4</guid>
+<pubDate>Wed, 20 May 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: BRISTEN - Service Disruption</title>
+<description>Access to the BRISTEN cluster and Slurm is currently unavailable. Investigation is ongoing to restore the service.</description>
+<link>https://status.cscs.ch/incidents/cc494798-7ff0-468b-bda6-d1033a8dd4e4</link>
+<guid>https://status.cscs.ch/incidents/cc494798-7ff0-468b-bda6-d1033a8dd4e4</guid>
+<pubDate>Mon, 18 May 2026 12:31:32 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Eiger Operating at Reduced Capacity</title>
+<description>On 11 May 2026 at approximately 22:30 CEST, Alps cabinets x1000-x1003 experienced multiple Emergency Power Off (EPO) events. As a result, Eiger is currently operating at approximately 50% of its normal compute capacity.
+
+This is the second occurrence of this issue this week. The affected cabinets will remain offline for the time being while HPE investigates the root cause.</description>
+<link>https://status.cscs.ch/incidents/94d6c622-79c3-44b5-ab48-cfd551de1265</link>
+<guid>https://status.cscs.ch/incidents/94d6c622-79c3-44b5-ab48-cfd551de1265</guid>
+<pubDate>Mon, 11 May 2026 20:53:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Ela login nodes are closed.</title>
+<description>We are closing Ela login nodes for security reasons. Work to restore the system back will continue on Friday morning. </description>
+<link>https://status.cscs.ch/incidents/fef0b7b3-1d28-463c-a01e-404d0cbec227</link>
+<guid>https://status.cscs.ch/incidents/fef0b7b3-1d28-463c-a01e-404d0cbec227</guid>
+<pubDate>Thu, 07 May 2026 22:40:33 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Bristen cluster - possible instability</title>
+<description>Heads up: we may be experiencing some instability on the Bristen cluster, in particular around SLURM. The underlying infrastructure team is already working on it. We&apos;ll share updates as soon as the situation is resolved, thanks for your patience.</description>
+<link>https://status.cscs.ch/incidents/ec94def1-d382-4dae-b915-06d610efaf64</link>
+<guid>https://status.cscs.ch/incidents/ec94def1-d382-4dae-b915-06d610efaf64</guid>
+<pubDate>Tue, 05 May 2026 09:48:59 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS systems are currently unavailable.</title>
+<description>Dear Users of CSCS
+
+Login access to all CSCS systems is currently not possible. We will provide updates as soon as more information is available.
+
+Best regards</description>
+<link>https://status.cscs.ch/incidents/4e24df64-0a10-4465-b788-0d64a41dc2a7</link>
+<guid>https://status.cscs.ch/incidents/4e24df64-0a10-4465-b788-0d64a41dc2a7</guid>
+<pubDate>Thu, 30 Apr 2026 08:48:51 GMT</pubDate>
+</item>
+<item>
+<title>Incident: IOPSSTOR usage too high</title>
+<description>Despite the request to clean up unused data usage on IOPSSTOR continuously increased.
+Today we went over 95%, requiring immediate action and risking a global outage.</description>
+<link>https://status.cscs.ch/incidents/e562c549-1d97-45fe-9ea3-027d451856a3</link>
+<guid>https://status.cscs.ch/incidents/e562c549-1d97-45fe-9ea3-027d451856a3</guid>
+<pubDate>Wed, 29 Apr 2026 06:06:34 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Unexpected power-off of some x86 nodes</title>
+<description>Tuesday 28.04.2026 at 19.38 CEST several x86 nodes did power off, GH200 nodes were not affected.
+This affected several vClusters, including eiger, bristen, fort, noir.
+Eiger could continue working with the remaining nodes, but jobs running on the nodes that powered off were affected.
+This night we restored most nodes, and are investigating the root cause.</description>
+<link>https://status.cscs.ch/incidents/04fd5064-fdc2-4c5c-87c0-1f3890008688</link>
+<guid>https://status.cscs.ch/incidents/04fd5064-fdc2-4c5c-87c0-1f3890008688</guid>
+<pubDate>Tue, 28 Apr 2026 17:38:12 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Scheduled maintenance for JupyterHub on Daint and Eiger: Thursday, 23 April 2026, 08:30–09:30 CEST</title>
+<description>Scheduled from Thu, 23 Apr 2026 06:30 to 07:30 UTC.
+
+JupyterHub on Daint and Eiger will undergo scheduled maintenance on Thursday, 23 April 2026, from 08:30 to 09:30 CEST. During this time, spawning of notebooks will not be possible.</description>
+<link>https://status.cscs.ch/scheduled-events/b522ed08-f9e8-4129-b240-69b111775acd</link>
+<guid>https://status.cscs.ch/scheduled-events/b522ed08-f9e8-4129-b240-69b111775acd</guid>
+<pubDate>Thu, 23 Apr 2026 06:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Incident on Alps affecting storage system CAPSTOR</title>
+<description>We are aware of intermittent hanging of the Capstor filesystem, which is affecting various services, including terminal response, login, and JupyterHub. Our engineers together with HPE are investigating the root cause.
+We apologize for the inconvenience and will share further updates as soon as available.</description>
+<link>https://status.cscs.ch/incidents/da8d0c4b-66aa-4897-86df-c0e27302116b</link>
+<guid>https://status.cscs.ch/incidents/da8d0c4b-66aa-4897-86df-c0e27302116b</guid>
+<pubDate>Wed, 15 Apr 2026 13:01:10 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Regular Maintenance on Alps.Säntis</title>
+<description>Scheduled from Wed, 15 Apr 2026 07:00 to 11:00 UTC.
+
+During this maintenance window Säntis will receive upgrades, service improvements, and bug fixes.</description>
+<link>https://status.cscs.ch/scheduled-events/7a3856a2-7794-4def-81d5-2431e83062e3</link>
+<guid>https://status.cscs.ch/scheduled-events/7a3856a2-7794-4def-81d5-2431e83062e3</guid>
+<pubDate>Wed, 15 Apr 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Extraordinary Maintenance</title>
+<description>Scheduled from Mon, 13 Apr 2026 05:00 to 10:00 UTC.
+
+Dear Clariden Users,
+A scheduled maintenance window is planned for **Monday, April 13**. 
+During this period, the cluster will undergo a reshape to **restore its configuration following the Gordon Bell Prize event** and will be temporarily unavailable.
+We expect normal operations to resume at the end of the maintenance window. We will notify you once the systems are operational.
+Thank you for your understanding.</description>
+<link>https://status.cscs.ch/scheduled-events/1826d50b-1eba-4f43-b155-dc1e13535895</link>
+<guid>https://status.cscs.ch/scheduled-events/1826d50b-1eba-4f43-b155-dc1e13535895</guid>
+<pubDate>Mon, 13 Apr 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint: Maintenance on Monday 13 April 2026 for upgrade of software and driver stack</title>
+<description>Scheduled from Mon, 13 Apr 2026 05:00 to 14:00 UTC.
+
+Dear users of Daint,
+
+Daint will be under maintenance from 07:00-16:00 CEST on Monday, 13 April, 2026. A new node image will be deployed and the cluster will be returned to full compute capacity.
+
+This update is based on SUSE Linux Enterprise Server (SLES) 15 SP6 and brings many valuable improvements, including:
+- An updated Linux kernel (5.14.21 to 6.4.0).
+- An updated glibc (2.31 to 2.38).
+- An updated NVIDIA GPU driver (550.54.15 to 590.48.01).
+- Full compatibility for all versions of CUDA up to and including CUDA 13.1.
+- Support for Cray MPICH version 9.
+- A transition away from the Cray Programming Environment (CPE).
+
+What this means for you:
+
+- Applications built with uenv (our recommended and supported workflow) will continue to run smoothly after the upgrade, as will containerized applications. Note: if you are using Spack to build software in a uenv and encounter any issues, please contact CSCS for support. 
+- The CPE (previously accessed via “module load cray&quot;) will no longer be available.
+ 
+If you are still using CPE, we are here to help you transition. Please feel free to contact us at https://support.cscs.ch. You can find documentation for working with uenv at https://docs.cscs.ch/software/uenv/.
+
+Best regards</description>
+<link>https://status.cscs.ch/scheduled-events/c8faa0d4-dcd5-4d09-83ea-c0e19f92e89a</link>
+<guid>https://status.cscs.ch/scheduled-events/c8faa0d4-dcd5-4d09-83ea-c0e19f92e89a</guid>
+<pubDate>Mon, 13 Apr 2026 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Incident on Alps affecting storage and management plane</title>
+<description>Parts of the Alps infrastructure is currently offline, including the Capstor, Iopsstor, Mchstor2, and Psistor storage, and parts of Alps management plane. Engineers from CSCS and HPE are investigating.</description>
+<link>https://status.cscs.ch/incidents/e350dc8e-8a50-487f-b82d-78f0ea8dc929</link>
+<guid>https://status.cscs.ch/incidents/e350dc8e-8a50-487f-b82d-78f0ea8dc929</guid>
+<pubDate>Fri, 10 Apr 2026 08:36:43 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Regular Maintenance on Alps.Säntis</title>
+<description>Scheduled from Wed, 08 Apr 2026 07:00 to 11:00 UTC.
+
+During this maintenance window Säntis will receive upgrades, service improvements, and bug fixes.</description>
+<link>https://status.cscs.ch/scheduled-events/e477e9f1-a559-4402-9e7b-0e76dc4d6bfd</link>
+<guid>https://status.cscs.ch/scheduled-events/e477e9f1-a559-4402-9e7b-0e76dc4d6bfd</guid>
+<pubDate>Wed, 08 Apr 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Service disruption on Clariden, Daint and Eiger</title>
+<description>We are currently experiencing an incident affecting Clariden, Daint and Eiger: Slurm is unavailable as the Slurm controller is unreachable. 
+
+We are investigating the root cause and are working to restore service as quickly as possible.
+
+We apologise for the inconvenience.
+</description>
+<link>https://status.cscs.ch/incidents/66274305-ee7d-4210-9c87-75318bbc2c2d</link>
+<guid>https://status.cscs.ch/incidents/66274305-ee7d-4210-9c87-75318bbc2c2d</guid>
+<pubDate>Tue, 07 Apr 2026 18:37:33 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Daint compute nodes unavailable</title>
+<description>We are investigating an issue affecting the compute plane of Daint.</description>
+<link>https://status.cscs.ch/incidents/7bbaa87d-8de5-4f61-9e5f-766f0b812dc0</link>
+<guid>https://status.cscs.ch/incidents/7bbaa87d-8de5-4f61-9e5f-766f0b812dc0</guid>
+<pubDate>Tue, 07 Apr 2026 11:11:42 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Slingshot Switches Unreachable</title>
+<description>There are currently 34 unreachable Slingshot switches, impacting the availability of x86 and A100 compute nodes. The Bristen (ML platform) and Eiger (HPC platform) systems are affected. An investigation is ongoing.</description>
+<link>https://status.cscs.ch/incidents/295e0271-8cd5-4e33-b7dc-761e3512c0fe</link>
+<guid>https://status.cscs.ch/incidents/295e0271-8cd5-4e33-b7dc-761e3512c0fe</guid>
+<pubDate>Thu, 02 Apr 2026 06:40:28 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Regular Maintenance on Alps.Säntis</title>
+<description>Scheduled from Wed, 01 Apr 2026 07:00 to 11:00 UTC.
+
+During this maintenance window Säntis will receive upgrades, service improvements, and bug fixes.</description>
+<link>https://status.cscs.ch/scheduled-events/393103bc-fe2a-4acc-8291-351a709b5c7f</link>
+<guid>https://status.cscs.ch/scheduled-events/393103bc-fe2a-4acc-8291-351a709b5c7f</guid>
+<pubDate>Wed, 01 Apr 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Extraordinary maintenance on Daint, Eiger and Säntis (Mar 30-31) for migrating Project Mgmt Portal </title>
+<description>Scheduled from Mon, 30 Mar 2026 06:00 UTC to Tue, 31 Mar 2026 16:00 UTC.
+
+Dear users of Daint, Eiger, and Säntis,
+
+As previously communicated (email of 23 March 2026), we will be deploying a new User and Project Management platform at CSCS. As part of this transition, all projects on Daint, Eiger, and Säntis will be migrated during a **scheduled downtime beginning at 08:00 CEST on Monday, 30 March**.
+
+**What to expect during the migration:**
+- All queued jobs will be removed. You will need to resubmit your jobs once the migration is complete.
+- The clusters will be fully unavailable throughout the migration:
+    - No compute access
+    - No login node access
+- The migration is expected to take up to two days (30–31 March).
+
+We will make every effort to restore access and reopen the clusters as soon as possible.
+
+**After the migration:**
+- The new portal will be available at: https://portal.cscs.ch.
+- Please do not access either the new or old platforms until you receive confirmation that the migration has been completed.
+- You will need to specify your project account when submitting jobs to Slurm:
+    - In batch scripts: `#SBATCH -A &lt;project_id&gt;`
+    - With srun on the command line: `-A &lt;project_id&gt;`
+- Or by setting an environment variable: `export SBATCH_ACCOUNT=&lt;project_id&gt;`
+
+We will notify you once the migration has been successfully completed and the systems are available again.
+
+Thank you for your understanding.
+
+Best regards,
+
+Tim</description>
+<link>https://status.cscs.ch/scheduled-events/5bd56e9f-b6ff-4650-b8ca-5a74b381b93d</link>
+<guid>https://status.cscs.ch/scheduled-events/5bd56e9f-b6ff-4650-b8ca-5a74b381b93d</guid>
+<pubDate>Mon, 30 Mar 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Regular Maintenance on Alps.Säntis</title>
+<description>Scheduled from Wed, 25 Mar 2026 07:00 to 11:00 UTC.
+
+During this maintenance window Säntis will receive upgrades, service improvements, and bug fixes.</description>
+<link>https://status.cscs.ch/scheduled-events/e0624d82-6cf7-4c64-803b-2e0f0aeb8f52</link>
+<guid>https://status.cscs.ch/scheduled-events/e0624d82-6cf7-4c64-803b-2e0f0aeb8f52</guid>
+<pubDate>Wed, 25 Mar 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly Maintenance (exceptional 1 day maintenance)</title>
+<description>Scheduled from Wed, 25 Mar 2026 06:00 to 19:00 UTC.
+
+We would like to inform you of **two upcoming changes to IOPSSTOR**.
+
+**1. Exceptional maintenance - 1 day (07:00–20:00)**
+Next week&apos;s maintenance includes an exceptional intervention to update the IOPSSTOR software. As a result, **Clariden will not be accessible for the entire day (07:00–20:00)**. Since **Bristen** also mounts IOPSSTOR, the filesystem will not be accessible during the maintenance as well. Please plan your workflows accordingly. 
+
+**2. New IOPSSTOR /scratch retention policy - effective from Thursday 26 March 2026**
+To address the current capacity pressure and reduce the risk of further disruptions impacting the whole community, we are reducing the retention time for `/iopsstor/scratch/` from 30 days to **3 weeks**. Files that have not been accessed for more than 3 weeks will be automatically deleted.
+
+We are also working on several other fronts to improve the situation in the medium term, including the introduction of user quotas following a Lustre client update planned by end of April.
+
+What we recommend you do before Wednesday:
+• Check whether you have data on `/iopsstor/scratch/` that you need to keep
+• Move anything important to a permanent storage location
+• If your workflows do not require low-latency I/O but rather large capacity, consider using CAPSTOR as an alternative
+
+Any feedback is welcome, feel free to reach out if you have questions or need support.</description>
+<link>https://status.cscs.ch/scheduled-events/2371be95-da82-479b-aadf-d5264aa9b8be</link>
+<guid>https://status.cscs.ch/scheduled-events/2371be95-da82-479b-aadf-d5264aa9b8be</guid>
+<pubDate>Wed, 25 Mar 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Weekly Maintenance</title>
+<description>Scheduled from Wed, 25 Mar 2026 06:00 to 11:00 UTC.
+
+Dear Daint and Eiger Users,
+
+Our regular maintenance is scheduled for Wednesday, March 25.
+
+A maintenance reservation is set until 12:00 CET (midday), however we expect to restore production services earlier and will notify you once the systems are operational.</description>
+<link>https://status.cscs.ch/scheduled-events/5db97dc3-c4fd-464d-8e90-c92834bff1aa</link>
+<guid>https://status.cscs.ch/scheduled-events/5db97dc3-c4fd-464d-8e90-c92834bff1aa</guid>
+<pubDate>Wed, 25 Mar 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Degraded Performance on ML Platform</title>
+<description>We are currently observing degraded performance across several ML platform services. Users may experience SLURM job failures, unresponsive or hanging CLI commands, and intermittent RestAPI errors. The issue is still under investigation. 
+
+Please note that due to a public holiday in Ticino today, response times may be slower than usual. Further updates will be provided as more information becomes available.</description>
+<link>https://status.cscs.ch/incidents/a08f3f88-afde-4b65-ba36-83a4c5562e92</link>
+<guid>https://status.cscs.ch/incidents/a08f3f88-afde-4b65-ba36-83a4c5562e92</guid>
+<pubDate>Thu, 19 Mar 2026 14:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly maintenance</title>
+<description>Scheduled from Wed, 18 Mar 2026 07:00 to 11:00 UTC.
+
+This maintenance restores access to **NVIDIA GPU Performance Counters** for users following a change introduced after the NVIDIA driver update.
+The maintenance also mounts the **Ritom Storage System** (VAST based) at `/ritom/scratch/cscs/&lt;username&gt;`, which will be accessible to users. Users are encouraged to test it and let us know if they have any feedback.</description>
+<link>https://status.cscs.ch/scheduled-events/24ecf053-c4d4-4bb3-85be-2a84d53df08b</link>
+<guid>https://status.cscs.ch/scheduled-events/24ecf053-c4d4-4bb3-85be-2a84d53df08b</guid>
+<pubDate>Wed, 18 Mar 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Incident affecting BRISTEN</title>
+<description>We are currently investigating a power-related issue affecting several **x86 ALPS node**. This may impact BRISTEN and in general connectivity within ALPS. Our engineering team is on site and working to restore normal service.</description>
+<link>https://status.cscs.ch/incidents/c93bc698-699b-4bc7-9138-0c56236d926a</link>
+<guid>https://status.cscs.ch/incidents/c93bc698-699b-4bc7-9138-0c56236d926a</guid>
+<pubDate>Tue, 17 Mar 2026 08:27:22 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Incident affecting Eiger</title>
+<description>Dear Eiger Users,
+
+Shortly after midnight, several switches in the x86-64 cabinets went offline, impacting the Eiger system. As a result, some jobs on Eiger may have failed.
+
+We sincerely apologize for the disruption and appreciate your understanding.</description>
+<link>https://status.cscs.ch/incidents/eb3a2b1e-5ad3-4920-8f1b-38a9218d8086</link>
+<guid>https://status.cscs.ch/incidents/eb3a2b1e-5ad3-4920-8f1b-38a9218d8086</guid>
+<pubDate>Mon, 16 Mar 2026 23:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: iopsstor issues</title>
+<description>We detected issues with iopsstor, investigation is ongoing</description>
+<link>https://status.cscs.ch/incidents/4566ac4d-61b9-4176-8e82-88fe42bf2c67</link>
+<guid>https://status.cscs.ch/incidents/4566ac4d-61b9-4176-8e82-88fe42bf2c67</guid>
+<pubDate>Mon, 16 Mar 2026 13:30:30 GMT</pubDate>
+</item>
+<item>
+<title>Incident: JupyterHub temporarily unavailable </title>
+<description>The issue has been identified and a fix is being put in place.</description>
+<link>https://status.cscs.ch/incidents/18ddd9aa-67b8-444b-b734-a43050baeda5</link>
+<guid>https://status.cscs.ch/incidents/18ddd9aa-67b8-444b-b734-a43050baeda5</guid>
+<pubDate>Thu, 12 Mar 2026 12:24:38 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/193c8bb1-745a-47ad-a302-08cb7dff2726</link>
+<guid>https://status.cscs.ch/incidents/193c8bb1-745a-47ad-a302-08cb7dff2726</guid>
+<pubDate>Wed, 11 Mar 2026 07:15:25 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly maintenance</title>
+<description>Scheduled from Wed, 11 Mar 2026 07:00 to 13:00 UTC.
+
+This weekly maintenance, we will upgrade the base image of the system to a newer SUSE release (15.6), newer drivers for Lustre, and Nvidia (version 590.48.01), and TCP tunings.
+Be aware that the new image has a new libc; things compiled against the old image might need to be recompiled. Containers like those based on https://docs.cscs.ch/software/alps-extended-images/ are not affected by this; they just take advantage of the newer kernel and drivers.
+We tried to test the image, but let us know if you run into issues.</description>
+<link>https://status.cscs.ch/scheduled-events/0bde76b7-1920-405d-9149-ee460aacca3f</link>
+<guid>https://status.cscs.ch/scheduled-events/0bde76b7-1920-405d-9149-ee460aacca3f</guid>
+<pubDate>Wed, 11 Mar 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/5b431e48-6cde-4bbf-95c4-4c43e9fb8450</link>
+<guid>https://status.cscs.ch/incidents/5b431e48-6cde-4bbf-95c4-4c43e9fb8450</guid>
+<pubDate>Wed, 11 Mar 2026 06:45:21 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/aac83f86-4dba-44ce-af74-50302e2809dd</link>
+<guid>https://status.cscs.ch/incidents/aac83f86-4dba-44ce-af74-50302e2809dd</guid>
+<pubDate>Wed, 11 Mar 2026 02:00:31 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/913d5f75-da85-4222-a8a1-b6e708a586ee</link>
+<guid>https://status.cscs.ch/incidents/913d5f75-da85-4222-a8a1-b6e708a586ee</guid>
+<pubDate>Tue, 10 Mar 2026 02:00:49 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/2be4f8ca-976e-4b1f-a5a6-498bcb61e923</link>
+<guid>https://status.cscs.ch/incidents/2be4f8ca-976e-4b1f-a5a6-498bcb61e923</guid>
+<pubDate>Fri, 06 Mar 2026 02:00:34 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Bristen temporarily unavailable </title>
+<description>Due to an urgent matter, Bristen is temporarily unavailable.
+We are working to restore service as quickly as possible and will provide an update tomorrow. Please accept our sincere apologies for the interruption.</description>
+<link>https://status.cscs.ch/incidents/1502b7fb-f120-419c-aa1e-ed1e551c9a4c</link>
+<guid>https://status.cscs.ch/incidents/1502b7fb-f120-419c-aa1e-ed1e551c9a4c</guid>
+<pubDate>Thu, 05 Mar 2026 16:07:32 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Annual Cooling Facility Cleaning Maintenance</title>
+<description>Scheduled from Wed, 04 Mar 2026 06:00 UTC to Thu, 05 Mar 2026 21:00 UTC.
+
+The Maintenance of our Cooling Facility Cleaning will affect most systems of CSCS for at least few hours.
+More details will be provided closer to the event.</description>
+<link>https://status.cscs.ch/scheduled-events/a48a1a9b-687a-4047-89f6-bd1da7a0758a</link>
+<guid>https://status.cscs.ch/scheduled-events/a48a1a9b-687a-4047-89f6-bd1da7a0758a</guid>
+<pubDate>Wed, 04 Mar 2026 06:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/b5116116-6b78-46a1-9a71-0176bb78ee63</link>
+<guid>https://status.cscs.ch/incidents/b5116116-6b78-46a1-9a71-0176bb78ee63</guid>
+<pubDate>Tue, 03 Mar 2026 02:00:35 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Daint and Eiger Weekly Maintenance</title>
+<description>Scheduled from Wed, 25 Feb 2026 07:00 to 15:00 UTC.
+
+Dear Daint and Eiger Users,
+
+Our regular maintenance is scheduled for Wednesday, February 25.
+
+Due to required node reconfiguration and system reboots, the maintenance window has been extended to 08:00–16:00 CET.
+
+We expect to restore production services earlier and will notify you once the systems are operational.</description>
+<link>https://status.cscs.ch/scheduled-events/28d66c85-1417-42db-b501-6c659222f6ed</link>
+<guid>https://status.cscs.ch/scheduled-events/28d66c85-1417-42db-b501-6c659222f6ed</guid>
+<pubDate>Wed, 25 Feb 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly maintenance</title>
+<description>Scheduled from Wed, 25 Feb 2026 07:00 to 11:00 UTC.
+
+Updates:
+- Waldur Agent configuration update on Clariden
+- vs-container-engine: Update to v26.02.1
+- vs-container-engine: NVIDIA Container Toolkit 1.18.2
+- vs-container-engine: The libfabric/CXI hook now supports detection and replacement of multiple libfabrics in the container
+- vs-container-engine: curl update to support redirects in internal deployment
+- slurm: fix to authentication issues (munge update)
+- Size increase +300 nodes
+- testing of new image in subset of 32 nodes (this week, not necessarily in the maintenance</description>
+<link>https://status.cscs.ch/scheduled-events/e1c4d3ab-a2ac-49b2-bb30-165ceff1a008</link>
+<guid>https://status.cscs.ch/scheduled-events/e1c4d3ab-a2ac-49b2-bb30-165ceff1a008</guid>
+<pubDate>Wed, 25 Feb 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Issue with Capstor filesystem </title>
+<description>There is a general issue with the Capstor filesystem. HPE is working on it. 
+We apologize for the service interruption. 
+</description>
+<link>https://status.cscs.ch/incidents/c585b1b7-b59d-4102-9ba3-42c5c4a65f3b</link>
+<guid>https://status.cscs.ch/incidents/c585b1b7-b59d-4102-9ba3-42c5c4a65f3b</guid>
+<pubDate>Mon, 16 Feb 2026 13:20:48 GMT</pubDate>
+</item>
+<item>
+<title>Incident: SLURM unavailable</title>
+<description>We regret to inform you that the SLURM service on our vClusters is currently unavailable. Our engineers are working to resolve the issue quickly.</description>
+<link>https://status.cscs.ch/incidents/6f55e7ac-a9a5-4984-87a8-313f800930d5</link>
+<guid>https://status.cscs.ch/incidents/6f55e7ac-a9a5-4984-87a8-313f800930d5</guid>
+<pubDate>Mon, 16 Feb 2026 11:35:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/365c18fa-2801-419e-8279-c4f19b5eec2a</link>
+<guid>https://status.cscs.ch/incidents/365c18fa-2801-419e-8279-c4f19b5eec2a</guid>
+<pubDate>Fri, 13 Feb 2026 06:55:26 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Network issues on Alps</title>
+<description>We are currently experiencing an issue on the Alps network that occurred during ongoing CSM upgrade activities. Our engineering teams are actively working to restore all services as quickly as possible. We expect normal operations to resume within the next hour.
+Thank you for your patience and understanding.</description>
+<link>https://status.cscs.ch/incidents/8bcf345e-1c2b-47d3-a7c1-415a58f6e047</link>
+<guid>https://status.cscs.ch/incidents/8bcf345e-1c2b-47d3-a7c1-415a58f6e047</guid>
+<pubDate>Thu, 12 Feb 2026 12:36:35 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/c041d21a-cdd5-43bf-91d1-fe6d81d045f2</link>
+<guid>https://status.cscs.ch/incidents/c041d21a-cdd5-43bf-91d1-fe6d81d045f2</guid>
+<pubDate>Sat, 07 Feb 2026 21:25:21 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly maintenance</title>
+<description>Scheduled from Wed, 04 Feb 2026 07:00 to 11:00 UTC.
+
+Clariden weekly maintenance
+* this maintenance will affect the slingshot mananger, might disrupt network operations for ~1/2 hour.
+* jobs will not be scheduled during that period.</description>
+<link>https://status.cscs.ch/scheduled-events/b27aa908-88e2-4be7-83ae-f21c78786ee4</link>
+<guid>https://status.cscs.ch/scheduled-events/b27aa908-88e2-4be7-83ae-f21c78786ee4</guid>
+<pubDate>Wed, 04 Feb 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Weekly Maintenance of Daint.Alps and Eiger.Alps</title>
+<description>Scheduled from Wed, 04 Feb 2026 07:00 to 11:00 UTC.
+
+Weekly maintenance of Daint and Eiger.  
+
+A reboot of all Grace-Hopper nodes is required and, therefore, also the login nodes of Daint and Eiger will become unavailable during this maintenance window.
+
+Once the systems have restarted, **the Cray Programming Environment (CPE) service will remain disabled** until further notice. (see also the corresponding announcement emails)
+Users who rely on the CPE toolchain are reminded to use the User Environment (UENV) during this period. 
+
+Documentation is available at: https://docs.cscs.ch/software/uenv/</description>
+<link>https://status.cscs.ch/scheduled-events/c16beee4-0257-4980-9021-334b83313ade</link>
+<guid>https://status.cscs.ch/scheduled-events/c16beee4-0257-4980-9021-334b83313ade</guid>
+<pubDate>Wed, 04 Feb 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/3fb6316f-3c2c-47f9-8d90-0500da82072b</link>
+<guid>https://status.cscs.ch/incidents/3fb6316f-3c2c-47f9-8d90-0500da82072b</guid>
+<pubDate>Sat, 31 Jan 2026 21:25:21 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Planned CSM Upgrade on Alps – Maintenance Window Starting 2 February 2026</title>
+<description>Dear Alps Users,
+
+We would like to inform you of an upcoming upgrade of the Cray System Management (CSM) stack on Alps to version 1.7.0.
+The maintenance is scheduled to **begin on 2 February 2026** and is expected to **last approximately two weeks**.
+
+**User Impact**
+Most activities during the first week of the upgrade are expected to be transparent to users.
+
+During the second week (starting 9 February), the upgrade will require reboots of the management worker nodes. These activities may lead to temporary slowdowns or brief service interruptions, typically lasting only a few minutes. User-visible hiccups are most likely when work on the management worker nodes affects the fabric manager, which is planned to occur at the beginning of the second week.
+
+**Impact on the Cray Programming Environment (CPE)**
+As part of the upgrade process, the CPE service will need to be **temporarily disabled on Daint.Alps and Eiger.Alps**. The User Environments (UENV) offer an alternative during this period (see https://docs.cscs.ch/software/uenv/). Detailed information will be shared directly with the users of the affected systems via the corresponding mailing lists.
+
+We appreciate your understanding and cooperation as we carry out this important system upgrade.
+If you have any questions, please contact CSCS User Support.
+
+Best regards</description>
+<link>https://status.cscs.ch/announcements/ffe3ae5f-f7ce-4ae0-a27d-cc5e28263e18</link>
+<guid>https://status.cscs.ch/announcements/ffe3ae5f-f7ce-4ae0-a27d-cc5e28263e18</guid>
+<pubDate>Wed, 28 Jan 2026 18:10:11 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Updated schedule for the scratch filesystem migration</title>
+<description>Dear Daint and Eiger Users,
+
+We would like to provide you with an update on the deployment of the new scratch filesystem on VAST. 
+
+The acceptance and testing phase of the new system has been completed, and we are now in the process of conducting the performance, reliability, and integration validation required before introducing the system into production.
+
+Following the completion of this phase, we plan to make the new scratch filesystem available to you. To align with our standard maintenance window, the revised migration steps are scheduled for Wednesdays.
+
+**Please note that the revised timeline below is tentative and may be subject to change.**
+
+Wednesday, 18 February 2026
+
+* The new scratch filesystem will become available at `/ritom/scratch/cscs`
+* New environment variable: `$SCRATCH_NEW` → `/ritom/scratch/cscs/$USER`
+* The current scratch filesystem remains available at `/capstor/scratch/cscs` (via `$SCRATCH`)
+
+Wednesday, 04 March 2026
+
+* The current scratch filesystem (/capstor/scratch/cscs) will become read‑only `$SCRATCH` will be updated to point to the new location: `/ritom/scratch/cscs/$USER`
+* The read‑only legacy filesystem will remain accessible via `$SCRATCH_OLD` → `/capstor/scratch/cscs/$USER`
+
+Wednesday, 18 March 2026
+
+* The old scratch filesystem will be unmounted 
+* All data remaining on `/capstor/scratch/cscs` will be permanently deleted
+
+We will communicate if the schedule needs to be updated based on the results of the validation phase.
+Thank you for your patience and understanding.
+
+Best regards</description>
+<link>https://status.cscs.ch/announcements/319354fc-3c18-4a7f-90f2-809fa822f2c6</link>
+<guid>https://status.cscs.ch/announcements/319354fc-3c18-4a7f-90f2-809fa822f2c6</guid>
+<pubDate>Wed, 28 Jan 2026 18:04:49 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Weekly Maintenance of Daint, Eiger and Santis</title>
+<description>Scheduled from Wed, 28 Jan 2026 07:00 UTC to Sun, 28 Jan 2024 11:00 UTC.
+
+Weekly maintenance of Daint, Eiger and Santis. A reboot of all Grace-Hopper nodes is required and, therefore, also the login nodes of Daint and Säntis will become unavailable during this maintenance window.</description>
+<link>https://status.cscs.ch/scheduled-events/d8378608-0c43-41f4-8fdf-a0ae660470e2</link>
+<guid>https://status.cscs.ch/scheduled-events/d8378608-0c43-41f4-8fdf-a0ae660470e2</guid>
+<pubDate>Wed, 28 Jan 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Service disruption of Alps infrastructure </title>
+<description>We are currently experiencing an interruption in access to the Alps infrastructure. Our team is actively investigating the issue and working to restore full functionality as quickly as possible.
+
+The expected downtime at this moment is approximately 2 hours.
+
+We will share further updates as soon as more information becomes available. We apologize for the disruption and appreciate your patience while we work to resolve the situation.</description>
+<link>https://status.cscs.ch/incidents/de505d86-e99e-4b23-9dbe-9af7d78103ee</link>
+<guid>https://status.cscs.ch/incidents/de505d86-e99e-4b23-9dbe-9af7d78103ee</guid>
+<pubDate>Fri, 16 Jan 2026 10:21:36 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden.Alps Weekly maintenance</title>
+<description>Scheduled from Thu, 15 Jan 2026 08:00 to 12:00 UTC.
+
+Weekly update on Clariden.Alps, during the maintenance window also the login nodes will be affected by the storage changes.
+Suid flag will be disabled in the homes. Contact us if you have a workflow that needs it.
+# Expected Updates
+## Lustre Tuning
+- should improve Lustre file system (capstor/iopsstor) performance
+## Mount VAST /home with nosuid
+- security improvement
+- we know some users do have suid executables (though which other users can execute as them)
+- **we are not aware of any use case needing -t, If you do contact us**, and we will discuss how to best address it.
+## Minor Updates
+- Fix MOTD
+- Enable policies plugin on xfer partition
+## Update vs-slurm to v0.0.24rc21
+- Make hot fix to give more resources to munge, sssd; fix ingress (and consistently use vars) permanently.
+## Upgrade vs-container-engine to v25.12.1
+### General Version Updates
+- NVIDIA Container Toolkit 1.18.1
+- Enroot CSCS_2025_12_1 (based on v4.0.0)
+- Podman 5.7.0
+### Enroot Updates
+- Registry portion of container references now supports the canonical / as separator, alongside the Enroot-specific # separator
+- Support usage of docker.io as registry string
+- Updated variants in AWS OFI NCCL plugin hook
+    - Added CUDA 13
+    - Added CUDA with dynamic linking
+    - Removed CUDA 11
+- Added a hook to mount NVIDIA DCGM libraries in containers
+- Removed setting of environment variables related to HTTP(S) proxy
+### Other Changes:
+- Removes the hotfix codes that were made redundant by this update.
+- Renames the public EDF search path (from the architecture name to the system name) to avoid future confusion in reference EDFs.
+</description>
+<link>https://status.cscs.ch/scheduled-events/b7736eb9-2f04-4481-8b40-78db4d6db7f3</link>
+<guid>https://status.cscs.ch/scheduled-events/b7736eb9-2f04-4481-8b40-78db4d6db7f3</guid>
+<pubDate>Thu, 15 Jan 2026 08:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Weekly Maintenance of Daint, Eiger and Santis</title>
+<description>Scheduled from Wed, 14 Jan 2026 07:00 to 11:00 UTC.
+
+Weekly maintenance of Daint, Eiger and Santis. During this maintenance lustre tuning will be changed to improve the performance of Capstor; this change will briefly affect access from the login nodes.
+</description>
+<link>https://status.cscs.ch/scheduled-events/05db1a43-98cb-44b8-824e-8f056a925dfc</link>
+<guid>https://status.cscs.ch/scheduled-events/05db1a43-98cb-44b8-824e-8f056a925dfc</guid>
+<pubDate>Wed, 14 Jan 2026 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/8d23a44f-8c03-4f77-b982-120a582bc16b</link>
+<guid>https://status.cscs.ch/incidents/8d23a44f-8c03-4f77-b982-120a582bc16b</guid>
+<pubDate>Tue, 13 Jan 2026 06:55:28 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/d2cfc212-cf66-49c0-95ec-0a5b0f72ce33</link>
+<guid>https://status.cscs.ch/incidents/d2cfc212-cf66-49c0-95ec-0a5b0f72ce33</guid>
+<pubDate>Tue, 13 Jan 2026 06:35:27 GMT</pubDate>
+</item>
+<item>
+<title>Incident: CSCS ServiceDesk is offline</title>
+<description>CSCS ServiceDesk is currently offline at support.cscs.ch</description>
+<link>https://status.cscs.ch/incidents/15c5b721-2d60-4d00-9b31-0de33eaa9d85</link>
+<guid>https://status.cscs.ch/incidents/15c5b721-2d60-4d00-9b31-0de33eaa9d85</guid>
+<pubDate>Sat, 10 Jan 2026 21:21:53 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Intermittent issues on $HOME filesystem (/users)</title>
+<description>We are experiencing intermittent I/O hangs on the `$HOME` filesystem (`/users`). This may present as failures to load `uenv` or to write job output, for example. The problem may be related to a network issue, and CSCS engineers are actively investigating.</description>
+<link>https://status.cscs.ch/incidents/9293f9d0-f304-4acd-b2ff-a430405ba184</link>
+<guid>https://status.cscs.ch/incidents/9293f9d0-f304-4acd-b2ff-a430405ba184</guid>
+<pubDate>Thu, 08 Jan 2026 08:40:05 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Weekly maintenance on Daint, Eiger and Santis</title>
+<description>Scheduled from Wed, 17 Dec 2025 07:00 to 11:00 UTC.
+
+The regular weekly maintenance is scheduled on Wednesday, December 17, 2025 from 8:00 to 12:00 CET on Daint, Eiger and Santis.</description>
+<link>https://status.cscs.ch/scheduled-events/b08905be-5e5c-4703-97fd-d8dde7a4e9a0</link>
+<guid>https://status.cscs.ch/scheduled-events/b08905be-5e5c-4703-97fd-d8dde7a4e9a0</guid>
+<pubDate>Wed, 17 Dec 2025 07:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Power dip on the main line</title>
+<description>On Thursday, 11.12.2025, at 22:01, we detected a brief voltage dip on the main 16 kV line from the electricity provider. This incident resulted in an emergency shutdown of four cabinets of the Alps infrastructure. The following services were affected: Fort, Gele (WLCG), Burst, Sichle (PSI), Zupo (ETHZ), Gornergrat, Noir (CTA/SKA), and Eiger (HPCP). By Friday afternoon, all vClusters had been powered on again.</description>
+<link>https://status.cscs.ch/incidents/7a9699c2-40f9-47d0-a364-58eca3b4ba95</link>
+<guid>https://status.cscs.ch/incidents/7a9699c2-40f9-47d0-a364-58eca3b4ba95</guid>
+<pubDate>Thu, 11 Dec 2025 21:01:00 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Update on scratch filesystem migration</title>
+<description>Dear Daint and Eiger Users,
+
+This is an update regarding the revised schedule announced on December 3 for the deployment of the new scratch filesystem based on VAST Data technology.
+
+Following our last communication, we encountered unexpected issues with cable links, which we have successfully addressed with the support of HPE.
+However, additional work is still required to ensure VAST is fully available via Slingshot.
+
+As a result, we must postpone the migration further. We will provide a new update in January once the migration timeline has been finalized.
+
+We thank you for your understanding and patience as we work to deliver a reliable solution.
+
+Best regards</description>
+<link>https://status.cscs.ch/announcements/627ea0d8-def8-4ace-9b30-f8f2a5c30ad6</link>
+<guid>https://status.cscs.ch/announcements/627ea0d8-def8-4ace-9b30-f8f2a5c30ad6</guid>
+<pubDate>Thu, 11 Dec 2025 08:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Clariden Weekly Maintenance</title>
+<description>Scheduled from Thu, 11 Dec 2025 07:30 to 11:30 UTC.</description>
+<link>https://status.cscs.ch/scheduled-events/1d0941fe-764c-4877-bb7b-642683d78ba5</link>
+<guid>https://status.cscs.ch/scheduled-events/1d0941fe-764c-4877-bb7b-642683d78ba5</guid>
+<pubDate>Thu, 11 Dec 2025 07:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: FirecREST-v1 decommissioning</title>
+<description>Scheduled from Fri, 05 Dec 2025 11:00 to 11:30 UTC.
+
+Dear FirecREST users,
+
+as [previously announced](https://status.cscs.ch/announcements/e37325f6-0bb3-4b07-bbd6-25d465d39be5), on **Friday, December 5, 2025 at 12:00 CET**, all interfaces of FirecREST version 1 will be removed from the [Developer Portal](https://developer.cscs.ch), and only version 2 of FirecREST will be available.
+
+If you still use FirecREST version 1, we kindly request you to migrate as soon as possible your developments to the interface of FirecREST version 2.
+
+You can check [here](https://docs.cscs.ch/access/firecrest) the user documentation of FirecREST v2, and [here](https://pyfirecrest.readthedocs.io/en/stable/tutorial_basic_v2.html) the documentation of pyFirecREST-v2.
+
+If you have questions, please don&apos;t hesitate to contact us via the [Service Desk](https://support.cscs.ch).
+
+Kind regards</description>
+<link>https://status.cscs.ch/scheduled-events/5b9a6394-b530-4d92-acc8-a96055d9e8ee</link>
+<guid>https://status.cscs.ch/scheduled-events/5b9a6394-b530-4d92-acc8-a96055d9e8ee</guid>
+<pubDate>Fri, 05 Dec 2025 11:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Incident: Slurm Munge issue</title>
+<description>An issue in the supporting services for slurm made slurm unreachable from the nodes</description>
+<link>https://status.cscs.ch/incidents/0d1509ca-d464-4fcb-b00e-8bd1cadfc595</link>
+<guid>https://status.cscs.ch/incidents/0d1509ca-d464-4fcb-b00e-8bd1cadfc595</guid>
+<pubDate>Fri, 05 Dec 2025 06:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Announcement: Updated schedule for the scratch filesystem migration</title>
+<description>Dear Daint and Eiger Users,
+
+This is an update to the revised schedule announced on November 12 for the deployment of the new scratch filesystem based on VAST Data technology.
+The extraordinary maintenance on Alps, carried out on December 1–2, successfully completed the Slingshot fabric reconfiguration required for the next steps in the VAST scratch filesystem deployment. We are proceeding as planned; however, additional testing has been scheduled. As a result, the migration timeline has been adjusted: the dates previously announced have been shifted by one week.
+
+
+**Updated migration timeline**
+
+Wednesday, December 17, 2025
+- The new scratch filesystem will be available at `/ritom/scratch/cscs` alongside the current `/capstor/scratch/cscs`
+- New environment variable: `$SCRATCH_NEW` → `/ritom/scratch/cscs/$USER`
+- Existing environment variable: `$SCRATCH` → `/capstor/scratch/cscs/$USER`
+
+Wednesday, January 21, 2026
+- The current scratch filesystem (`/capstor/scratch/cscs`) will become read-only
+- `$SCRATCH` will point to the new location: `/ritom/scratch/cscs/$USER`
+- New environment variable: `$SCRATCH_OLD` → `/capstor/scratch/cscs/$USER` (read-only)
+
+Wednesday, February 18, 2026
+- The old scratch filesystem will be unmounted
+- All data on `/capstor/scratch/cscs` will be permanently deleted
+
+
+**Important note! Once the old scratch becomes read-only:**
+- You will not be able to write output files to it
+- Ensure all necessary files for your simulations are available in the new scratch folder
+- If your Slurm batch scripts use `$SCRATCH`, they will automatically point to the new location. Otherwise, please update any hard-coded paths to avoid job failures
+
+
+**Quota and Cleaning Policy**
+- The new scratch filesystem will enforce soft quotas on disk usage and inode count, with a grace period to support data migration
+- A daily cleaning script will run on both old and new filesystems, deleting files not accessed in the past 30 days
+- The cleaning script will continue running even after the old scratch becomes read-only. Please ensure you save any important data in a timely manner on your project storage to avoid loss 
+
+We will continue to send reminders and updates as we approach each migration milestone.
+If you have any questions or need assistance, please contact us via the [Service Desk](https://support.cscs.ch).
+
+Thank you for your patience and understanding.
+
+Best regards</description>
+<link>https://status.cscs.ch/announcements/317b5e14-e1dc-429e-81cc-7e09a2feefac</link>
+<guid>https://status.cscs.ch/announcements/317b5e14-e1dc-429e-81cc-7e09a2feefac</guid>
+<pubDate>Wed, 03 Dec 2025 17:30:00 GMT</pubDate>
+</item>
+<item>
+<title>Scheduled Maintenance: Extraordinary Maintenance on Alps: 1–2 December 2025</title>
+<description>Scheduled from Mon, 01 Dec 2025 07:00 UTC to Tue, 02 Dec 2025 17:00 UTC.
+
+Dear CSCS Users,
+
+We would like to inform you of an upcoming extraordinary maintenance that will affect all Alps clusters.
+
+The maintenance will begin on Monday, 1 December at 08:00 CET and will conclude by the end of business on Tuesday, 2 December. We expect most clusters to return to production before midday on Tuesday, 2 December.
+
+The maintenance activity involves a full reconfiguration of the Alps fabric, which is required for the upcoming deployment of the VAST Storage system:
+
+- Upgrade of Slingshot fabric manager
+- Slingshot fabric reconfiguration
+
+We appreciate your patience and understanding as we work to enhance the Alps infrastructure.
+
+Best regards</description>
+<link>https://status.cscs.ch/scheduled-events/3b752794-8b92-408f-8a90-1e44972867d2</link>
+<guid>https://status.cscs.ch/scheduled-events/3b752794-8b92-408f-8a90-1e44972867d2</guid>
+<pubDate>Mon, 01 Dec 2025 07:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

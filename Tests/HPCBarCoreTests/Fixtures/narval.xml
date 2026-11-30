@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Narval</title>
+  <link href="https://status.alliancecan.ca/system/Narval" rel="alternate"/>
+  <updated>2026-11-30 07:32:31+00:00</updated>
+
+  
+  <entry>
+    <id>1482</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the /scratch filesystem on Narval, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers /scratch sur la grappe Narval, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1482"/>
+    <updated>2025-12-02 16:43</updated>
+    <published>2025-12-02 16:20</published>
+  </entry>
+  
+  <entry>
+    <id>1488</id>
+    <title>Problem with login nodes - Problème avec les noeuds de connexion</title>
+    <content type="html">&lt;p&gt;Access to login nodes is disrupted. We are investigating.
+/
+L&#39;accès aux noeuds de connexion est interrompu. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1488"/>
+    <updated>2025-12-14 17:01</updated>
+    <published>2025-12-14 04:36</published>
+  </entry>
+  
+  <entry>
+    <id>1490</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;Some filesystem issues may occur (module, CVMFS, etc.). We will try to resolve this tomorrow (Monday, December 15, 2025). / Certains problèmes dans le système de fichiers peuvent apparaître (module, CVMFS, ...) . Nous allons essayer de régler ceci demain (lundi 15 décembre 2025).&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1490"/>
+    <updated>2025-12-15 14:00</updated>
+    <published>2025-12-14 18:57</published>
+  </entry>
+  
+  <entry>
+    <id>1500</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the /project filesystem on Narval, which seems to be unresponsive. We are investigating.
+/
+Il y a un problème avec le système de fichiers&amp;nbsp; /project sur la grappe Narval, qui ne réagit pas correctement. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1500"/>
+    <updated>2026-01-07 14:46</updated>
+    <published>2026-01-07 02:13</published>
+  </entry>
+  
+  <entry>
+    <id>1502</id>
+    <title>Problem with the backup system - Problème avec le système de copies de sauvegarde</title>
+    <content type="html">&lt;p&gt;The storage system behind the backup service has a hardware problem.&amp;nbsp;&lt;b&gt;The backup service is temporarily interrupted&lt;/b&gt;. An engineer from the manufacturer will be onsite to repair the system this Friday morning. The downtime for the backup service might be until Monday.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Le système de stockage derrière le service de copies de sauvegarde a un problème matériel. &lt;b&gt;Le service de copies de sauvegarde est temporairement arrêté&lt;/b&gt;. Un ingénieur du manufacturier viendra au centre de données pour réparer le système ce vendredi matin. L&#39;arrêt de service risque de durer jusqu&#39;à lundi.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1502"/>
+    <updated>2026-01-09 18:30</updated>
+    <published>2026-01-08 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1509</id>
+    <title>Storage instabilities -- Instabilités du stockage</title>
+    <content type="html">&lt;p&gt;Since a few days, the storage system has suffered of many episodes of instability affecting &lt;b&gt;the access&lt;/b&gt; to data on either the &lt;code&gt;/scratch&lt;/code&gt; space, the &lt;code&gt;/project&lt;/code&gt; space or&amp;nbsp;the &lt;code&gt;/home&lt;/code&gt;&amp;nbsp;space. On a daily basis, the operation team is addressing all resolvable problems coming up randomly. Permanent solutions are on the way, but this will take time for their implementation.&lt;/p&gt;
+&lt;p&gt;In the meantime, we encourage users to make use of the &lt;code&gt;$SLURM_TMPDIR&lt;/code&gt; on compute nodes when it is suitable. For more information, see &lt;a href=&#34;https://docs.alliancecan.ca/wiki/Using_node-local_storage&#34; target=&#34;_blank&#34;&gt;&lt;u&gt;this documentation page&lt;/u&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Depuis quelques jours, le système de stockage subit de nombreuses instabilités, affectant &lt;b&gt;l&#39;accès&lt;/b&gt; aux données sur les espaces &lt;code&gt;/scratch&lt;/code&gt;, &lt;code&gt;/project&lt;/code&gt; et &lt;code&gt;/home&lt;/code&gt;. L&#39;équipe d&#39;exploitation s&#39;efforce quotidiennement de résoudre les problèmes qui surviennent de manière aléatoire. Des solutions permanentes sont en cours d&#39;élaboration, mais leur mise en œuvre prendra du temps.&lt;/p&gt;
+&lt;p&gt;En attendant, nous encourageons les utilisateurs à utiliser la variable d&#39;environnement &lt;code&gt;$SLURM_TMPDIR&lt;/code&gt; sur les nœuds de calcul lorsque cela est approprié. Pour plus d&#39;informations, consultez &lt;a href=&#34;https://docs.alliancecan.ca/wiki/Using_node-local_storage/fr&#34; target=&#34;_blank&#34;&gt;&lt;u&gt;cette page de documentation&lt;/u&gt;&lt;/a&gt;.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1509"/>
+    <updated>2026-01-23 17:00</updated>
+    <published>2026-01-15 13:00</published>
+  </entry>
+  
+  <entry>
+    <id>1518</id>
+    <title>Backup and Nearline - TSM library is stopped</title>
+    <content type="html">&lt;p&gt;Errors in the TSM inventory after we added tapes.&lt;/p&gt;&lt;p&gt;We are working for a solution with IBM.&lt;/p&gt;&lt;p&gt;The backup and the nearline not available as the library is stopped.&lt;/p&gt;&lt;p&gt;/&lt;/p&gt;&lt;p&gt;Des erreurs sont apparues dans l&#39;inventaire TSM après l&#39;ajout de tapes.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Nous travaillons à la résolution de ce problème avec IBM.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;La sauvegarde et le service nearline sont indisponibles car la library est hors service.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1518"/>
+    <updated>2026-01-30 22:00</updated>
+    <published>2026-01-27 14:00</published>
+  </entry>
+  
+  <entry>
+    <id>1528</id>
+    <title>Backup / TSM library is stopped - Copies de sauvegarde et TSM sur pause</title>
+    <content type="html">&lt;p&gt;The backup service is temporarily not available as the TSM library is stopped for another full inventory scan.&lt;/p&gt;&lt;p&gt;This is caused by some hardware issue in the library. We are working for a solution with IBM.&lt;/p&gt;&lt;p&gt;===&lt;/p&gt;&lt;p&gt;Le service de copies de sauvegarde est temporairement indisponible, car la bibliothèque TSM est à l&#39;arrêt pour effectuer un autre inventaire complet.&lt;/p&gt;&lt;p&gt;Ceci est causé par un certain problème matériel dans la bibliothèque. Nous travaillons à la résolution de ce problème avec IBM.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1528"/>
+    <updated>2026-02-06 14:45</updated>
+    <published>2026-02-05 20:30</published>
+  </entry>
+  
+  <entry>
+    <id>1582</id>
+    <title>/home intermittent filesystem problem - Problème intermittent avec le système de fichiers /home</title>
+    <content type="html">&lt;p&gt;There is a problem with the /home filesystem.&lt;/p&gt;&lt;ul&gt;
+&lt;li&gt;Impacts: slow access or no access&lt;/li&gt;
+&lt;li&gt;Cause: one metadata server is receiving lots of requests&lt;/li&gt;
+&lt;li&gt;Solution: To be determined&lt;/li&gt;
+&lt;li&gt;Estimate time to solution: To be determined&lt;/li&gt;
+&lt;/ul&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Il y a un problème avec le système de fichiers /home.&lt;/p&gt;&lt;ul&gt;
+&lt;li&gt;Impacts : accès lents ou accès bloquants&lt;/li&gt;
+&lt;li&gt;Cause : un serveur de métadonnées qui est surchargé&lt;/li&gt;
+&lt;li&gt;Solution : à déterminer&lt;/li&gt;
+&lt;li&gt;Heure estimée de résolution : à déterminer&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1582"/>
+    <updated>2026-04-29 18:30</updated>
+    <published>2026-04-29 14:30</published>
+  </entry>
+  
+  <entry>
+    <id>1584</id>
+    <title>Temporarily blocked access - Accès bloqués temporairement</title>
+    <content type="html">&lt;p&gt;Following a security incident, we have temporarily suspended login and JupyterHub access. We are actively working to resolve the situation and will provide further details shortly.&lt;/p&gt;
+&lt;p&gt;Thank you for your patience and understanding.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Suite à un incident de sécurité, nous avons procédé à la fermeture temporaire des accès aux noeuds de connexion et à JupyterHub. Nous travaillons activement à résoudre la situation et reviendrons vers vous avec plus de détails sous peu.&lt;/p&gt;
+&lt;p&gt;Merci de votre compréhension.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1584"/>
+    <updated>2026-04-30 18:45</updated>
+    <published>2026-04-29 20:30</published>
+  </entry>
+  
+  <entry>
+    <id>1597</id>
+    <title>Security incident - Incident de sécurité</title>
+    <content type="html">&lt;p&gt;New security incident&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Access to login nodes is temporarily closed.&lt;/li&gt;
+&lt;li&gt;JupyterHub is temporarily down.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;To access your data, you may use &lt;a href=&#34;https://docs.alliancecan.ca/wiki/Globus&#34; target=&#34;_blank&#34;&gt;&lt;u&gt;Globus&lt;/u&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Nouvel incident de sécurité&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;L&#39;accès aux nœuds de connexion est temporairement fermé.&lt;/li&gt;
+&lt;li&gt;JupyterHub est temporairement fermé.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;Pour accéder à vos données, vous pouvez utiliser &lt;a href=&#34;https://docs.alliancecan.ca/wiki/Globus/fr&#34; target=&#34;_blank&#34;&gt;&lt;u&gt;Globus&lt;/u&gt;&lt;/a&gt;.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1597"/>
+    <updated>2026-05-07 21:40</updated>
+    <published>2026-05-07 20:00</published>
+  </entry>
+  
+  <entry>
+    <id>1611</id>
+    <title>Rolling update of Nvidia drivers to 580 - Mise à jour progressive des pilotes Nvidia vers la version 580</title>
+    <content type="html">&lt;p&gt;Starting May 21 at 1:00 p.m. ET: rolling update of Nvidia drivers to 580 (CUDA 13) on all GPU nodes.&lt;/p&gt;
+&lt;p&gt;We are using the drain method — no running jobs will be interrupted, but no new jobs will start on a node until its update is complete. As soon as a node gets updated, GPU jobs will be able to use that node. Full rollout will take up to 7 days (max job duration on GPU nodes), but GPU jobs will be able to start sooner than that.&lt;/p&gt;
+&lt;p&gt;Feel free to reach out if you have any questions or issues.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;À partir du 21 mai à 13h00 HE : mise à jour progressive des pilotes Nvidia vers la version 580 (CUDA 13) sur tous les nœuds GPU.&lt;/p&gt;
+&lt;p&gt;Nous utilisons la méthode de drainage — les tâches de calcul en cours ne seront pas interrompues, mais aucune nouvelle tâche ne démarrera sur un nœud avant que sa mise à jour ne soit terminée. Dès qu&#39;un nœud est à jour, les tâches GPU vont pouvoir utiliser ce nœud. Le déploiement complet prendra jusqu’à 7 jours (durée maximale des tâches sur les nœuds GPU), mais des tâches GPU pourront démarrer avant cela.&lt;/p&gt;
+&lt;p&gt;N’hésitez pas à nous écrire pour toute question ou problème.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1611"/>
+    <updated>2026-05-28 17:00</updated>
+    <published>2026-05-21 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1625</id>
+    <title>Approximately 25% computes nodes are down / Environ 25 % des nœuds de calcul sont en panne</title>
+    <content type="html">&lt;p&gt;We sincerely apologize for the unexpected disruption. Approximately 25% of Narval nodes went offline following a pump driver reboot that was performed today and expected to be non-impacting. We regret any inconvenience this may have caused.&lt;br&gt;&lt;br&gt;---&lt;br&gt;&lt;br&gt;Nous nous excusons sincèrement pour cette interruption imprévue. Environ 25 % des nœuds Narval sont tombés hors ligne à la suite d’un redémarrage des pilotes de pompes effectué aujourd’hui et qui était censé se dérouler sans impact. Nous regrettons tout inconvénient que cela aurait pu causer.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1625"/>
+    <updated>2026-06-02 15:00</updated>
+    <published>2026-06-02 13:25</published>
+  </entry>
+  
+  <entry>
+    <id>1628</id>
+    <title>Metrix portal down - Portail Metrix hors service</title>
+    <content type="html">&lt;p&gt;The Metrix monitoring portal is actually down. We are investigating, but Rorqual&#39;s maintenance period has the priority at the moment.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Le portail de monitorage Metrix est présentement hors service. Nous analysons le problème, mais la période de maintenance de Rorqual a la priorité en ce moment.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1628"/>
+    <updated>2026-06-05 17:50</updated>
+    <published>2026-06-01 19:15</published>
+  </entry>
+  
+  <entry>
+    <id>1669</id>
+    <title>2026-08-05 - Planned Maintenance: Backup Service Unavailable - Services de sauvegarde non disponibles</title>
+    <content type="html">&lt;p&gt;Due to a scheduled upgrade, our backup services for this system will be unavailable from &lt;b&gt;8:00 AM on Wednesday, August 5 to 5:00 PM on Thursday, August 6 (ET)&lt;/b&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Impacts:&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;New files will not be backed up.&lt;/li&gt;
+&lt;li&gt;Restoration operations will not be possible.&lt;/li&gt;
+&lt;li&gt;Data stored on tape (including /nearline files migrated to tape) will not be accessible.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Other services, including compute and primary storage services, will remain available.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;En raison d&#39;une mise à niveau planifiée, les services de sauvegarde pour ce système seront indisponibles de &lt;b&gt;8h (AM) mercredi 5 août à 17h jeudi 6 août (HE)&lt;/b&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Impacts:&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Les nouveaux fichiers ne seront pas sauvegardés.&lt;/li&gt;
+&lt;li&gt;La restauration ne sera pas possible.&lt;/li&gt;
+&lt;li&gt;Les données stockées sur rubans (y compris les fichiers /nearline migrés sur bande) ne seront pas accessibles.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Les autres services ne seront pas touchés, notamment les services de calcul et de stockage principal.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1669"/>
+    <updated>2026-08-06 22:00</updated>
+    <published>2026-08-05 12:00</published>
+  </entry>
+  
+  <entry>
+    <id>1685</id>
+    <title>Problem with backup system - Problème avec le système de copies de sauvegarde</title>
+    <content type="html">&lt;p&gt;The tape storage system is currently having an issue after a software upgrade. Consequently, the backup system does not work: no new backup is being done, and no data retrieval can be made. We are investigating.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Le système de stockage sur ruban a présentement un problème suite à une mise à jour logicielle. Par conséquent, le système de copies de sauvegarde ne fonctionne pas en ce moment: aucune copie ne peut être faite et aucune récupération de données n&#39;est possible. Nous analysons le problème.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1685"/>
+    <updated>2026-08-18 15:15</updated>
+    <published>2026-08-17 15:45</published>
+  </entry>
+  
+  <entry>
+    <id>1715</id>
+    <title>Scheduler problem - Problème d&#39;ordonnanceur</title>
+    <content type="html">&lt;p&gt;The job scheduler is misbehaving, which may impair the ability to submit and start new jobs. We are investigating.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt; L&#39;ordonnanceur a un problème, ce qui peut empêcher de soumettre et de démarrer de nouvelles tâches. Nous investiguons actuellement ce qui se passe.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1715"/>
+    <updated>2026-09-17 18:30</updated>
+    <published>2026-09-17 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1761</id>
+    <title>Cooling issues, reservation in place - Problème de refroidissement, réservation en place</title>
+    <content type="html">&lt;p&gt;A reservation has been put in place to stop new jobs running due to a cooling issue.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Une réservation a été mise en place pour empêcher les nouvelles tâches à cause d&#39;un problème de refroidissement.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1761"/>
+    <updated>2026-11-05 13:30</updated>
+    <published>2026-11-04 23:42</published>
+  </entry>
+  
+  <entry>
+    <id>1461</id>
+    <title>2025-12-05 - Planned power outage - Interruption de courant planifiée</title>
+    <content type="html">&lt;p&gt;A planned electrical maintenance period will require shutting down the compute nodes.&lt;/p&gt;
+&lt;p&gt;Jobs scheduled to complete after the start of each maintenance window will remain in the queue until the cluster returns&amp;nbsp;to service. Your data will remain accessible via Globus.&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Une période de maintenance électrique nous oblige à éteindre les nœuds de calcul.&lt;/p&gt;
+&lt;p&gt;Les tâches qui risquent de se terminer après le début de la période de maintenance resteront en file d’attente jusqu’à la fin des travaux. Cependant, vos données demeureront accessibles via Globus.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1461"/>
+    <updated>2025-12-06 16:00</updated>
+    <published>2025-12-05 23:00</published>
+  </entry>
+  
+  <entry>
+    <id>1554</id>
+    <title>2026-03-31 - Planned Maintenance - Maintenance planifiée</title>
+    <content type="html">&lt;p&gt;A scheduled maintenance will require a &lt;b&gt;complete shutdown of Narval&lt;/b&gt; on &lt;b&gt;March 31 from 8:00 a.m. to 5:00 p.m. (EDT)&lt;/b&gt;.&lt;/p&gt;
+&lt;p&gt;During this period:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;All compute nodes will be offline.&lt;/b&gt;&lt;/li&gt;
+&lt;li&gt;Jobs scheduled to end after 8:00 a.m. (EDT) on March 31 will remain in the queue until the cluster is returned to service.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Network and storage systems associated with Narval will be unavailable.&lt;/b&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Une maintenance planifiée nous oblige à &lt;b&gt;fermer la grappe Narval au complet&lt;/b&gt; le 31 mars entre &lt;b&gt;8 h et 17 h (HAE)&lt;/b&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Les nœuds de calcul ne seront pas disponibles.&lt;/b&gt;&lt;/li&gt;
+&lt;li&gt;Les tâches qui devaient se terminer après 8 h (HAE) le 31 mars resteront en file d’attente jusqu’au retour en service de Narval.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Le réseau et le stockage associés à Narval ne seront pas disponibles.&lt;/b&gt;&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1554"/>
+    <updated>2026-03-31 23:00</updated>
+    <published>2026-03-31 12:00</published>
+  </entry>
+  
+  <entry>
+    <id>1576</id>
+    <title>2026-05-01 - Backup Service Unavailable - Services de sauvegarde non disponibles</title>
+    <content type="html">&lt;p&gt;Due to a scheduled power outage, our backup services for these systems will be unavailable from &lt;b&gt;3:00 PM on Friday, May 1 to 2:00 PM on Monday, May 4 (ET)&lt;/b&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Impacts&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;New files will not be backed up.&lt;/li&gt;
+&lt;li&gt;Restoration operations will not be possible.&lt;/li&gt;
+&lt;li&gt;Data stored on tape (including /nearline files migrated to tape) will not be accessible&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you have any questions, please contact support@tech.alliancecan.ca&lt;/p&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Les services de sauvegarde pour ces systèmes ne seront pas disponibles de &lt;b&gt;15h vendredi 1er mai à 14h lundi 4 mai (HE)&lt;/b&gt;, en raison d&#39;une interruption de courant planifiée.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Impacts&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Les nouveaux fichiers ne seront pas sauvegardés.&lt;/li&gt;
+&lt;li&gt;La restauration ne sera pas possible.&lt;/li&gt;
+&lt;li&gt;Les données stockées sur rubans (y compris les fichiers /nearline migrés sur bande) ne seront pas accessibles.&lt;/li&gt;
+&lt;/ul&gt;&lt;p&gt;Si vous avez des questions, écrivez à support@tech.alliancecan.ca.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1576"/>
+    <updated>2026-05-04 18:00</updated>
+    <published>2026-05-01 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1695</id>
+    <title>2026-09-02 - Planned Maintenance - Maintenance planifiée</title>
+    <content type="html">&lt;p&gt;This cluster will undergo planned updates on &lt;b&gt;September 2nd, 2026, starting at 9 am&lt;/b&gt;. Users may experience temporary service interruptions while the updates are completed. Notes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;A reservation has been set to keep jobs in the waiting queue if they would not end before the beginning of the maintenance.&lt;/li&gt;
+&lt;li&gt;Login nodes and storage will remain accessible.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Dans la journée du &lt;b&gt;2 septembre 2026, à partir de 9h&lt;/b&gt;, nous procéderons différentes mises à jour sur cette grappe. Les usagers peuvent subir des interruptions de service temporaires pendant la durée des mises à jour. Notes :&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Une réservation a été configurée de sorte à maintenir en file d&#39;attente les tâches qui ne se termineraient pas avant le début de la maintenance.&lt;/li&gt;
+&lt;li&gt;Les nœuds de connexion et le stockage resteront accessibles.&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1695"/>
+    <updated>2026-09-03 03:00</updated>
+    <published>2026-09-02 13:00</published>
+  </entry>
+  
+  <entry>
+    <id>1738</id>
+    <title>2026-10-27 - Electrical maintenance - Maintenance électrique</title>
+    <content type="html">&lt;p&gt;Electrical work to increase the data centre capacity will require shutting down the compute nodes from October 27 to 30.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Maintenance window (Eastern Time)&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Compute nodes will be down from 5:00 AM on October 27 to 5:00 PM on October 30.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;b&gt;Impacts&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Your data will remain accessible via Globus and the login nodes.&lt;/li&gt;
+&lt;li&gt;Jobs scheduled to complete during maintenance work will remain in the queue until the cluster returns to service.&lt;/li&gt;
+&lt;li&gt;Starting new server sessions via JupyterHub will fail.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;======&lt;/p&gt;
+&lt;p&gt;Les nœuds de calcul seront fermés du 27 au 30 octobre en raison de travaux visant à augmenter la capacité électrique du centre de données.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Horaire des travaux (heure de l’Est)&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Fermeture des nœuds de calcul entre 5 h le 27 octobre et 17 h le 30 octobre.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;b&gt;Impact&lt;/b&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Vos données demeureront accessibles via Globus et les nœuds de connexion.&lt;/li&gt;
+&lt;li&gt;Les tâches devant se terminer pendant les travaux resteront en file d’attente jusqu’à la fin des travaux.&lt;/li&gt;
+&lt;li&gt;L’accès via JupyterHub ne sera pas possible.&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1738"/>
+    <updated>2026-10-30 20:30</updated>
+    <published>2026-10-27 09:00</published>
+  </entry>
+  
+
+</feed>

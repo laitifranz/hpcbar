@@ -119,7 +119,8 @@ struct ClustersPane: View {
 
     private func subtitle(of cluster: Cluster) -> String {
         if let site = store.site(for: cluster) {
-            return "\(site.name) · \(cluster.match.joined(separator: ", "))"
+            return ([site.name] + (cluster.match.isEmpty ? [] : [cluster.match.joined(separator: ", ")]))
+                .joined(separator: " · ")
         }
         if let unknown = cluster.site { return "Unknown site “\(unknown)”" }
         return "Jobs only · \(cluster.sshHost ?? "no SSH host")"
@@ -251,15 +252,32 @@ struct ClusterBrowser: View {
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 
-    /// The sites with the clusters that match the search; a site's name or country finds all of its clusters.
-    private var results: [(site: Site, clusters: [KnownCluster])] {
+    /// One heading of the list with the clusters under it, each with the site that reports it.
+    private struct Result: Identifiable {
+        struct Row: Identifiable {
+            let site: Site
+            let known: KnownCluster
+            var id: String { known.id }
+        }
+
+        let group: SiteGroup
+        let rows: [Row]
+        var id: String { group.id }
+    }
+
+    /// The groups with the clusters that match the search; a group's name or country finds all of its clusters.
+    private var results: [Result] {
         let query = search.trimmingCharacters(in: .whitespaces)
-        return store.catalog.sites.compactMap { site in
-            let wholeSite =
-                query.isEmpty || site.name.localizedCaseInsensitiveContains(query)
-                || site.country.localizedCaseInsensitiveContains(query)
-            let clusters = site.clusters.filter { wholeSite || $0.name.localizedCaseInsensitiveContains(query) }
-            return clusters.isEmpty ? nil : (site, clusters)
+        return store.catalog.groups.compactMap { group in
+            let wholeGroup =
+                query.isEmpty || group.name.localizedCaseInsensitiveContains(query)
+                || group.country.localizedCaseInsensitiveContains(query)
+            let rows = group.sites.flatMap { site in
+                site.clusters
+                    .filter { wholeGroup || $0.name.localizedCaseInsensitiveContains(query) }
+                    .map { Result.Row(site: site, known: $0) }
+            }
+            return rows.isEmpty ? nil : Result(group: group, rows: rows)
         }
     }
 
@@ -272,15 +290,15 @@ struct ClusterBrowser: View {
             Divider()
 
             List {
-                ForEach(results, id: \.site.id) { site, clusters in
+                ForEach(results) { result in
                     Section {
-                        ForEach(clusters) { known in
-                            Toggle(known.name, isOn: isShown(known, at: site))
+                        ForEach(result.rows) { row in
+                            Toggle(row.known.name, isOn: isShown(row.known, at: row.site))
                         }
                     } header: {
-                        Text("\(site.name) · \(site.country)")
+                        Text("\(result.group.name) · \(result.group.country)")
                     } footer: {
-                        Text(site.format.summary)
+                        Text(result.group.sites.first?.format.summary ?? "")
                     }
                 }
             }
@@ -746,12 +764,16 @@ struct AboutPane: View {
                     Text("Privacy")
                 }
                 Section("Supported sites") {
-                    ForEach(store.catalog.sites) { site in
-                        LabeledContent {
-                            Link(site.statusPage.host() ?? site.statusPage.absoluteString, destination: site.statusPage)
-                        } label: {
-                            Text(site.name)
-                            Text(site.format.summary)
+                    ForEach(store.catalog.groups) { group in
+                        if let site = group.sites.first {
+                            LabeledContent {
+                                Link(
+                                    site.statusPage.host() ?? site.statusPage.absoluteString,
+                                    destination: site.statusPage)
+                            } label: {
+                                Text(group.name)
+                                Text(site.format.summary)
+                            }
                         }
                     }
                 }

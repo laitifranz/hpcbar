@@ -25,6 +25,9 @@ public struct Site: Sendable, Identifiable {
     public let id: String
     /// The site's name as its users say it.
     public let name: String
+    /// The organisation the site belongs to when that is larger than the site, as with a
+    /// consortium that publishes one feed per system. Sites of one group are listed together.
+    public let group: String?
     public let country: String
     public let format: any FeedFormat
     /// The feed address handed to the format.
@@ -36,14 +39,15 @@ public struct Site: Sendable, Identifiable {
     public let clusters: [KnownCluster]
 
     public init(
-        id: String, name: String, country: String, format: any FeedFormat, feed: String, statusPage: String,
-        clusters: [KnownCluster]
+        id: String, name: String, group: String? = nil, country: String, format: any FeedFormat, feed: String,
+        statusPage: String, clusters: [KnownCluster]
     ) {
         guard let feed = URL(string: feed), let statusPage = URL(string: statusPage) else {
             preconditionFailure("Site \(id) has an invalid URL")
         }
         self.id = id
         self.name = name
+        self.group = group
         self.country = country
         self.format = format
         self.feed = feed
@@ -57,6 +61,7 @@ public struct Site: Sendable, Identifiable {
     /// Explains what the `match` patterns are compared against.
     public var matchHint: String {
         let examples = clusters.flatMap(\.match).prefix(3).joined(separator: ", ")
+        guard !examples.isEmpty else { return "Matched against \(format.matchTarget). Empty shows everything." }
         return "Matched against \(format.matchTarget), e.g. \(examples)."
     }
 
@@ -66,9 +71,43 @@ public struct Site: Sendable, Identifiable {
     }
 }
 
+extension Site {
+    /// One system of the Digital Research Alliance of Canada. Its feed holds nothing but its
+    /// own incidents, so the cluster has no patterns and shows them all.
+    static func alliance(_ system: String) -> Site {
+        Site(
+            id: system.lowercased(), name: "Alliance Canada (\(system))", group: "Alliance Canada",
+            country: "Canada", format: AllianceFormat(),
+            feed: "https://status.alliancecan.ca/system/\(system)/all.rss",
+            statusPage: "https://status.alliancecan.ca/system/\(system)",
+            clusters: [KnownCluster(system, match: [])]
+        )
+    }
+}
+
+/// Sites listed under one heading: the sites of a group, or a single site without one.
+public struct SiteGroup: Sendable, Identifiable {
+    public let name: String
+    public let country: String
+    public let sites: [Site]
+    public var id: String { name }
+}
+
 /// The sites HPCBar can read.
 public struct Catalog: Sendable {
     public let sites: [Site]
+
+    /// The sites as they are listed for a person, those of one group together.
+    public var groups: [SiteGroup] {
+        var order: [String] = []
+        var members: [String: [Site]] = [:]
+        for site in sites {
+            let name = site.group ?? site.name
+            if members[name] == nil { order.append(name) }
+            members[name, default: []].append(site)
+        }
+        return order.map { SiteGroup(name: $0, country: members[$0]?.first?.country ?? "", sites: members[$0] ?? []) }
+    }
 
     public init(sites: [Site]) {
         self.sites = sites
@@ -95,6 +134,30 @@ public struct Catalog: Sendable {
     /// `<id>-1.json`, `<id>-2.json`, … for a format with several requests).
     public static let builtIn = Catalog(sites: [
         Site(
+            id: "access", name: "ACCESS", country: "United States", format: ACCESSFormat(),
+            feed: "https://operations-api.access-ci.org/wh2/news/v1/affiliation/access-ci.org/current_outages/",
+            statusPage: "https://operations.access-ci.org/infrastructure_news",
+            // Patterns are the start of the resource IDs, e.g. "bridges2-gpu.psc.access-ci.org".
+            // Delta's end in "." and "-" so that they do not select another machine whose
+            // name begins with "delta". Stampede3 is at TACC, which also reports its health.
+            clusters: [
+                "Anvil", KnownCluster("Bridges-2", match: ["bridges2"]),
+                KnownCluster("Delta", match: ["delta.", "delta-"]), "Expanse", "Jetstream2", "Ookami",
+            ]
+        ),
+        .alliance("Fir"), .alliance("Killarney"), .alliance("Narval"), .alliance("Nibi"), .alliance("Rorqual"),
+        .alliance("tamIA"), .alliance("Trillium"), .alliance("Vulcan"),
+        Site(
+            id: "chtc", name: "CHTC (UW–Madison)", country: "United States", format: StatuspageFormat(),
+            feed: "https://status.chtc.wisc.edu",
+            statusPage: "https://status.chtc.wisc.edu/",
+            clusters: [
+                KnownCluster("CHTC HTC", match: ["High Throughput Computing (HTC) System", "CHTC Pool"]),
+                KnownCluster("CHTC HPC", match: ["High Performance Computing (HPC) System", "Cluster Nodes and Jobs"]),
+                KnownCluster("Tiger", match: ["Tiger Cluster"]),
+            ]
+        ),
+        Site(
             id: "cineca", name: "CINECA", country: "Italy", format: CinecaFormat(),
             feed: "https://www.hpc.cineca.it/wp-json/tribe/events/v1/events?per_page=50",
             statusPage: "https://www.hpc.cineca.it/user-support/maintenance-calendar/",
@@ -105,6 +168,27 @@ public struct Catalog: Sendable {
             feed: "https://statuspal.eu/api/v2/status_pages/gwdg/summary",
             statusPage: "https://status.gwdg.de/",
             clusters: ["Emmy", "Grete"]
+        ),
+        Site(
+            id: "cscs", name: "CSCS", country: "Switzerland", format: OneUptimeFormat(),
+            feed: "https://status.cscs.ch/rss",
+            statusPage: "https://status.cscs.ch/",
+            // Titles name the cluster, or the file system when storage has a problem. Capstor
+            // holds data of every cluster; Iopsstor is the scratch of the three GPU clusters.
+            clusters: [
+                KnownCluster("Daint", match: ["Daint", "Capstor", "Iopsstor"]),
+                KnownCluster("Clariden", match: ["Clariden", "Capstor", "Iopsstor"]),
+                KnownCluster("Säntis", match: ["Säntis", "Santis", "Capstor", "Iopsstor"]),
+                KnownCluster("Eiger", match: ["Eiger", "Capstor"]),
+            ]
+        ),
+        Site(
+            id: "fasrc", name: "Harvard FASRC", country: "United States", format: InstatusFormat(),
+            feed: "https://status.rc.fas.harvard.edu/api/v2/summary.json",
+            statusPage: "https://status.rc.fas.harvard.edu/",
+            // The page has one health for all of FASRC and no components, so Cannon watches
+            // the whole page, selected by its name.
+            clusters: [KnownCluster("Cannon", match: ["FAS Research Computing"])]
         ),
         Site(
             id: "jsc", name: "JSC (Jülich)", country: "Germany", format: JSCFormat(),
@@ -161,6 +245,15 @@ public struct Catalog: Sendable {
             feed: "https://tap.tacc.utexas.edu/status/",
             statusPage: "https://tacc.utexas.edu/portal/system-status",
             clusters: ["Stampede3", "Vista", "Lonestar6"]
+        ),
+        Site(
+            id: "ucdavis", name: "UC Davis HPC", country: "United States", format: StatuspageFormat(),
+            feed: "https://status.hpc.ucdavis.edu",
+            statusPage: "https://status.hpc.ucdavis.edu/",
+            // The clusters share one login and one scheduler component.
+            clusters: ["Farm", "Hive", "Franklin"].map {
+                KnownCluster($0, match: ["Cluster: \($0)", "Login Node", "Scheduler (Slurm)"])
+            }
         ),
     ])
 }

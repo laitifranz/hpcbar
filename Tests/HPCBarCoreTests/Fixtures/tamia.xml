@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - tamIA</title>
+  <link href="https://status.alliancecan.ca/system/tamIA" rel="alternate"/>
+  <updated>2026-11-30 07:32:32+00:00</updated>
+
+  
+  <entry>
+    <id>1483</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;A switch has&amp;nbsp;unexpectedly restarted, affecting some servers. All services are up, but jobs may have failed.&lt;/p&gt;&lt;p&gt;---&lt;/p&gt;&lt;p&gt;Un interrupteur a inopinément redémarré, affectant quelques serveurs. Les services sont de retour, mais des tâches peuvent être en erreur.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1483"/>
+    <updated>2025-12-02 21:10</updated>
+    <published>2025-12-02 21:00</published>
+  </entry>
+  
+  <entry>
+    <id>1498</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;Une courte interruption de services, pour soutenir le délestage d&#39;électricité d&#39;Hydro-Québec, a eu lieu ce matin. Les services sont de retour. Des tâches de calcul peuvent être en échec.&lt;/p&gt;&lt;p&gt;There was a short power outage this morning. All services are back. Compute tasks may have failed.&lt;/p&gt;&lt;br&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1498"/>
+    <updated>2026-01-06 13:00</updated>
+    <published>2026-01-06 10:35</published>
+  </entry>
+  
+  <entry>
+    <id>1552</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1552"/>
+    <updated>2026-03-16 21:00</updated>
+    <published>2026-03-16 08:53</published>
+  </entry>
+  
+  <entry>
+    <id>1553</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1553"/>
+    <updated>2026-03-11 15:55</updated>
+    <published>2026-03-11 15:42</published>
+  </entry>
+  
+  <entry>
+    <id>1573</id>
+    <title>Lustre problem - Problème Lustre</title>
+    <content type="html">&lt;p&gt;There is a network issue preventing access to the Lustre file system.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Impacts: slow access or no access&lt;/p&gt;&lt;p&gt;Cause: To be determined&lt;/p&gt;&lt;p&gt;Solution: To be determined&lt;/p&gt;&lt;p&gt;Estimate time to solution: To be determined&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Il y a un problème réseau qui empêche l&#39;accès au système de fichiers Lustre.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Impacts : accès lents ou accès bloquants&lt;/p&gt;&lt;p&gt;Cause : à déterminer&lt;/p&gt;&lt;p&gt;Solution : à déterminer&lt;/p&gt;&lt;p&gt;Heure estimée de résolution : à déterminer&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1573"/>
+    <updated>2026-04-16 21:10</updated>
+    <published>2026-04-16 19:00</published>
+  </entry>
+  
+  <entry>
+    <id>1636</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;Il y a eu une panne de courant de 1:45 à 9:45.&lt;/p&gt;&lt;p&gt;There was a power outage from 1:45 AM to 9:45 AM.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;
+            </content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1636"/>
+    <updated>2026-06-10 13:45</updated>
+    <published>2026-06-07 05:45</published>
+  </entry>
+  
+  <entry>
+    <id>1730</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1730"/>
+    <updated>2026-10-06 16:35</updated>
+    <published>2026-10-06 15:50</published>
+  </entry>
+  
+  <entry>
+    <id>1479</id>
+    <title>Planned power outage - Interruption de courant planifiée</title>
+    <content type="html">&lt;p&gt;En raison d&#39;une maintenance électrique, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;De vendredi 5 décembre 17h à samedi 6 décembre 12h00.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to electrical maintenance, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;From Friday, December 5th 5:00 p.m. to Saturday, December 6th 12:00 p.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1479"/>
+    <updated>2025-12-06 17:00</updated>
+    <published>2025-12-05 22:00</published>
+  </entry>
+  
+  <entry>
+    <id>1539</id>
+    <title>Maintenance de tamIA / tamIA maintenance</title>
+    <content type="html">&lt;p&gt;En raison d’une maintenance, nous devrons éteindre la grappe tamia à partir de 8 h 00 le lundi 23 février jusqu’à 12 h 00 (HNE) le mardi 24 février.&amp;nbsp;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Les noeuds de login et le stockage seront accessibles pendant cette période, mais il y aura des interruptions temporaires du réseau.&lt;/span&gt;&lt;/p&gt;&lt;div&gt;&lt;div&gt;Scheduled maintenance requires us to shut down the tamIA cluster from 8 a.m. on Monday, February 23, until 12 p.m. (EST) on Tuesday, February 24.&lt;/div&gt;&lt;div&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;During this time, the login nodes and storage will be available, but there may be short network interruptions.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1539"/>
+    <updated>2026-02-24 01:15</updated>
+    <published>2026-02-23 12:55</published>
+  </entry>
+  
+  <entry>
+    <id>1637</id>
+    <title>Planned power outage - Interruption de courant planifiée </title>
+    <content type="html">&lt;p&gt;En raison de travaux électriques, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;Jeudi 11 juin de 7:30 à 11:10.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to electrical work, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;Thursday, june 11th from 7:30 a.m. to 11:10 a.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1637"/>
+    <updated>2026-06-11 15:10</updated>
+    <published>2026-06-11 11:30</published>
+  </entry>
+  
+  <entry>
+    <id>1652</id>
+    <title>Maintenance - travaux mécanique - mecanical work</title>
+    <content type="html">&lt;p&gt;En raison de travaux mécanique, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;Lundi 6 juillet de 7:00 à 19:00 (planifié). Le service est de retour depuis 15:15.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to mecanical work, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;Monday, july 6th from 7:00 a.m. to 7:00 p.m. (planned). The service is back since 3:15 p.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1652"/>
+    <updated>2026-07-06 19:15</updated>
+    <published>2026-07-06 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1655</id>
+    <title>Interruption de courant planifiée - Planned power outage</title>
+    <content type="html">&lt;p&gt;En raison de travaux électriques, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;Jeudi 9 juillet de 7:00 à 12:15.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to electrical work, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;Thursday, july 9th from 7:00 a.m. to 12:15 p.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1655"/>
+    <updated>2026-07-09 16:15</updated>
+    <published>2026-07-09 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1664</id>
+    <title>Maintenance - travaux mécanique - mecanical work</title>
+    <content type="html">&lt;p&gt;En raison de travaux mécanique, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;Mercredi 15 juillet de 7:00 à 16:00.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to mecanical work, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;Wednesday, july 15th from 7:00 a.m. to 4:00 p.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1664"/>
+    <updated>2026-07-15 20:00</updated>
+    <published>2026-07-15 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1666</id>
+    <title>Maintenance - travaux mécanique - mecanical work</title>
+    <content type="html">&lt;p&gt;En raison de travaux mécanique, nous sommes contraints de mettre hors service les nœuds de calcul de Tamia.&lt;br&gt;&lt;br&gt;Jeudi 16 juillet de 7:00 à 16:00.&lt;br&gt;&lt;br&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;br&gt;&lt;br&gt;===&lt;br&gt;&lt;br&gt;&lt;br&gt;Due to mecanical work, we are forced to shut down Tamia&#39;s compute nodes.&lt;br&gt;&lt;br&gt;Thursday, july 16th from 7:00 a.m. to 4:00 p.m.&lt;br&gt;&lt;br&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;br&gt;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1666"/>
+    <updated>2026-07-16 20:00</updated>
+    <published>2026-07-16 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1691</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;Les nœuds de calcul de Tamia seront hors service pour appliquer une mise à jour.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Mercredi 2 septembre de 09:00 à 21:00&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Les nœuds de connexion et le système de fichier Lustre ne sont pas touchés par cette maintenance.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;===&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Tamia&#39;s compute nodes will be offline to perform an update.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Wednesday, September 2, 09:00 to 9:00 PM&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The login nodes and the Lustre file system are not affected by this maintenance.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&lt;br&gt;&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1691"/>
+    <updated>2026-09-03 01:00</updated>
+    <published>2026-09-02 13:00</published>
+  </entry>
+  
+
+</feed>

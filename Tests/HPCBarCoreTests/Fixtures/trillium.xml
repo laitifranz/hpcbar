@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Incident Feed - Trillium</title>
+  <link href="https://status.alliancecan.ca/system/Trillium" rel="alternate"/>
+  <updated>2026-11-30 07:32:32+00:00</updated>
+
+  
+  <entry>
+    <id>1522</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There was a power outage at the SciNet data center around 1:25 am today (January 29, 2026). All jobs oncompute nodes were killed. While login nodes are up,&amp;nbsp; new jobs are not yet being scheduled as we are investigating.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1522"/>
+    <updated>2026-01-29 17:01</updated>
+    <published>2026-01-29 06:25</published>
+  </entry>
+  
+  <entry>
+    <id>1535</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There is a power outage at this site. 
+/
+Il y a une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1535"/>
+    <updated>2026-02-19 17:30</updated>
+    <published>2026-02-17 00:00</published>
+  </entry>
+  
+  <entry>
+    <id>1555</id>
+    <title>Power outage - Panne électrique</title>
+    <content type="html">&lt;p&gt;There has been a power outage at this site. 
+/
+Il y a eu une panne de courant sur ce site.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1555"/>
+    <updated>2026-03-16 17:30</updated>
+    <published>2026-03-16 16:00</published>
+  </entry>
+  
+  <entry>
+    <id>1580</id>
+    <title>Filesystem problem - Problème de système de fichiers</title>
+    <content type="html">&lt;p&gt;There is a problem with the filesystem on Trillium, which seems to be slow on some nodes. We are investigating.
+/
+Il y a un problème avec le système de fichiers sur la grappe Trillium, qui réagit plus lentement sure quelques noeuds. Nous investiguons actuellement ce qui se passe.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1580"/>
+    <updated>None</updated>
+    <published>2026-04-23 14:00</published>
+  </entry>
+  
+  <entry>
+    <id>1587</id>
+    <title>Temporarily blocked access - Accès bloqués temporairement</title>
+    <content type="html">&lt;p&gt;Following a security incident, we have temporarily suspended login access and OnDemand Apps. We are actively working to resolve the situation and will provide further details shortly.&lt;/p&gt;&lt;p&gt;Thank you for your patience and understanding.&lt;/p&gt;&lt;p&gt;======&lt;/p&gt;&lt;p&gt;Suite à un incident de sécurité, nous avons procédé à la fermeture temporaire des accès aux noeuds de connexion et OnDemand Apps. Nous travaillons activement à résoudre la situation et reviendrons vers vous avec plus de détails sous peu.&lt;/p&gt;&lt;p&gt;Merci de votre compréhension.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1587"/>
+    <updated>None</updated>
+    <published>2026-04-29 21:31</published>
+  </entry>
+  
+  <entry>
+    <id>1649</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;color: rgb(32, 33, 34); font-family: sans-serif; font-size: 14px; background-color: rgb(246, 246, 246);&#34;&gt;Systems are down due to cooling emergency. Please see &lt;/span&gt;&lt;a href=&#34;https://docs.scinet.utoronto.ca&#34; target=&#34;_blank&#34; style=&#34;background-color: rgb(255, 255, 255); font-size: 1rem;&#34;&gt;https://docs.scinet.utoronto.ca&lt;/a&gt;&lt;span style=&#34;color: rgb(32, 33, 34); font-family: sans-serif; font-size: 14px; background-color: rgb(246, 246, 246);&#34;&gt;&amp;nbsp;for updates.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1649"/>
+    <updated>2026-06-30 19:45</updated>
+    <published>2026-06-29 22:30</published>
+  </entry>
+  
+  <entry>
+    <id>1673</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;Trillium is currently offline due to a cooling issue. We are investigating.&amp;nbsp;&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1673"/>
+    <updated>2026-07-28 18:10</updated>
+    <published>2026-07-28 16:58</published>
+  </entry>
+  
+  <entry>
+    <id>1694</id>
+    <title>GPU login node unavailable</title>
+    <content type="html">&lt;p&gt;The GPU login node has an issue; we are investigating. Meanwhile, this login node remains in maintenance.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1694"/>
+    <updated>None</updated>
+    <published>2026-08-29 06:00</published>
+  </entry>
+  
+  <entry>
+    <id>1701</id>
+    <title>GPU Login node under maintenance</title>
+    <content type="html">&lt;p&gt;The GPU login node, trillium-gpu.alliancecan.ca, a.k.a. trig-login01, is down for repairs. It should be back online within one hour.&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1701"/>
+    <updated>2026-09-01 15:05</updated>
+    <published>2026-09-01 14:16</published>
+  </entry>
+  
+  <entry>
+    <id>1710</id>
+    <title>Trillium GPU login node issues / Problèmes sur le nœud de connexion GPU Trillium</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Occasionally, the Trillium GPU login node may experience issues&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;that will require us to reboot it.&amp;nbsp; Please keep work on the&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;login nodes to small test cases and use the compute nodes for&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;your actual work.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;--&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Il arrive que le nœud de connexion GPU Trillium rencontre des&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp; problèmes nécessitant son redémarrage. Veuillez limiter&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;l&#39;utilisation des nœuds de connexion à des cas de test simples et&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp; utiliser les nœuds de calcul pour vos tâches principales.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1710"/>
+    <updated>None</updated>
+    <published>2026-09-14 13:10</published>
+  </entry>
+  
+  <entry>
+    <id>1723</id>
+    <title>Outage - Panne</title>
+    <content type="html">&lt;p&gt;Trillium is currently offline due to an switch-related issue. We are investigating.&amp;nbsp;&lt;br&gt;&lt;/p&gt;
+Check https://docs.scinet.utoronto.ca for progress updates.</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1723"/>
+    <updated>2026-09-30 03:59</updated>
+    <published>2026-09-26 04:30</published>
+  </entry>
+  
+  <entry>
+    <id>1755</id>
+    <title>CVMFS Software stack issues</title>
+    <content type="html">&lt;p&gt;Trillium is experiencing issues with the cvmfs software stack at the
+    moment. Please check &lt;a class=&#34;moz-txt-link-freetext&#34; href=&#34;https://docs.scinet.utoronto.ca&#34;&gt;https://docs.scinet.utoronto.ca&lt;/a&gt; for updates.&lt;br&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1755"/>
+    <updated>2026-10-30 18:30</updated>
+    <published>2026-10-30 17:00</published>
+  </entry>
+  
+  <entry>
+    <id>1775</id>
+    <title>Emergency network maintenance</title>
+    <content type="html">&lt;p&gt;&lt;font color=&#34;#202122&#34; face=&#34;sans-serif&#34;&gt;&lt;span style=&#34;font-size: 14px;&#34;&gt;ergency network maintenance&amp;nbsp;&lt;/span&gt;&lt;/font&gt;&lt;span style=&#34;color: rgb(32, 33, 34); font-family: sans-serif; font-size: 14px; background-color: rgb(246, 246, 246);&#34;&gt;by ORION will result in the SciNet datacentre, which hosts Trillium to be inaccessible from 9 pm to 12 midnight. Jobs will not be affected.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1775"/>
+    <updated>2026-11-14 04:31</updated>
+    <published>2026-11-13 02:00</published>
+  </entry>
+  
+  <entry>
+    <id>1546</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The winter cooling tower maintenance for the SciNet data centre will take place on March 24 and 25, 2026, starting at 7:00 a.m. on the 24th. This maintenance requires a shutdown of the compute nodes of all SciNet systems (Trillium, OnDemand, Balam, S4H, Teach, as well as hosted equipment). During this time, l&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;ogin nodes, file systems, and the HPSS system will remain available.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Jobs submitted to the scheduler will be held in the queue until maintenance is complete.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The compute nodes are expected to come online again at some time on March 25th.&lt;/span&gt;&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1546"/>
+    <updated>2026-03-25 21:00</updated>
+    <published>2026-03-24 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1600</id>
+    <title>Planned Outage of Compute Nodes - Arrêt planifié des noeuds de calcul</title>
+    <content type="html">&lt;p&gt;As part of Canada’s Sovereign Computing Capacity Strategy for AI, the installation of the Trillium expansion requires several maintenance periods. This is the first of these maintenance periods.&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The Trillium compute nodes will be unavailable starting at 4:00 a.m. (EDT) on May 26 and will return to service during the day on May 27.&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The connection nodes, OnDemand service, HPSS storage, and the Teach and Balam clusters will not be affected.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Maintenance updates will be published on https://docs.scinet.utoronto.ca, or you can monitor system status here.&lt;br&gt;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;====&lt;br&gt;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Dans le cadre de la Stratégie canadienne sur la capacité de calcul souveraine pour l’IA, l&#39;installation de l&#39;extension de Trillium nécessite plusieur périodes de soutien. Celle-ci est la première de ces périodes.&amp;nbsp;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Les nœuds de calcul de Trillium ne seront pas disponibles à partir de 4 h (HAE) le 26 mai et reviendront en service au cours de la journée du 27 mai.&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Les nœuds de connexion, le service OnDemand, le stockage HPSS et les grappes Teach et Balam ne seront pas affectés.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Vous pouvez consulter l’état des systèmes ici ou suivre le déroulement des travaux sur https://docs.scinet.utoronto.ca.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1600"/>
+    <updated>2026-05-27 01:00</updated>
+    <published>2026-05-25 20:00</published>
+  </entry>
+  
+  <entry>
+    <id>1629</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;div&gt;As part of&amp;nbsp;the installation of the AI expansion for the Trillium cluster, t&lt;span style=&#34;font-size: 1rem;&#34;&gt;he next maintenance window is scheduled for June 9-10, beginning at 4:00 AM EDT.&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;During this period, most systems located in the SciNet datacentre will be down.&amp;nbsp; This includes HPSS, Open OnDemand, S4H, Balam, Teach, Neptune, Killarney and the other Vector Institute systems.&amp;nbsp; The Trillium login nodes and storage will remain up and available.&amp;nbsp; The Trillium and Trillium-GPU compute nodes will be down initially, and we&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;will power them up gradually as cooling permits.&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1629"/>
+    <updated>2026-06-09 16:45</updated>
+    <published>2026-06-09 08:00</published>
+  </entry>
+  
+  <entry>
+    <id>1630</id>
+    <title>Planned Outage - Arrêt planifié</title>
+    <content type="html">&lt;p&gt;On June
+                                          22–25, 2026, starting
+                                      at 4:00 AM EDT, there will be a &lt;i&gt;full
+                                        datacentre &lt;/i&gt;shutdown, with
+                                      no power available to any of the
+                                      systems, including storage and
+                                      login nodes. This one is also part of&amp;nbsp;&lt;span style=&#34;font-size: 1rem;&#34;&gt;the
+                                      installation of the AI expansion
+                                      for the Trillium cluster.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1630"/>
+    <updated>2026-06-26 21:00</updated>
+    <published>2026-06-22 08:00</published>
+  </entry>
+  
+  <entry>
+    <id>1653</id>
+    <title>SciNet Data Centre Maintenance</title>
+    <content type="html">&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;This maintenance window,&amp;nbsp;&lt;/span&gt;related to the Trillium expansion for Canada’s Sovereign Computing Capacity Strategy for AI,&amp;nbsp;&lt;span style=&#34;font-size: 1rem;&#34;&gt;will be start on July 13, 2026, at 7 AM EDT and will last until July 24, 2026. During this time which all *Trillium compute nodes* will be unavailable.&amp;nbsp; The *login nodes*, storage, HPSS, Globus, Open Ondemand, as well as the S4H, Balam, Neptune, and Teach clusters, will all remain up, except for brief periods on July 21st when transformer maintenance will take place.&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Maintenance updates will be published on https://docs.scinet.utoronto.ca .&lt;/span&gt;&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1653"/>
+    <updated>2026-07-24 21:00</updated>
+    <published>2026-07-13 11:00</published>
+  </entry>
+  
+  <entry>
+    <id>1689</id>
+    <title>Sept 8 - 10: Trillium compute nodes (CPU+GPU) offline</title>
+    <content type="html">&lt;p&gt;The integration of the AI expansion for the Trillium cluster will&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;require the Trillium CPU and GPU compute nodes to be offline for&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;users for three days.&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;This is needed mainly to complete the integration of the AI&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;expansion into the cluster cooling system. We also plan to run the&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;HPL benchmarks during this period as a stress test of the system and&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;to obtain the required benchmark results.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;The login&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;nodes, OnDemand service, storage, HPSS, and Globus will not be&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;affected, nor will the S4H, Teach, Neptune, and Balam clusters.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;--&lt;/span&gt;&lt;/p&gt;&lt;p&gt;L&#39;intégration de l&#39;extension IA de la grappe Trillium nécessitera la&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;mise hors ligne, pour les utilisateurs, des nœuds de calcul CPU et&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;GPU de Trillium pendant trois jours.&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp; Cette opération est principalement requise pour finaliser&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;l&#39;intégration de l&#39;extension IA au système de refroidissement de la&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;grappe. De plus, nous prévoyons d&#39;exécuter les tests de performance&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;HPL durant cette période afin de soumettre le système à un test de&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;résistance d&#39;obtenir les résultats requis.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;Les&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;nœuds de connexion, le service OnDemand, le stockage, HPSS, et ne&amp;nbsp;&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;seront pas affectés, pas plus que les grappes S4H, Teach, Neptune et&lt;/span&gt;&lt;span style=&#34;font-size: 1rem;&#34;&gt;&amp;nbsp;Balam.&lt;/span&gt;&lt;/p&gt;</content>
+    <link href="https://status.alliancecan.ca/view_incident?incident=1689"/>
+    <updated>2026-09-11 00:00</updated>
+    <published>2026-09-08 11:00</published>
+  </entry>
+  
+
+</feed>
