@@ -1558,6 +1558,22 @@ private func date(_ string: String) -> Date {
         #expect(try format.parse(siteFixtures("cscs"), for: other, now: savedXML) == ClusterStatus(fetchedAt: savedXML))
     }
 
+    @Test func bristenHasItsOwnTitlesAndThoseOfIopsstor() throws {
+        // Its GPU nodes were away from 29 September to 4 December, so this was running when the
+        // feed was saved. Capstor is not among its patterns, so those incidents are left out.
+        let bristen = try format.parse(siteFixtures("cscs"), for: cluster("Bristen"), now: savedXML)
+        #expect(
+            bristen.maintenances == [
+                Maintenance(
+                    title: "Bristen GPU nodes unavailable",
+                    start: date("2026-09-29T05:00:00Z"), end: date("2026-12-04T17:00:00Z"),
+                    url: URL(string: "https://status.cscs.ch/scheduled-events/bcaec9d1-3739-4560-b03c-2a7343439645"))
+            ])
+        #expect(bristen.isInMaintenance(at: savedXML))
+        #expect(bristen.news.map(\.title) == ["Announcement: Upcoming per-user quotas on iopsstor /scratch"])
+        #expect(bristen.health == nil)
+    }
+
     @Test func keepsARunningMaintenanceAndDropsItWhenOver() throws {
         let during = date("2026-11-18T08:00:00Z")
         let clariden = try format.parse(siteFixtures("cscs"), for: cluster("Clariden"), now: during)

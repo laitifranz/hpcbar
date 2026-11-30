@@ -175,7 +175,7 @@ A cluster has:
 | Alliance Canada | `fir`, `killarney`, `narval`, `nibi`, `rorqual`, `tamia`, `trillium`, `vulcan` | Fir, Killarney, Narval, Nibi, Rorqual, tamIA, Trillium, Vulcan | Incidents from the last 14 days |
 | CHTC (UW–Madison, United States) | `chtc` | CHTC HTC, CHTC HPC, Tiger | Service health, incidents, maintenance |
 | CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance |
-| CSCS (Switzerland) | `cscs` | Daint, Clariden, Säntis, Eiger | Incidents, announcements and maintenance |
+| CSCS (Switzerland) | `cscs` | Daint, Clariden, Säntis, Eiger, Bristen | Incidents, announcements and maintenance |
 | GWDG (Germany) | `gwdg` | Emmy, Grete | Service health, incidents, maintenance |
 | Harvard FASRC (United States) | `fasrc` | Cannon | Overall health, incidents, maintenance |
 | JSC (Jülich, Germany) | `jsc` | JUPITER, JUWELS, JURECA, JUSUF | Per-service health, next maintenance |

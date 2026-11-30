@@ -176,12 +176,14 @@ public struct Catalog: Sendable {
             feed: "https://status.cscs.ch/rss",
             statusPage: "https://status.cscs.ch/",
             // Titles name the cluster, or the file system when storage has a problem. Capstor
-            // holds data of every cluster; Iopsstor is the scratch of the three GPU clusters.
+            // holds data of the first four; Iopsstor is the scratch of the three GPU clusters,
+            // and Bristen mounts it too. Nothing in the feed says that Bristen uses Capstor.
             clusters: [
                 KnownCluster("Daint", match: ["Daint", "Capstor", "Iopsstor"]),
                 KnownCluster("Clariden", match: ["Clariden", "Capstor", "Iopsstor"]),
                 KnownCluster("Säntis", match: ["Säntis", "Santis", "Capstor", "Iopsstor"]),
                 KnownCluster("Eiger", match: ["Eiger", "Capstor"]),
+                KnownCluster("Bristen", match: ["Bristen", "Iopsstor"]),
             ]
         ),
         Site(
