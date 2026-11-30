@@ -336,6 +336,8 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 .tz-word .tz-is-down, .teaser[data-jupiter="down"] .tz-word .tz-is-ok { opacity: 0; }
 .teaser[data-jupiter="down"] .tz-word .tz-is-down { opacity: 1; }
 .tz-i { flex: none; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+/* Drawn on a 24 grid (shapes from Lucide, ISC licence): the stroke is scaled to match the 16 grid ones. */
+.tz-i24 { stroke-width: 1.9; }
 .tz-head .tz-link { color: var(--tz-link); width: 1.15em; height: 1.15em; margin-left: 0.2em; }
 .tz-line .tz-i { margin-left: -0.12em; }
 .tz-sub { display: block; color: var(--tz-dim); font-size: 0.88em; margin-top: 0.1em; }
@@ -733,20 +735,20 @@ details p { color: var(--muted); margin: 14px 0 0; }
                   <span class="tz-word"><span class="tz-is-ok">Operational</span><span class="tz-is-down">Unavailable</span></span>
                 </div>
                 <div class="tz-row tz-line">
-                  <svg class="tz-i" viewBox="0 0 16 16"><path d="M11 1.7a3 3 0 0 0-2.9 4L2.5 11.3a1.2 1.2 0 0 0 1.7 1.7l5.6-5.6a3 3 0 0 0 4-2.9l-1.7 1-1.5-.4-.4-1.5z"/><path d="M2.2 2.8l.6-.6 2.4 1.3.3 1.2 2.3 2.3M9.4 9.1l-.8.8 3.5 3.5a1.1 1.1 0 0 0 1.6 0l.1-.1a1.1 1.1 0 0 0 0-1.6l-3.5-3.5z"/></svg>
+                  <svg class="tz-i tz-i24" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                   <span class="tz-text">Maintenance Mon, 7 Dec at 09:00 · in 6 days</span>
                 </div>
                 <div class="tz-jobs">
                   <div class="tz-jobs-in">
                     <div class="tz-row tz-line">
-                      <svg class="tz-i" viewBox="0 0 16 16"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 8l5.8 2.9L13.8 8"/><path d="M2.2 10.9L8 13.8l5.8-2.9"/></svg>
+                      <svg class="tz-i tz-i24" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/></svg>
                       <span class="tz-text">2 running, 4 pending · just now</span>
                     </div>
                     <div class="tz-job"><span>eval</span><span>ends in 42 minutes</span></div>
                     <div class="tz-job"><span>sweep-lr</span><span>Pending (Priority)</span></div>
                     <div class="tz-job tz-more"><span>and 4 more</span></div>
                     <div class="tz-row tz-line">
-                      <svg class="tz-i" viewBox="0 0 16 16"><circle cx="8" cy="4.6" r="2.9"/><circle cx="8" cy="4" r="0.7"/><path d="M8 7.5v6.8l-.9.9M8 10.6h1.6M8 12.4h1.2"/></svg>
+                      <svg class="tz-i tz-i24" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r="0.5" fill="currentColor"/></svg>
                       <span class="tz-text">Certificate expires in 8 hours</span>
                     </div>
                   </div>
@@ -759,7 +761,7 @@ details p { color: var(--muted); margin: 14px 0 0; }
                   <svg class="tz-i tz-link" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.6"/><path d="M6 10l4.2-4.2M6.8 5.8h3.4v3.4"/></svg>
                 </div>
                 <div class="tz-row tz-line" style="align-items: flex-start">
-                  <svg class="tz-i" viewBox="0 0 16 16"><path d="M2.4 6.3v3.4h2.3l6 3.1V3.2l-6 3.1zM4.7 9.7l1 3.3h1.5M12.8 6.6v2.8"/></svg>
+                  <svg class="tz-i tz-i24" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                   <span class="tz-text">Security maintenance of Arrhenius login nodes<span class="tz-sub">6 days ago</span></span>
                 </div>
               </div>
