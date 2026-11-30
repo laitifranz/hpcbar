@@ -35,9 +35,12 @@ public struct Storage: Sendable {
     public var configURL: URL { directory.appending(path: "clusters.json") }
     public var cacheURL: URL { directory.appending(path: "cache.json") }
 
+    /// True until the cluster list has been written once, so only on the very first launch.
+    public var isNew: Bool { !FileManager.default.fileExists(atPath: configURL.path) }
+
     /// Loads the cluster list, writing the defaults on first run.
     public func loadClusters() throws -> [Cluster] {
-        if !FileManager.default.fileExists(atPath: configURL.path) {
+        if isNew {
             try write(Cluster.defaults, to: configURL)
         }
         return try JSONDecoder().decode([Cluster].self, from: Data(contentsOf: configURL))

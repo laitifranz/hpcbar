@@ -3,8 +3,6 @@ import SwiftUI
 
 struct GeneralPane: View {
     @Bindable var store: StatusStore
-    @State private var launchAtLogin = LoginItem.isEnabled
-    @State private var loginError: String?
 
     /// A custom binding because resuming is asynchronous: it refreshes straight away.
     private var isPaused: Binding<Bool> {
@@ -24,18 +22,7 @@ struct GeneralPane: View {
             SaveErrorSection(error: store.preferencesError)
 
             Section {
-                Toggle("Launch at login", isOn: $launchAtLogin)
-                    .disabled(!LoginItem.isAvailable)
-                    .onChange(of: launchAtLogin) { _, enabled in
-                        setLaunchAtLogin(enabled)
-                    }
-                if !LoginItem.isAvailable {
-                    Text("Available when HPCBar runs as an app bundle.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else if let loginError {
-                    Text(loginError).font(.caption).foregroundStyle(.red)
-                }
+                LaunchAtLoginToggle()
             }
 
             Section {
@@ -75,17 +62,5 @@ struct GeneralPane: View {
             }
         }
         .formStyle(.grouped)
-    }
-
-    /// Registers or unregisters the login item, and puts the switch back when that fails.
-    private func setLaunchAtLogin(_ enabled: Bool) {
-        guard enabled != LoginItem.isEnabled else { return }
-        do {
-            try LoginItem.setEnabled(enabled)
-            loginError = nil
-        } catch {
-            loginError = error.localizedDescription
-            launchAtLogin = LoginItem.isEnabled
-        }
     }
 }

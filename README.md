@@ -89,9 +89,15 @@ any Gatekeeper warning.
    cp -R build/HPCBar.app /Applications/ && open /Applications/HPCBar.app
    ```
 
-HPCBar has no Dock icon; look for it in the menu bar. It starts with three clusters (JUPITER,
-Arrhenius and Leonardo): choose your own in **More → Settings… → Clusters**, and switch on
-**Launch at login** in **General** if you want it to start with your Mac.
+HPCBar has no Dock icon: it lives in the menu bar. The first time it opens, a welcome window says
+so and lists the three clusters it starts with (JUPITER, Arrhenius and Leonardo), marked as
+examples: remove the ones you do not use and add your own with **Add Clusters…**. Later, the same
+list is in **More → Settings… → Clusters**.
+
+The welcome window also shows two switches. **Launch at login** is on, so HPCBar opens at login from
+then on; switch it off there or in **Settings → General** if you do not want that.
+**Notifications** are off; macOS asks for permission only when you switch them on, there or in
+**Settings → Notifications**.
 
 To use `hpcbar` in a terminal or a script, link it into your PATH as described under
 [Command line](#command-line).
@@ -141,8 +147,8 @@ Everything is stored as plain JSON in `~/Library/Application Support/HPCBar/`: `
 `settings.json` and `cache.json`. Hand edits to `clusters.json` are picked up with
 **Clusters → More → Reload from Disk**.
 
-A new installation starts with three clusters, JUPITER, Arrhenius and Leonardo; remove them if
-they are not yours.
+A new installation starts with three example clusters, JUPITER, Arrhenius and Leonardo, which the
+welcome window of the first launch marks as examples; remove them if they are not yours.
 
 A cluster has:
 
@@ -185,7 +191,7 @@ change it.
 The icon is one of:
 
 - **One icon for all clusters** (the default): two stacked units, coloured by the most important
-  thing across your clusters.
+  thing across your clusters when **Show status with color** is on.
 - **One icon that changes shape**: a cross when a cluster is unavailable, a warning triangle for an
   incident, a wrench during maintenance, a pause symbol while paused.
 - **One dot per cluster**, in menu order (the first 8).
@@ -202,7 +208,7 @@ The icon is one of:
 The worst health wins; a running maintenance window outranks "operational" only. Maintenance counts
 only when the site publishes when it ends, which CINECA does and JSC does not.
 
-**Show status with color** can be switched off. The single icon then stays plain and shows no
+**Show status with color** is off by default. The single icon then stays plain and shows no
 status, the shape-changing icon keeps its shapes, and the dots are filled for clusters with a
 problem.
 
@@ -308,7 +314,7 @@ and warned about, since reading it is local.
 
 All network access goes through `RefreshPolicy`:
 
-- each feed is requested at most once per interval (15 minutes by default, never below 10). A
+- each feed is requested at most once per interval (30 minutes by default, never below 10). A
   site that publishes health and maintenance at separate addresses (LUMI, NERSC) counts as one
   feed and is read in one go;
 - only the sites of the clusters you show are requested;

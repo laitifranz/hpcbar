@@ -1,4 +1,5 @@
 import AppKit
+import HPCBarCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -8,10 +9,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if DevTools.runIfRequested() { return }
         NSApp.mainMenu = Self.mainMenu()
+        // Read before the store exists: creating it writes the first cluster list.
+        let isFirstLaunch = Storage().isNew
         let store = StatusStore()
+        // Launch at login starts on. Only ever set here, so switching it off in Settings holds.
+        if isFirstLaunch, LoginItem.isAvailable { try? LoginItem.setEnabled(true) }
         store.start()
         self.store = store
         statusItem = StatusItemController(store: store)
+        if isFirstLaunch {
+            WelcomeWindow.show(store: store) { [weak self] in self?.statusItem?.open() }
+        }
         if CommandLine.arguments.contains("--settings") { SettingsWindow.show(store: store) }
     }
 

@@ -42,8 +42,10 @@ public struct NotificationEvent: Sendable, Equatable {
 }
 
 public struct NotificationPreferences: Codable, Sendable, Equatable {
-    public var enabled = true
-    public var disabledKinds: Set<NotificationKind> = []
+    /// Off until the user switches it on, which is also when macOS asks for permission.
+    public var enabled = false
+    /// The certificate warning starts off, shown as "Never" with the lead time kept.
+    public var disabledKinds: Set<NotificationKind> = [.certificateExpiring]
     public var mutedClusters: Set<String> = []
     /// How long before expiry the certificate warning is sent.
     public var certificateLeadMinutes = 60
@@ -52,8 +54,10 @@ public struct NotificationPreferences: Codable, Sendable, Equatable {
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        enabled = try values.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        disabledKinds = try values.decodeIfPresent(Set<NotificationKind>.self, forKey: .disabledKinds) ?? []
+        let defaults = NotificationPreferences()
+        enabled = try values.decodeIfPresent(Bool.self, forKey: .enabled) ?? defaults.enabled
+        disabledKinds =
+            try values.decodeIfPresent(Set<NotificationKind>.self, forKey: .disabledKinds) ?? defaults.disabledKinds
         mutedClusters = try values.decodeIfPresent(Set<String>.self, forKey: .mutedClusters) ?? []
         certificateLeadMinutes = try values.decodeIfPresent(Int.self, forKey: .certificateLeadMinutes) ?? 60
     }
@@ -146,7 +150,7 @@ public struct Preferences: Codable, Sendable, Equatable {
     public static let manualRefreshChoices = [30, 60, 120, 300]
 
     /// Minutes between automatic requests of one feed.
-    public var refreshMinutes = 15
+    public var refreshMinutes = 30
     /// Whether the menu lists each watched service or only the cluster summary.
     public var showServices = true
     public var menuBar = MenuBarPreferences()
@@ -163,7 +167,7 @@ public struct Preferences: Codable, Sendable, Equatable {
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        let minutes = try values.decodeIfPresent(Int.self, forKey: .refreshMinutes) ?? 15
+        let minutes = try values.decodeIfPresent(Int.self, forKey: .refreshMinutes) ?? 30
         // A hand-edited file must not be able to turn HPCBar into a fast poller.
         refreshMinutes = max(minutes, Self.refreshChoices[0])
         showServices = try values.decodeIfPresent(Bool.self, forKey: .showServices) ?? true

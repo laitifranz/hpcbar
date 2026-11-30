@@ -113,7 +113,7 @@ reach the site. `hpcbar` cannot refresh anything; only the app does, on its own 
 
 ## Do not
 
-- Call `hpcbar` in a tight loop to wait for a change. The app reads each site about every 15
+- Call `hpcbar` in a tight loop to wait for a change. The app reads each site about every 30
   minutes, so checking more than once every few minutes shows nothing new.
 - Connect to a cluster or fetch a status page yourself to "confirm" what `hpcbar` said, unless the
   user asks. HPCBar exists so that this is done once, politely, for everything on the Mac.

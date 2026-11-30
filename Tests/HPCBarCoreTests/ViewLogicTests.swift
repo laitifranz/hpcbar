@@ -116,9 +116,9 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         var preferences = NotificationPreferences()
         #expect(preferences[notifiesAbout: .announcement])
         preferences[notifiesAbout: .announcement] = false
-        #expect(preferences.disabledKinds == [.announcement])
+        #expect(preferences.disabledKinds == [.announcement, .certificateExpiring])
         preferences[notifiesAbout: .announcement] = true
-        #expect(preferences.disabledKinds.isEmpty)
+        #expect(preferences.disabledKinds == [.certificateExpiring])
 
         #expect(preferences[notifiesAboutCluster: "JUPITER"])
         preferences[notifiesAboutCluster: "JUPITER"] = false
@@ -134,7 +134,9 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 
     @Test func zeroMinutesSwitchesTheCertificateWarningOffAndKeepsTheLeadTime() {
         var preferences = NotificationPreferences()
-        #expect(preferences.certificateWarningMinutes == 60)
+        // Off to begin with, with an hour ready for when it is switched on.
+        #expect(preferences.certificateWarningMinutes == 0)
+        #expect(preferences.certificateLeadMinutes == 60)
         preferences.certificateWarningMinutes = 30
         #expect(preferences.certificateLeadMinutes == 30)
         preferences.certificateWarningMinutes = 0
@@ -209,5 +211,33 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         let ahead = Maintenance(title: "Upgrade", start: now.addingTimeInterval(86400))
         let text = Phrases.maintenance(ahead, now: now)
         #expect(text.hasPrefix("Maintenance ") && !text.contains("in progress"))
+    }
+}
+
+@Suite struct WelcomeTests {
+    let examples = Cluster.defaults
+    let own = Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab")
+
+    @Test func aNewInstallationStartsWithExamplesOnly() throws {
+        #expect(!examples.isEmpty)
+        #expect(examples.allSatisfy(Welcome.isExample))
+        #expect(!Welcome.hasOwnClusters(examples))
+        #expect(Welcome.note(for: examples).hasPrefix("These are examples"))
+        #expect(Welcome.note(for: [try #require(examples.first)]).hasPrefix("This is an example"))
+    }
+
+    @Test func anEditedExampleIsTheUsers() throws {
+        var edited = try #require(examples.first)
+        edited.sshHost = "login"
+        #expect(!Welcome.isExample(edited))
+        #expect(Welcome.hasOwnClusters([edited]))
+    }
+
+    @Test func theNoteFollowsWhatIsLeft() {
+        #expect(Welcome.note(for: examples + [own]).hasPrefix("Remove the examples"))
+        #expect(Welcome.note(for: Array(examples.prefix(1)) + [own]).hasPrefix("Remove the example "))
+        #expect(Welcome.note(for: [own]).contains("Settings → Clusters"))
+        #expect(Welcome.note(for: []).hasPrefix("Add the clusters you use"))
+        #expect(Welcome.hasOwnClusters(examples + [own]))
     }
 }

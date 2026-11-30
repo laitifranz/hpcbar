@@ -289,6 +289,8 @@ private func date(_ string: String) -> Date {
 
     @Test func notificationFiltering() {
         var preferences = NotificationPreferences()
+        #expect(!preferences.allows(event))
+        preferences.enabled = true
         #expect(preferences.allows(event))
         preferences.disabledKinds = [.announcement]
         #expect(!preferences.allows(event))
@@ -299,6 +301,25 @@ private func date(_ string: String) -> Date {
         preferences.mutedClusters = []
         preferences.enabled = false
         #expect(!preferences.allows(event))
+    }
+
+    /// What a new user gets. Notifications stay off so that macOS asks for permission only
+    /// when the user switches them on.
+    @Test func defaults() {
+        let preferences = Preferences()
+        #expect(preferences.refreshMinutes == 30)
+        #expect(!preferences.menuBar.colored)
+        #expect(!preferences.notifications.enabled)
+        #expect(preferences.notifications.certificateWarningMinutes == 0)
+    }
+
+    @Test func storageIsNewUntilTheClusterListIsWritten() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        #expect(storage.isNew)
+        _ = try storage.loadClusters()
+        #expect(!storage.isNew)
     }
 
     @Test func missingKeysFallBackToDefaults() throws {
@@ -321,7 +342,7 @@ private func date(_ string: String) -> Date {
         #expect(storage.loadPreferences() == Preferences())
 
         var preferences = Preferences()
-        preferences.refreshMinutes = 30
+        preferences.refreshMinutes = 15
         preferences.notifications.disabledKinds = [.healthRecovered]
         preferences.notifications.mutedClusters = ["Leonardo"]
         try storage.savePreferences(preferences)
@@ -507,7 +528,7 @@ private func date(_ string: String) -> Date {
     @Test func defaultsAreTheOriginalFixedLimits() {
         let preferences = Preferences()
         #expect(preferences.jobsPolicy == RefreshPolicy(interval: 600, manualMinimum: 120, maxBackoff: 3600))
-        #expect(preferences.refreshPolicy == RefreshPolicy(interval: 900, manualMinimum: 120, maxBackoff: 7200))
+        #expect(preferences.refreshPolicy == RefreshPolicy(interval: 1800, manualMinimum: 120, maxBackoff: 7200))
         #expect(preferences.jobs.certificateMargin == SSHAccess.minimumCertificateLifetime)
         #expect(preferences.jobs.listedJobs == 4)
         #expect(preferences.jobs.connectTimeoutSeconds == 10)
@@ -1369,8 +1390,8 @@ private func date(_ string: String) -> Date {
         #expect(CommandLineTool.run(["check", "JUWELS"], storage: storage, now: now).exitCode == 0)
         #expect(CommandLineTool.run(["check", "JUPITER"], storage: storage, now: now).exitCode == 1)
         #expect(CommandLineTool.run(["check", "Nowhere"], storage: storage, now: now).exitCode == 3)
-        // An hour later the saved status is too old to act on.
-        let later = now.addingTimeInterval(3600)
+        // Two hours later the saved status is too old to act on.
+        let later = now.addingTimeInterval(7200)
         let stale = CommandLineTool.run(["check", "JUWELS"], storage: storage, now: later)
         #expect(stale.exitCode == 3 && stale.output.contains("out of date"))
     }

@@ -32,6 +32,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         }
     }
 
+    /// Opens the menu if it is closed, for instance to show a new user where HPCBar lives.
+    func open() {
+        if !popover.isShown { show() }
+    }
+
     private func show() {
         guard let button = item.button else { return }
         let host = NSHostingController(

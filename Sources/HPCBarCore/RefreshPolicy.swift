@@ -21,7 +21,7 @@ public struct RefreshPolicy: Sendable, Equatable {
     /// The wait required after the last attempt before the next request.
     public func wait(failures: Int, manual: Bool) -> TimeInterval {
         if manual { return manualMinimum }
-        // Each consecutive failure doubles the wait: 15 min, 30 min, 1 h, 2 h.
+        // Each consecutive failure doubles the wait: with the default interval 30 min, 1 h, 2 h.
         let factor = pow(2, Double(min(max(failures, 0), 16)))
         return min(interval * factor, max(maxBackoff, interval))
     }

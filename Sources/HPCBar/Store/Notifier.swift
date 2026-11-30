@@ -4,7 +4,7 @@ import UserNotifications
 
 /// Delivers the events `StatusDiff` produces, subject to the user's preferences.
 @MainActor
-final class Notifier {
+final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     enum Permission {
         case allowed, denied, notAsked
         /// `swift run` has no app bundle, and notifications need one.
@@ -16,6 +16,17 @@ final class Notifier {
 
     init(available: Bool = Bundle.main.bundleIdentifier != nil) {
         self.available = available
+        super.init()
+        if available { UNUserNotificationCenter.current().delegate = self }
+    }
+
+    /// macOS asks the app whether to show a notification that arrives while the app is active,
+    /// as HPCBar is while its menu or settings are open. With no delegate the answer is "no":
+    /// no banner, straight into Notification Center. HPCBar's notifications are always shown.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .list]
     }
 
     func permission() async -> Permission {

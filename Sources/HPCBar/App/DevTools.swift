@@ -5,8 +5,8 @@ import SwiftUI
 /// Command-line aids for checking the UI without clicking through it.
 ///
 /// - `HPCBar --snapshot <folder>` renders the menu, each settings pane at its size in the
-///   settings window, the two sheets of the Clusters pane and the whole settings window to PNG
-///   files and exits. Most come from the saved data; the menu with jobs, the paused menu and
+///   settings window, the two sheets of the Clusters pane, the whole settings window and the
+///   welcome window of the first launch to PNG files and exits. Most come from the saved data; the menu with jobs, the paused menu and
 ///   the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
 /// - `HPCBar --selftest-popover` opens the real popover, hides and shows clusters
 ///   and prints the popover's size at each step. It works on a temporary copy of
@@ -44,7 +44,8 @@ enum DevTools {
         }
         write(ClusterEditor(store: store, original: nil), size: nil, to: folder.appending(path: "editor.png"))
         write(ClusterBrowser(store: store) {}, size: nil, to: folder.appending(path: "browser.png"))
-        writeSettingsWindow(of: store, to: folder.appending(path: "settings-window.png"))
+        write(SettingsWindow.make(store: store), to: folder.appending(path: "settings-window.png"))
+        write(WelcomeWindow.make(store: store) {}, to: folder.appending(path: "welcome.png"))
     }
 
     /// The menu with made-up jobs, so the jobs layout can be checked without any SSH connection.
@@ -93,9 +94,8 @@ enum DevTools {
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-paused.png"))
     }
 
-    /// The real settings window with its title bar and toolbar, drawn far off screen.
-    private static func writeSettingsWindow(of store: StatusStore, to url: URL) {
-        let window = SettingsWindow.make(store: store)
+    /// A real window with its title bar and toolbar, drawn far off screen.
+    private static func write(_ window: NSWindow, to url: URL) {
         window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
         window.orderFrontRegardless()
         RunLoop.main.run(until: .now.addingTimeInterval(0.6))

@@ -1,16 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// The single settings window, created on first use: a standard preferences window
-/// with one toolbar button per pane.
+/// The single settings window, built each time it is opened and freed when it closes:
+/// a standard preferences window with one toolbar button per pane.
 @MainActor
 enum SettingsWindow {
-    private static var window: NSWindow?
+    private static let slot = WindowSlot()
 
     static func show(store: StatusStore) {
-        if window == nil { window = make(store: store) }
-        window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        slot.show { make(store: store) }
     }
 
     static func make(store: StatusStore) -> NSWindow {
@@ -31,6 +29,7 @@ enum SettingsWindow {
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.toolbarStyle = .preference
+        // Freed by whoever holds it, not by AppKit on close.
         window.isReleasedWhenClosed = false
         window.center()
         return window

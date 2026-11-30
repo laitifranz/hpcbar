@@ -126,9 +126,6 @@ final class StatusStore {
     func start() {
         guard loop == nil else { return }
         loop = Task { [weak self] in
-            if self?.preferences.notifications.enabled == true {
-                await self?.notifier.requestPermission()
-            }
             while !Task.isCancelled {
                 await self?.refresh(manual: false)
                 try? await Task.sleep(for: .seconds(60 + Double.random(in: 0..<30)), tolerance: .seconds(30))

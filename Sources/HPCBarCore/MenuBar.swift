@@ -27,7 +27,7 @@ public struct MenuBarPreferences: Codable, Sendable, Equatable {
 
     public var style = Style.icon
     /// Whether colour shows the state, or the item stays monochrome and changes shape.
-    public var colored = true
+    public var colored = false
     public var text = Text.none
     /// Used when `text` is `.custom`. See `MenuBarText.tokens`.
     public var template = MenuBarPreferences.defaultTemplate
@@ -38,7 +38,7 @@ public struct MenuBarPreferences: Codable, Sendable, Equatable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         // An unknown name in a hand-edited file falls back to the default instead of failing.
         style = (try values.decodeIfPresent(String.self, forKey: .style)).flatMap(Style.init) ?? .icon
-        colored = try values.decodeIfPresent(Bool.self, forKey: .colored) ?? true
+        colored = try values.decodeIfPresent(Bool.self, forKey: .colored) ?? false
         text = (try values.decodeIfPresent(String.self, forKey: .text)).flatMap(Text.init) ?? .none
         template = try values.decodeIfPresent(String.self, forKey: .template) ?? Self.defaultTemplate
     }
