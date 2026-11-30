@@ -64,7 +64,12 @@ struct MenuBarContent {
     /// shape. The silhouette is the same in every state: colour, when on, is all that changes.
     private static func rack(_ state: MenuBarState, colored: Bool, description: String) -> NSImage {
         let tint = colored ? color(for: state) : nil
-        let image = NSImage(size: NSSize(width: 18, height: 16), flipped: false) { _ in
+        // Drawn on an 18 by 16 grid and scaled down, to take less room in the menu bar.
+        let scale: CGFloat = 0.9
+        let image = NSImage(size: NSSize(width: 18 * scale, height: 16 * scale), flipped: false) { _ in
+            let transform = NSAffineTransform()
+            transform.scale(by: scale)
+            transform.concat()
             (tint ?? .black).set()
             for y: CGFloat in [1, 8] {
                 let unit = NSBezierPath(
