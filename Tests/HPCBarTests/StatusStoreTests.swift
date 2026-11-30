@@ -161,6 +161,14 @@ private actor FakeSSH {
     }
 }
 
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    var value: Int { lock.withLock { count } }
+    func increment() { lock.withLock { count += 1 } }
+}
+
 @MainActor
 @Suite struct JobsTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-\(UUID().uuidString)")
@@ -174,7 +182,8 @@ private actor FakeSSH {
             storage: storage, notifier: Notifier(available: false),
             fetch: { _ in throw FeedError(message: "offline") },
             runSSH: { [ssh] host, _, _ in try await ssh.run(host: host) },
-            inspectCertificate: { _ in hoursLeft.map { .until(Date.now.addingTimeInterval($0 * 3600)) } }
+            inspectCertificate: { _ in hoursLeft.map { .until(Date.now.addingTimeInterval($0 * 3600)) } },
+            fingerprintCertificate: { _ in nil }
         )
     }
 
@@ -193,6 +202,34 @@ private actor FakeSSH {
         await store.refreshJobs(manual: true)
         #expect(await ssh.calls == ["jupiter"])
         #expect(store.storage.loadCache().jobs["JUPITER"]?.jobs.count == 2)
+    }
+
+    /// The background loop ticks every minute; a tick must not start `ssh-keygen` for a
+    /// certificate that cannot have changed.
+    @Test func anUnchangedCertificateIsInspectedOnce() async throws {
+        let storage = Storage(directory: directory)
+        // Two clusters signing in with the same certificate.
+        try storage.saveClusters([cluster("JUPITER", host: nil), cluster("JUWELS", host: nil)])
+        let inspections = Counter()
+        let fingerprint = Counter()
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "offline") },
+            runSSH: { _, _, _ in "" },
+            inspectCertificate: { _ in
+                inspections.increment()
+                return .forever
+            },
+            fingerprintCertificate: { _ in "version \(fingerprint.value)" }
+        )
+        for _ in 0..<5 { await store.refresh(manual: false) }
+        #expect(inspections.value == 1)
+        #expect(store.certificates == ["JUPITER": .forever, "JUWELS": .forever])
+
+        // The certificate was renewed.
+        fingerprint.increment()
+        await store.refresh(manual: false)
+        #expect(inspections.value == 2)
     }
 
     @Test func theBackgroundRefreshNeverUsesSSH() async throws {

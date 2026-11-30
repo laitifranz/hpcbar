@@ -173,6 +173,45 @@ private func date(_ string: String) -> Date {
     @Test func missingFileHasNoValidity() {
         #expect(CertificateInspector.validity(ofCertificateAt: "/nonexistent/id-cert.pub") == nil)
     }
+
+    @Test func aFileHasAFingerprintThatFollowsItsContent() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "hpcbar-cert-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(CertificateInspector.fingerprint(of: file.path) == "missing")
+        try Data("one".utf8).write(to: file)
+        let first = CertificateInspector.fingerprint(of: file.path)
+        #expect(first != "missing")
+        #expect(CertificateInspector.fingerprint(of: file.path) == first)
+        try Data("renewed".utf8).write(to: file)
+        #expect(CertificateInspector.fingerprint(of: file.path) != first)
+    }
+
+    @Test func anAgentHasNoFingerprint() {
+        #expect(CertificateInspector.fingerprint(of: "agent:cineca") == nil)
+    }
+
+    @Test func aFileIsInspectedAgainOnlyWhenItChanges() {
+        let start = date("2026-11-27T09:00:00Z")
+        var cache = CertificateCache()
+        #expect(cache.needsCheck("cert", fingerprint: "a", now: start, maxAge: 300))
+        cache.record(.forever, for: "cert", fingerprint: "a", now: start)
+        #expect(cache.validity(of: "cert") == .forever)
+        // Unchanged a day later: no reason to run a tool.
+        #expect(!cache.needsCheck("cert", fingerprint: "a", now: start.addingTimeInterval(86400), maxAge: 300))
+        #expect(cache.needsCheck("cert", fingerprint: "b", now: start, maxAge: 300))
+    }
+
+    @Test func anAgentIsAskedAgainOnceTheAnswerIsOld() {
+        let start = date("2026-11-27T09:00:00Z")
+        var cache = CertificateCache()
+        cache.record(nil, for: "agent:", fingerprint: nil, now: start)
+        #expect(!cache.needsCheck("agent:", fingerprint: nil, now: start.addingTimeInterval(299), maxAge: 300))
+        #expect(cache.needsCheck("agent:", fingerprint: nil, now: start.addingTimeInterval(300), maxAge: 300))
+        // The clock was set back.
+        #expect(cache.needsCheck("agent:", fingerprint: nil, now: start.addingTimeInterval(-10), maxAge: 300))
+        cache.keep(only: [])
+        #expect(cache.needsCheck("agent:", fingerprint: nil, now: start, maxAge: 300))
+    }
 }
 
 @Suite struct StorageTests {

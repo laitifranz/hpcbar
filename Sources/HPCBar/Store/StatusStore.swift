@@ -12,6 +12,8 @@ final class StatusStore {
     /// Why a site's feed could not be read, keyed by `Site.id`.
     private(set) var errors: [String: String] = [:]
     private(set) var configError: String?
+    /// Why the last change to the settings could not be saved, so it will not survive a relaunch.
+    private(set) var preferencesError: String?
     private(set) var isRefreshing = false
     /// The user's jobs per cluster, read over SSH on demand.
     private(set) var jobs: [String: JobSnapshot] = [:]
@@ -24,7 +26,12 @@ final class StatusStore {
     var preferences: Preferences {
         didSet {
             guard preferences != oldValue else { return }
-            try? storage.savePreferences(preferences)
+            do {
+                try storage.savePreferences(preferences)
+                preferencesError = nil
+            } catch {
+                preferencesError = "settings.json could not be saved: \(error.localizedDescription)"
+            }
         }
     }
 
@@ -47,6 +54,14 @@ final class StatusStore {
     private let runSSH: @Sendable (_ host: String, _ command: String, _ connectTimeout: Int) async throws -> String
     /// Reads a certificate's validity from a cluster's `certificate` setting.
     private let inspectCertificate: @Sendable (String) -> CertificateValidity?
+    /// Tells cheaply whether a `certificate` setting can have a new validity.
+    private let fingerprintCertificate: @Sendable (String) -> String?
+    private var certificateCache = CertificateCache()
+    /// How old an SSH agent's answer may be before the background loop asks it again. A
+    /// certificate file needs no such limit: it is read again as soon as the file changes.
+    static let agentCheckInterval: TimeInterval = 5 * 60
+    /// The same for a user action: fresh, yet opening the menu asks the agent once, not twice.
+    static let agentCheckIntervalOnDemand: TimeInterval = 15
     private var lastJobAttempt: [String: Date] = [:]
     private var jobFailures: [String: Int] = [:]
 
@@ -56,7 +71,8 @@ final class StatusStore {
         catalog: Catalog = .builtIn,
         fetch: (@Sendable (Site) async throws -> [Data])? = nil,
         runSSH: (@Sendable (String, String, Int) async throws -> String)? = nil,
-        inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:)
+        inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:),
+        fingerprintCertificate: @escaping @Sendable (String) -> String? = CertificateInspector.fingerprint(of:)
     ) {
         self.storage = storage
         self.notifier = notifier
@@ -68,6 +84,7 @@ final class StatusStore {
                 }.value
             }
         self.inspectCertificate = inspectCertificate
+        self.fingerprintCertificate = fingerprintCertificate
         let client = FeedClient()
         self.fetch = fetch ?? { try await client.documents(for: $0) }
         preferences = storage.loadPreferences()
@@ -101,7 +118,9 @@ final class StatusStore {
     }
 
     /// Starts the background loop. It wakes about once a minute, but each feed
-    /// is only requested when the policy allows it.
+    /// is only requested when the policy allows it. A wake with nothing due costs no
+    /// request, no process and no redraw, and the tolerance lets the system fold it into
+    /// other wakes instead of leaving idle just for HPCBar.
     func start() {
         guard loop == nil else { return }
         loop = Task { [weak self] in
@@ -110,7 +129,7 @@ final class StatusStore {
             }
             while !Task.isCancelled {
                 await self?.refresh(manual: false)
-                try? await Task.sleep(for: .seconds(60 + Double.random(in: 0..<30)))
+                try? await Task.sleep(for: .seconds(60 + Double.random(in: 0..<30)), tolerance: .seconds(30))
             }
         }
     }
@@ -144,7 +163,7 @@ final class StatusStore {
 
     private func refresh(manual: Bool, only: Set<String>?) async {
         tick()
-        await refreshCertificates()
+        await refreshCertificates(onDemand: manual)
         guard !isPaused, !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
@@ -192,7 +211,8 @@ final class StatusStore {
     /// expiry (see `SSHAccess`), so HPCBar never causes a sign-in.
     func refreshJobs(manual: Bool) async {
         tick()
-        await refreshCertificates()
+        // Always on demand: what is read here decides whether a connection is allowed.
+        await refreshCertificates(onDemand: true)
         guard !isPaused, !isRefreshingJobs else { return }
         isRefreshingJobs = true
         defer { isRefreshingJobs = false }
@@ -424,20 +444,30 @@ final class StatusStore {
     }
 
     /// Local only: asks `ssh-keygen` (and the SSH agent) about the configured certificates.
-    private func refreshCertificates() async {
-        let paths = visibleClusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
-        guard !paths.isEmpty else {
-            certificates = [:]
-            return
+    ///
+    /// This runs on every tick, so it starts a process only when the answer can have changed:
+    /// for a certificate file when the file changed, for an agent when the last answer is too
+    /// old. Each setting is inspected once, however many clusters share it.
+    private func refreshCertificates(onDemand: Bool) async {
+        let configured = visibleClusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
+        let settings = Set(configured.map(\.1))
+        certificateCache.keep(only: settings)
+        let maxAge = onDemand ? Self.agentCheckIntervalOnDemand : Self.agentCheckInterval
+        let due = settings.map { ($0, fingerprintCertificate($0)) }.filter { setting, fingerprint in
+            certificateCache.needsCheck(setting, fingerprint: fingerprint, now: now, maxAge: maxAge)
         }
-        let inspect = inspectCertificate
-        certificates = await Task.detached {
-            var result: [String: CertificateValidity] = [:]
-            for (name, setting) in paths {
-                result[name] = inspect(setting)
+        if !due.isEmpty {
+            let inspect = inspectCertificate
+            let checked = now
+            let found = await Task.detached { due.map { ($0.0, $0.1, inspect($0.0)) } }.value
+            for (setting, fingerprint, validity) in found {
+                certificateCache.record(validity, for: setting, fingerprint: fingerprint, now: checked)
             }
-            return result
-        }.value
+        }
+        var current: [String: CertificateValidity] = [:]
+        for (name, setting) in configured { current[name] = certificateCache.validity(of: setting) }
+        // Assigning an equal value would still redraw everything that shows a certificate.
+        if current != certificates { certificates = current }
         notifier.certificatesChecked(certificates, now: now, preferences: preferences.notifications)
     }
 }

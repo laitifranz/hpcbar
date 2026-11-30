@@ -55,13 +55,17 @@ enum DevTools {
         let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-snapshot-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let storage = Storage(directory: directory)
-        try? storage.saveClusters([
-            Cluster(name: "JUPITER", site: "jsc", match: ["JUPITER"], certificate: "sample", sshHost: "jupiter"),
-            Cluster(
-                name: "Leonardo", site: "cineca", match: ["Leonardo"], certificate: "expiring", sshHost: "leonardo"),
-            Cluster(name: "Arrhenius", site: "naiss", match: ["Arrhenius"], sshHost: "arrhenius"),
-            Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab"),
-        ])
+        // The clusters of a new installation, so that no site is named here: the first with a
+        // certificate, the last with one about to expire, any between with no jobs at all.
+        var clusters = Cluster.defaults
+        for index in clusters.indices { clusters[index].sshHost = "sample-\(index)" }
+        if let last = clusters.indices.last {
+            clusters[last].certificate = "expiring"
+            clusters[0].certificate = last == 0 ? "expiring" : "sample"
+        }
+        let idleHosts = Set(clusters.dropFirst().dropLast().compactMap(\.sshHost))
+        clusters.append(Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab"))
+        try? storage.saveClusters(clusters)
         let sample = """
             @@HPCBAR-BEGIN@@
             1|RUNNING|booster|05:12:00|N/A|None|train-vit-large-patch14-run3
@@ -76,7 +80,7 @@ enum DevTools {
             storage: storage, notifier: Notifier(available: false),
             fetch: { _ in throw FeedError(message: "sample data") },
             runSSH: { host, _, _ in
-                if host == "arrhenius" { return "@@HPCBAR-BEGIN@@\n@@HPCBAR-END@@\n" }
+                if idleHosts.contains(host) { return "@@HPCBAR-BEGIN@@\n@@HPCBAR-END@@\n" }
                 return sample
             },
             inspectCertificate: { setting in
@@ -100,7 +104,7 @@ enum DevTools {
         let window = SettingsWindow.make(store: store)
         window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
         window.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        RunLoop.main.run(until: .now.addingTimeInterval(0.6))
         defer { window.close() }
         guard let frame = window.contentView?.superview,
             let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)
@@ -115,7 +119,7 @@ enum DevTools {
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = host
         // Give SwiftUI a few run loop turns to lay out lists and forms.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        RunLoop.main.run(until: .now.addingTimeInterval(0.4))
         host.layoutSubtreeIfNeeded()
         guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: bitmap)

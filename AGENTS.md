@@ -24,7 +24,10 @@ build the bundle, render the snapshots and look at the PNG files.
   storage. No UI. Put logic here so it can be tested.
 - `Sources/HPCBarCore/Feeds`: everything about status feeds. `FeedFormat` is the protocol,
   `Formats/` has one file per format, `Catalog.swift` lists the sites.
-- `Sources/HPCBar`: the SwiftUI app. `StatusStore` owns all state and all requests.
+- `Sources/HPCBar`: the SwiftUI app, one type per file, in a folder per feature (`App`, `Store`,
+  `Menu`, `MenuBar`, `Settings`, `Support`). `StatusStore` owns all state and all requests. Views
+  only lay out: what they say and how a form becomes a cluster is in the core (`Phrases`,
+  `ClusterDraft`, `Catalog.search`).
 - `Sources/HPCBarCLI`: the `hpcbar` command, a few lines. Its logic is `CommandLineTool` and
   `StatusReport` in the core, where it is tested.
 - `Tests/HPCBarCoreTests`, `Tests/HPCBarTests`: Swift Testing suites. `Fixtures/` holds real feed

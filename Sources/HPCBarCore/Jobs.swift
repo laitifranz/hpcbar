@@ -158,7 +158,7 @@ public enum SSH {
 
     /// Blocking; call it off the main thread.
     /// - Parameter connectTimeout: seconds `ssh` waits for the connection. The whole run is
-    ///   stopped 30 seconds after that at the latest.
+    ///   stopped 30 seconds after that at the latest, which needs the main actor to be running.
     public static func run(host: String, command: String, connectTimeout: Int = 10) throws -> String {
         let timeout = TimeInterval(connectTimeout + 30)
         guard isValidHost(host) else { throw SSHError(message: "“\(host)” is not a valid SSH host") }
@@ -180,8 +180,15 @@ public enum SSH {
         } catch {
             throw SSHError(message: "ssh could not be started")
         }
+        // The watchdog waits on the main actor, not on the concurrency pool: this function blocks
+        // one of the pool's few threads, so with enough hosts hanging at once a watchdog waiting
+        // there would never get to run.
         let box = ProcessBox(process)
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { box.terminateIfRunning() }
+        let watchdog = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(timeout))
+            if !Task.isCancelled { box.terminateIfRunning() }
+        }
+        defer { watchdog.cancel() }
 
         let output = stdout.fileHandleForReading.readDataToEndOfFile()
         let errors = stderr.fileHandleForReading.readDataToEndOfFile()

@@ -1,0 +1,213 @@
+import Foundation
+import Testing
+
+@testable import HPCBarCore
+
+// The logic behind the settings and the menu, kept out of the views so it can be tested here.
+
+private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
+
+@Suite struct ClusterDraftTests {
+    let catalog = Catalog.builtIn
+
+    @Test func aNewDraftStartsAtTheFirstSiteWithItsStatusPage() throws {
+        let first = try #require(catalog.sites.first)
+        let draft = ClusterDraft(editing: nil, catalog: catalog)
+        #expect(draft.name.isEmpty)
+        #expect(draft.site == first.id)
+        #expect(draft.statusPage == first.statusPage.absoluteString)
+        #expect(draft.isEnabled)
+    }
+
+    @Test func editingAndSavingUnchangedGivesTheSameCluster() {
+        let original = Cluster(
+            name: "Leonardo", site: "cineca", match: ["Leonardo", "DCGP"],
+            statusPage: URL(string: "https://example.org/status"), certificate: "~/.ssh/id-cert.pub",
+            sshHost: "leonardo", isEnabled: false
+        )
+        #expect(ClusterDraft(editing: original, catalog: catalog).cluster == original)
+        let jobsOnly = Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")
+        let draft = ClusterDraft(editing: jobsOnly, catalog: catalog)
+        #expect(draft.site == nil)
+        #expect(draft.statusPage.isEmpty)
+    }
+
+    @Test func fieldsAreTrimmedAndBlankOnesBecomeNil() {
+        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        draft.name = "  JUWELS "
+        draft.match = " Booster , ,Cluster "
+        draft.statusPage = " "
+        draft.certificate = "  "
+        draft.sshHost = " juwels "
+        let cluster = draft.cluster
+        #expect(cluster.name == "JUWELS")
+        #expect(cluster.match == ["Booster", "Cluster"])
+        #expect(cluster.statusPage == nil)
+        #expect(cluster.certificate == nil)
+        #expect(cluster.sshHost == "juwels")
+    }
+
+    @Test func withNoPatternTheNameIsThePattern() {
+        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        draft.name = "JUWELS"
+        #expect(draft.cluster.match == ["JUWELS"])
+        draft.name = ""
+        #expect(draft.cluster.match.isEmpty)
+    }
+
+    @Test func theStatusPageFollowsTheSiteUnlessTyped() throws {
+        let sites = catalog.sites
+        let (first, second) = (try #require(sites.first), try #require(sites.dropFirst().first))
+        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        draft.site = second.id
+        draft.followStatusPage(from: first.id, in: catalog)
+        #expect(draft.statusPage == second.statusPage.absoluteString)
+
+        draft.statusPage = "https://example.org/mine"
+        draft.site = first.id
+        draft.followStatusPage(from: second.id, in: catalog)
+        #expect(draft.statusPage == "https://example.org/mine")
+
+        draft.statusPage = second.statusPage.absoluteString
+        draft.site = nil
+        draft.followStatusPage(from: second.id, in: catalog)
+        #expect(draft.statusPage.isEmpty)
+    }
+
+    @Test func aChosenCertificateIsWrittenRelativeToHome() {
+        let home = URL(filePath: "/Users/someone", directoryHint: .isDirectory)
+        var draft = ClusterDraft(editing: nil, catalog: catalog)
+        draft.setCertificate(file: URL(filePath: "/Users/someone/.ssh/id-cert.pub"), home: home)
+        #expect(draft.certificate == "~/.ssh/id-cert.pub")
+        draft.setCertificate(file: URL(filePath: "/Users/someone-else/.ssh/id-cert.pub"), home: home)
+        #expect(draft.certificate == "/Users/someone-else/.ssh/id-cert.pub")
+    }
+}
+
+@Suite struct CatalogSearchTests {
+    let catalog = Catalog.builtIn
+
+    @Test func anEmptySearchListsEveryKnownCluster() {
+        let all = catalog.search("  ")
+        #expect(all.flatMap(\.rows).count == catalog.sites.flatMap(\.clusters).count)
+        #expect(all.allSatisfy { !$0.rows.isEmpty && !$0.summary.isEmpty })
+    }
+
+    @Test func aClusterNameFindsOnlyThatCluster() throws {
+        let known = try #require(catalog.sites.first?.clusters.first)
+        let rows = catalog.search(known.name.lowercased()).flatMap(\.rows)
+        #expect(rows.contains { $0.known.name == known.name })
+        #expect(rows.count < catalog.sites.flatMap(\.clusters).count)
+    }
+
+    @Test func aCountryFindsAllOfItsGroups() throws {
+        let group = try #require(catalog.groups.first)
+        let found = try #require(catalog.search(group.country).first { $0.id == group.id })
+        #expect(found.rows.count == group.sites.flatMap(\.clusters).count)
+    }
+
+    @Test func nothingMatchesNonsense() {
+        #expect(catalog.search("no-such-cluster-anywhere").isEmpty)
+    }
+}
+
+@Suite struct NotificationSwitchTests {
+    @Test func kindsAndClustersSwitchOnAndOff() {
+        var preferences = NotificationPreferences()
+        #expect(preferences[notifiesAbout: .announcement])
+        preferences[notifiesAbout: .announcement] = false
+        #expect(preferences.disabledKinds == [.announcement])
+        preferences[notifiesAbout: .announcement] = true
+        #expect(preferences.disabledKinds.isEmpty)
+
+        #expect(preferences[notifiesAboutCluster: "JUPITER"])
+        preferences[notifiesAboutCluster: "JUPITER"] = false
+        #expect(preferences.mutedClusters == ["JUPITER"])
+        preferences[notifiesAboutCluster: "JUPITER"] = true
+        #expect(preferences.mutedClusters.isEmpty)
+    }
+
+    @Test func theCertificateWarningIsNotAPlainSwitch() {
+        #expect(!NotificationPreferences.switchableKinds.contains(.certificateExpiring))
+        #expect(NotificationPreferences.switchableKinds.count == NotificationKind.allCases.count - 1)
+    }
+
+    @Test func zeroMinutesSwitchesTheCertificateWarningOffAndKeepsTheLeadTime() {
+        var preferences = NotificationPreferences()
+        #expect(preferences.certificateWarningMinutes == 60)
+        preferences.certificateWarningMinutes = 30
+        #expect(preferences.certificateLeadMinutes == 30)
+        preferences.certificateWarningMinutes = 0
+        #expect(preferences.disabledKinds == [.certificateExpiring])
+        #expect(preferences.certificateLeadMinutes == 30)
+        #expect(preferences.certificateWarningMinutes == 0)
+        preferences.certificateWarningMinutes = 120
+        #expect(preferences.disabledKinds.isEmpty)
+        #expect(preferences.certificateWarningMinutes == 120)
+    }
+}
+
+@Suite struct PhrasesTests {
+    @Test func anythingWithinAMinuteIsJustNow() {
+        #expect(Phrases.relative(now.addingTimeInterval(-59), to: now) == "just now")
+        #expect(Phrases.relative(now.addingTimeInterval(59), to: now) == "just now")
+        #expect(Phrases.relative(now.addingTimeInterval(-3600), to: now) != "just now")
+    }
+
+    @Test func aPauseWithoutAnEndNamesNone() {
+        #expect(Phrases.paused(until: nil) == "Updates paused")
+        #expect(Phrases.paused(until: .distantFuture) == "Updates paused")
+        #expect(Phrases.paused(until: now).hasPrefix("Updates paused until "))
+    }
+
+    @Test func theSubtitleSaysWhereStatusComesFrom() throws {
+        let site = try #require(Catalog.builtIn.sites.first)
+        let watched = Cluster(name: "A", site: site.id, match: ["A", "B"])
+        #expect(Phrases.subtitle(of: watched, site: site) == "\(site.name) · A, B")
+        #expect(Phrases.subtitle(of: Cluster(name: "A", site: site.id, match: []), site: site) == site.name)
+        #expect(Phrases.subtitle(of: Cluster(name: "A", site: "gone", match: []), site: nil) == "Unknown site “gone”")
+        #expect(
+            Phrases.subtitle(of: Cluster(name: "A", site: nil, match: [], sshHost: "lab"), site: nil)
+                == "Jobs only · lab")
+        #expect(Phrases.subtitle(of: Cluster(name: "A", site: nil, match: []), site: nil) == "Jobs only · no SSH host")
+    }
+
+    @Test func aJobSaysWhatItIsWaitingFor() {
+        func job(_ state: String, end: Date? = nil, start: Date? = nil, reason: String? = nil) -> Job {
+            Job(id: "1", name: "train", state: state, partition: "gpu", end: end, start: start, reason: reason)
+        }
+        #expect(Phrases.detail(of: job("RUNNING"), now: now) == "Running")
+        #expect(Phrases.detail(of: job("RUNNING", end: now.addingTimeInterval(-5)), now: now) == "ending")
+        #expect(Phrases.detail(of: job("RUNNING", end: now.addingTimeInterval(7200)), now: now).hasPrefix("ends "))
+        #expect(Phrases.detail(of: job("PENDING", reason: "Priority"), now: now) == "Pending (Priority)")
+        #expect(Phrases.detail(of: job("PENDING"), now: now) == "Pending")
+        #expect(Phrases.detail(of: job("PENDING", start: now.addingTimeInterval(7200)), now: now).hasPrefix("starts "))
+        // An estimated start that has passed says nothing any more.
+        #expect(
+            Phrases.detail(of: job("PENDING", start: now.addingTimeInterval(-60), reason: "Resources"), now: now)
+                == "Pending (Resources)")
+        #expect(Phrases.detail(of: job("SUSPENDED"), now: now) == "Suspended")
+    }
+
+    @Test func theJobsSummaryCountsRunningAndPending() {
+        let jobs = [
+            Job(id: "1", name: "a", state: "RUNNING", partition: "gpu"),
+            Job(id: "2", name: "b", state: "PENDING", partition: "gpu"),
+            Job(id: "3", name: "c", state: "PENDING", partition: "gpu"),
+        ]
+        #expect(
+            Phrases.jobsSummary(JobSnapshot(jobs: jobs, fetchedAt: now), now: now) == "1 running, 2 pending · just now")
+        #expect(Phrases.jobsSummary(JobSnapshot(jobs: [], fetchedAt: now), now: now) == "No jobs · just now")
+    }
+
+    @Test func aMaintenanceIsInProgressOrAhead() {
+        let running = Maintenance(title: "Upgrade", start: now.addingTimeInterval(-60))
+        #expect(Phrases.maintenance(running, now: now) == "Maintenance in progress")
+        let ending = Maintenance(
+            title: "Upgrade", start: now.addingTimeInterval(-60), end: now.addingTimeInterval(3600))
+        #expect(Phrases.maintenance(ending, now: now).hasPrefix("Maintenance in progress until "))
+        let ahead = Maintenance(title: "Upgrade", start: now.addingTimeInterval(86400))
+        let text = Phrases.maintenance(ahead, now: now)
+        #expect(text.hasPrefix("Maintenance ") && !text.contains("in progress"))
+    }
+}

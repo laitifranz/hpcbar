@@ -1,0 +1,74 @@
+import AppKit
+import HPCBarCore
+import SwiftUI
+
+/// The bottom row of the menu: how fresh the data is, refresh, and everything else in a menu.
+struct MenuFooter: View {
+    let store: StatusStore
+    let openSettings: () -> Void
+
+    private var updatedText: String {
+        store.oldestUpdate.map { "Updated \(Phrases.relative($0, to: store.now))" } ?? "Not updated yet"
+    }
+
+    private var refreshHelp: String {
+        let wait = Phrases.duration(seconds: store.preferences.manualRefreshSeconds)
+        return "Each feed and each login node is contacted at most once every \(wait)"
+    }
+
+    var body: some View {
+        HStack(spacing: Metrics.menuSpacing) {
+            Text(updatedText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            Button("Refresh", systemImage: "arrow.clockwise", action: refresh)
+                .disabled(store.isPaused || store.isRefreshing || store.isRefreshingJobs)
+                .help(refreshHelp)
+
+            Menu("More", systemImage: "ellipsis.circle") {
+                if store.isPaused {
+                    Button("Resume Updates", action: resume)
+                } else {
+                    Menu("Pause Updates") {
+                        Button("For 1 Hour") { pause(hours: 1) }
+                        Button("For 8 Hours") { pause(hours: 8) }
+                        Button("Until I Resume") { pause(hours: nil) }
+                    }
+                }
+                Divider()
+                Button("Settings…", action: openSettings)
+                    .keyboardShortcut(",")
+                Divider()
+                Button("Quit HPCBar", action: quit)
+                    .keyboardShortcut("q")
+            }
+            .menuIndicator(.hidden)
+            .fixedSize()
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+    }
+
+    private func refresh() {
+        Task {
+            await store.refresh(manual: true)
+            await store.refreshJobs(manual: true)
+        }
+    }
+
+    private func resume() {
+        Task { await store.resume() }
+    }
+
+    /// Nil pauses until the user resumes.
+    private func pause(hours: Double?) {
+        store.pause(until: hours.map { .now.addingTimeInterval($0 * 3600) })
+    }
+
+    private func quit() {
+        NSApplication.shared.terminate(nil)
+    }
+}

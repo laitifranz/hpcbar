@@ -61,6 +61,43 @@ public struct NotificationPreferences: Codable, Sendable, Equatable {
     public func allows(_ event: NotificationEvent) -> Bool {
         enabled && !disabledKinds.contains(event.kind) && !mutedClusters.contains(event.cluster)
     }
+
+    /// The kinds with a plain on/off switch. The certificate warning has a lead time instead.
+    public static let switchableKinds = NotificationKind.allCases.filter { $0 != .certificateExpiring }
+
+    /// Whether notifications of `kind` are on.
+    public subscript(notifiesAbout kind: NotificationKind) -> Bool {
+        get { !disabledKinds.contains(kind) }
+        set {
+            if newValue {
+                disabledKinds.remove(kind)
+            } else {
+                disabledKinds.insert(kind)
+            }
+        }
+    }
+
+    /// Whether notifications about the cluster called `cluster` are on.
+    public subscript(notifiesAboutCluster cluster: String) -> Bool {
+        get { !mutedClusters.contains(cluster) }
+        set {
+            if newValue {
+                mutedClusters.remove(cluster)
+            } else {
+                mutedClusters.insert(cluster)
+            }
+        }
+    }
+
+    /// Minutes before expiry to warn about a certificate, with 0 meaning never. Setting 0
+    /// keeps the lead time, so switching the warning back on restores it.
+    public var certificateWarningMinutes: Int {
+        get { self[notifiesAbout: .certificateExpiring] ? certificateLeadMinutes : 0 }
+        set {
+            self[notifiesAbout: .certificateExpiring] = newValue != 0
+            if newValue != 0 { certificateLeadMinutes = newValue }
+        }
+    }
 }
 
 /// How the optional jobs check over SSH behaves. The defaults are deliberately gentle on login nodes.

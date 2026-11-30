@@ -20,6 +20,17 @@ public enum CertificateInspector {
         return validity(ofCertificateAt: setting)
     }
 
+    /// Something cheap to read that changes whenever the answer of `validity(of:)` can have
+    /// changed, so the tools need not run again while it stays the same. For a file that is
+    /// its identity, size and modification time. Nil for an `agent:` reference: what an agent
+    /// holds can only be learnt by asking it.
+    public static func fingerprint(of setting: String) -> String? {
+        guard !setting.lowercased().hasPrefix(agentPrefix) else { return nil }
+        var info = stat()
+        guard stat((setting as NSString).expandingTildeInPath, &info) == 0 else { return "missing" }
+        return "\(info.st_ino) \(info.st_size) \(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)"
+    }
+
     /// Extracts the validity from `ssh-keygen -L` output, e.g.
     /// `Valid: from 2026-11-27T09:12:00 to 2026-11-27T21:13:00` (local time).
     public static func parseValidity(_ output: String, timeZone: TimeZone = .current) -> CertificateValidity? {
@@ -95,5 +106,47 @@ public enum CertificateInspector {
         let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         return String(decoding: data, as: UTF8.self)
+    }
+}
+
+/// Remembers what each `certificate` setting said, so that `ssh-keygen` and `ssh-add` run when
+/// the answer can have changed and not on every tick of the background loop.
+public struct CertificateCache: Sendable {
+    private struct Entry: Sendable {
+        var validity: CertificateValidity?
+        var fingerprint: String?
+        var checkedAt: Date
+    }
+
+    private var entries: [String: Entry] = [:]
+
+    public init() {}
+
+    /// What `setting` said when it was last inspected.
+    public func validity(of setting: String) -> CertificateValidity? { entries[setting]?.validity }
+
+    /// Whether `setting` has to be inspected again.
+    ///
+    /// With a fingerprint (see `CertificateInspector.fingerprint(of:)`) that is exactly when
+    /// the fingerprint changed. Without one, when the last answer is older than `maxAge`.
+    public func needsCheck(_ setting: String, fingerprint: String?, now: Date, maxAge: TimeInterval) -> Bool {
+        guard let entry = entries[setting] else { return true }
+        if fingerprint != nil || entry.fingerprint != nil { return fingerprint != entry.fingerprint }
+        let age = now.timeIntervalSince(entry.checkedAt)
+        // A negative age means the clock was set back; the answer is then of unknown age.
+        return age < 0 || age >= maxAge
+    }
+
+    /// `fingerprint` must have been read before the inspection that gave `validity`, so that a
+    /// change in between is noticed the next time.
+    public mutating func record(
+        _ validity: CertificateValidity?, for setting: String, fingerprint: String?, now: Date
+    ) {
+        entries[setting] = Entry(validity: validity, fingerprint: fingerprint, checkedAt: now)
+    }
+
+    /// Forgets every setting not in `settings`.
+    public mutating func keep(only settings: Set<String>) {
+        entries = entries.filter { settings.contains($0.key) }
     }
 }
