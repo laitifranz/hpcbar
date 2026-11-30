@@ -80,6 +80,11 @@ data folder, and prints its size at each step.
 3. Run the three checks above.
 4. Open the pull request and fill in the template. Add a screenshot for a UI change.
 
+Claude takes a first look at each pull request and leaves one comment: whether anything a
+maintainer needs is missing, and whether the change fits the ground rules below. It is a help to
+get the pull request ready, not a decision; a maintainer reads every pull request. Answer it by
+editing the description or pushing a commit, and the comment is updated.
+
 Keep a pull request to one topic. Name the branch `<your-name>/<meaningful-name>`, a short
 kebab-case description of the change such as `ada/add-nesi-site`.
 
@@ -108,8 +113,8 @@ not be merged.
 - `Sources/HPCBarCore/Feeds`: status feeds. `FeedFormat` is the protocol, `Formats/` has one file
   per format, and `Catalog.swift` lists the sites.
 - `Sources/HPCBar`: the SwiftUI menu bar app, one type per file, in a folder per feature (`App`,
-  `Store`, `Menu`, `MenuBar`, `Settings`, `Support`). `StatusStore` owns all state and requests;
-  views only lay out.
+  `Store`, `Menu`, `MenuBar`, `Settings`, `Welcome`, `Support`). `StatusStore` owns all state and
+  requests; views only lay out.
 - `Sources/HPCBarCLI`: the `hpcbar` command. Its logic lives in the core (`CommandLineTool`,
   `StatusReport`); `Scripts/bundle.sh` puts it in `HPCBar.app/Contents/Helpers`.
 - `Tests/HPCBarCoreTests`: tests of the core: parsers against the saved feed responses in
