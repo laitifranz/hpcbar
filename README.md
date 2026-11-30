@@ -31,38 +31,90 @@ It is polite by design: public feeds are read at most every 10 minutes, nothing 
 until you set an SSH host, and it never causes a sign-in prompt. No account, no telemetry, no
 dependencies.
 
+## News and roadmap
+
+### News
+
+- **30 November 2026**: ACCESS, CSCS and the Digital Research Alliance of Canada are supported.
+  A change to the settings that cannot be saved is now reported instead of being lost quietly.
+- **29 November 2026**: the [`hpcbar` command](#command-line) and a skill that teaches a coding
+  agent to use it. **Settings → Clusters** lists every known cluster to tick, and eight more sites
+  are built in.
+- **27 November 2026**: first version, with status feeds, notifications, Slurm jobs over SSH,
+  certificate expiry, pausing and a menu bar item you can customise.
+
+### Roadmap
+
+- **Homebrew**: a cask in a tap, so that installing and updating is one command
+  (`brew install --cask laitifranz/tap/hpcbar`). Until then HPCBar is
+  [built from source](#install).
+- **Signed and notarized releases**, which the cask needs: an app downloaded by Homebrew must pass
+  Gatekeeper, and a build signed only on the machine that made it does not.
+- **More sites.** If yours is missing, open a "New site" issue or see
+  [Contributing](#contributing).
+
 ## Install
 
 Requires a Mac with Apple Silicon and macOS 14 or later.
 
-### Homebrew
-
-Not available yet. The plan is a cask in a tap, installed with:
-
-```bash
-brew install --cask laitifranz/tap/hpcbar
-```
-
-Until that exists, build from source.
-
-### Build from source
-
-You need Xcode 16 or later (or a Swift 6 toolchain).
-
-```bash
-git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar
-```
-
-```bash
-./Scripts/bundle.sh
-```
-
-```bash
-cp -R build/HPCBar.app /Applications/ && open /Applications/HPCBar.app
-```
-
-HPCBar has no Dock icon; look for it in the menu bar. A build made on your own Mac opens without
+There is no download or Homebrew cask yet (see the [roadmap](#roadmap)), so HPCBar is installed by
+building it on your Mac. It has no dependencies, and a build made on your own Mac opens without
 any Gatekeeper warning.
+
+### Build and install
+
+1. Check that you have Xcode 16 or later (or another Swift 6 toolchain). This must print version 6
+   or later:
+
+   ```bash
+   swift --version
+   ```
+
+2. Get the source:
+
+   ```bash
+   git clone https://github.com/laitifranz/hpcbar.git && cd hpcbar
+   ```
+
+3. Build the app. This makes a release build, wraps it as `build/HPCBar.app` with the `hpcbar`
+   command inside, and signs it for this Mac:
+
+   ```bash
+   ./Scripts/bundle.sh
+   ```
+
+4. Copy it to Applications and open it:
+
+   ```bash
+   cp -R build/HPCBar.app /Applications/ && open /Applications/HPCBar.app
+   ```
+
+HPCBar has no Dock icon; look for it in the menu bar. It starts with three clusters (JUPITER,
+Arrhenius and Leonardo): choose your own in **More → Settings… → Clusters**, and switch on
+**Launch at login** in **General** if you want it to start with your Mac.
+
+To use `hpcbar` in a terminal or a script, link it into your PATH as described under
+[Command line](#command-line).
+
+### Update
+
+Your clusters and settings are kept: they live in `~/Library/Application Support/HPCBar/`, not in
+the app.
+
+1. Get the latest source and build it, from the folder you cloned:
+
+   ```bash
+   git pull && ./Scripts/bundle.sh
+   ```
+
+2. Quit HPCBar with **More → Quit HPCBar**.
+
+3. Replace the installed copy and open it. The old copy is removed first so that no file of an
+   earlier version stays behind:
+
+   ```bash
+   rm -rf /Applications/HPCBar.app && cp -R build/HPCBar.app /Applications/ && open /Applications/HPCBar.app
+   ```
 
 ## Settings
 
