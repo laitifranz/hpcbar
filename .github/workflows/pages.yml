@@ -1,7 +1,7 @@
 name: Pages
 
 # Publishes the website in docs/site to GitHub Pages. In the repository settings, Pages must have
-# "GitHub Actions" as its source.
+# "GitHub Actions" as its source. It does nothing while the repository is private.
 on:
   push:
     branches: [main]
@@ -20,6 +20,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

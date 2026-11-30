@@ -4,14 +4,15 @@ name: Claude first look
 # maintainer needs is there, whether the change fits the project's rules, and what the author
 # should add. It decides nothing: it never approves, labels, closes or merges.
 #
-# It needs the secret ANTHROPIC_API_KEY, and nothing else.
+# It needs the secret ANTHROPIC_API_KEY, and nothing else. Without it the job does nothing.
 #
 # Security. Most pull requests come from forks, and GitHub gives those no secrets on
 # `pull_request`, so this runs on `pull_request_target`: with the secrets, and with this file and
 # its prompt taken from main, where a pull request cannot change them. That is only safe because:
 #   - no step checks out or runs the pull request's code; Claude reads it as text with `gh`;
-#   - the token can read the repository and write pull request comments, nothing more;
-#   - Claude may only use the commands named under `claude_args`.
+#   - the token can read the repository and write to pull requests, nothing more;
+#   - Claude may only use the commands named under `claude_args`. They are what keeps it to
+#     comments: the token itself could also edit or close a pull request.
 # The text of a pull request can still try to talk Claude into a misleading comment. Read the
 # comment as a help, not as a verdict. Do not add permissions, tools or a checkout of the pull
 # request's head here without reading
@@ -37,13 +38,17 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       # No `ref`: this is main, not the pull request.
       - uses: actions/checkout@v6
+        if: env.HAS_KEY == 'true'
         with:
           fetch-depth: 1
           persist-credentials: false
       - uses: anthropics/claude-code-action@v1
+        if: env.HAS_KEY == 'true'
         with:
           # With a Claude subscription instead of an API key, replace this line by
           # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

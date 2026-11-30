@@ -105,7 +105,7 @@ from `~/.ssh/config`. **Choose…** lists the aliases found there.
 
 - It runs one command, `squeue --me`.
 - Only when you open the menu or press refresh, never in the background.
-- At most every 10 minutes per cluster.
+- At most every 10 minutes per cluster by default, or every 2 minutes with the refresh button.
 - Never with a prompt: if `ssh` would ask for a password or a sign-in, it fails instead.
 
 **With SSH certificates:** set the cluster's **SSH certificate** to a `-cert.pub` file, or to
@@ -146,6 +146,7 @@ hpcbar check LUMI --no-maintenance-within 24h && sbatch train.sh
 | 1 | The cluster is degraded or worse |
 | 2 | Maintenance is running, or starts within the given time |
 | 3 | Unknown: no such cluster, or the status is out of date (HPCBar not running, or paused) |
+| 64 | The command was wrong |
 
 **With a coding agent:** give it
 [`.skills/check-cluster-status/SKILL.md`](.skills/check-cluster-status/SKILL.md).

@@ -71,7 +71,7 @@ first, so that views stay consistent whoever writes them. [AGENTS.md](AGENTS.md)
 same.
 
 `--selftest-popover` opens the real popover, hides and shows clusters on a temporary copy of the
-data folder, and prints its size at each step.
+data folder, and prints its size at each step. It requests no feed and runs no SSH.
 
 ## Open a pull request
 
@@ -99,7 +99,8 @@ These keep HPCBar safe to run against shared infrastructure. A change that break
 not be merged.
 
 - **Be polite to status pages.** Every request goes through `RefreshPolicy`: one request per feed
-  per interval, never more often than every 10 minutes, with back-off after failures.
+  per interval, which is never below 10 minutes, with back-off after failures. The refresh button
+  has its own limit, never below 30 seconds.
 - **Public feeds only.** No logins, tokens or cookies for status data.
 - **SSH stays minimal.** One `squeue --me` per cluster, only when the user opens the menu or
   presses refresh, always with `BatchMode`. HPCBar must never cause a sign-in prompt.
