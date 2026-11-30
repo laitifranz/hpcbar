@@ -4,7 +4,8 @@ name: Claude first look
 # maintainer needs is there, whether the change fits the project's rules, and what the author
 # should add. It decides nothing: it never approves, labels, closes or merges.
 #
-# It needs the secret ANTHROPIC_API_KEY, and nothing else. Without it the job does nothing.
+# It needs the secret CLAUDE_CODE_OAUTH_TOKEN, a token of a Claude subscription made with
+# `claude setup-token`, and nothing else. Without it the job does nothing.
 #
 # Security. Most pull requests come from forks, and GitHub gives those no secrets on
 # `pull_request`, so this runs on `pull_request_target`: with the secrets, and with this file and
@@ -39,7 +40,7 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+      HAS_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
       # No `ref`: this is main, not the pull request.
       - uses: actions/checkout@v6
@@ -50,9 +51,10 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         if: env.HAS_KEY == 'true'
         with:
-          # With a Claude subscription instead of an API key, replace this line by
-          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # With an API key instead of a Claude subscription, replace this line by
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # and the name of the secret under `env` above.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The job's own token, limited to the permissions above, instead of the Claude app's.
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Contributors have no write access and work in forks; both are refused by default.
