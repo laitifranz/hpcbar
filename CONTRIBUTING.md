@@ -75,8 +75,13 @@ data folder, and prints its size at each step.
 3. Run the three checks above.
 4. Open the pull request and fill in the template. Add a screenshot for a UI change.
 
-Keep a pull request to one topic. Commit messages are a short imperative sentence, like
-"Allow clusters without a status page".
+Keep a pull request to one topic. Name the branch `<your-name>/<meaningful-name>`, a short
+kebab-case description of the change such as `ada/add-nesi-site`.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
+`<type>(<scope>): <summary>`, imperative and lowercase, like
+`feat(feeds): allow clusters without a status page`. The types are `feat`, `fix`, `docs`, `test`,
+`refactor`, `perf`, `chore`, `build` and `ci`.
 
 ## Ground rules
 

@@ -51,6 +51,14 @@ build the bundle, render the snapshots and look at the PNG files.
   rename or remove one only with a new `StatusReport.currentVersion`.
 - Do not run the app against real clusters or real status pages to test a change. Use fixtures and
   `--snapshot`.
+- By default work on the main branch. If requested to create a new branch, name it
+  `<your-name>/<meaningful-name>`: a short kebab-case description of the change, e.g.
+  `claude/run-code-patch`, `claude/fix-rebase-lanes`; never a random or generated name like
+  `claude/serene-newton-b80f25`.
+- Commit messages follow Conventional Commits: `<type>(<scope>): <summary>`, imperative and
+  lowercase, e.g. `feat(web): add graph selector`, `fix(rebase): keep lanes on abort`,
+  `docs(readme): explain skill install`.
+  - types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `chore`, `build`, `ci`
 
 ## Skills
 
