@@ -27,6 +27,15 @@ HPCBar is a small menu bar app that tells you, at a glance, whether the clusters
 - **A menu bar item you choose**: one coloured icon, an icon that changes shape, or a dot per
   cluster, with optional text such as job counts or certificate time left.
 
+<p align="center">
+  <img src="docs/screenshots/menu.png" width="340" alt="The HPCBar menu: JUPITER unavailable with maintenance planned, an announcement for Arrhenius, maintenance for Leonardo, and LUMI operational">
+  <img src="docs/screenshots/menu-jobs.png" width="340" alt="The HPCBar menu with Slurm jobs and SSH certificate expiry on each cluster's card">
+</p>
+
+<p align="center">
+  <em>Left: status, maintenance and announcements. Right: with an SSH host, your jobs and certificate expiry.</em>
+</p>
+
 It is polite by design: public feeds are read at most every 10 minutes, nothing touches a cluster
 until you set an SSH host, and it never causes a sign-in prompt. No account, no telemetry, no
 dependencies.
