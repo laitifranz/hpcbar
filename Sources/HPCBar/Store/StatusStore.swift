@@ -85,7 +85,9 @@ final class StatusStore {
             }
         self.inspectCertificate = inspectCertificate
         self.fingerprintCertificate = fingerprintCertificate
-        let client = FeedClient()
+        let client = FeedClient(
+            version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        )
         self.fetch = fetch ?? { try await client.documents(for: $0) }
         preferences = storage.loadPreferences()
         loadConfig()

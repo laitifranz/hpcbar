@@ -4,9 +4,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Release builds pass the version, e.g. VERSION=0.3.0 BUILD=3 ./Scripts/bundle.sh
-VERSION="${VERSION:-0.2.0}"
-BUILD="${BUILD:-2}"
+# The version is the latest release tag (v0.3.0 gives 0.3.0) and the build number is the count
+# of commits, so neither is typed by hand. A checkout without tags builds 0.0.0. The release
+# workflow passes both: VERSION=0.3.0 BUILD=3 ./Scripts/bundle.sh
+if [ -z "${VERSION:-}" ]; then
+    TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+    VERSION="${TAG#v}"
+    VERSION="${VERSION:-0.0.0}"
+fi
+if [ -z "${BUILD:-}" ]; then
+    BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+fi
 
 swift build -c release
 APP=build/HPCBar.app
@@ -37,4 +45,4 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 codesign --force --sign - "$APP"
-echo "Built $APP"
+echo "Built $APP, version $VERSION ($BUILD)"

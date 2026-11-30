@@ -142,8 +142,18 @@ swift Scripts/make_icon.swift
 
 ## Releases
 
-Maintainers release by pushing a tag such as `v0.3.0`. The release workflow builds the app, zips it
-and attaches it to a GitHub release with its SHA-256.
+The version is the git tag and is written nowhere else. `Scripts/bundle.sh` reads the latest tag
+for the version and counts the commits for the build number, and the app sends that version to
+status pages in its `User-Agent`.
+
+Maintainers release from an up-to-date `main`:
+
+```bash
+./Scripts/release.sh 0.3.0
+```
+
+The script runs the lint and the tests, then creates and pushes the tag `v0.3.0`. The release
+workflow builds the app from the tag, zips it and attaches it to a GitHub release with its SHA-256.
 
 ## License
 

@@ -58,10 +58,18 @@ public struct FeedError: Error, LocalizedError, Equatable {
 public struct FeedClient: Sendable {
     private let session: URLSession
 
-    public init() {
+    /// What HPCBar calls itself to a status page: "HPCBar/0.3.0", or "HPCBar/dev" for a build
+    /// without a version.
+    public static func userAgent(version: String?) -> String {
+        let version = version?.trimmingCharacters(in: .whitespaces) ?? ""
+        return "HPCBar/\(version.isEmpty ? "dev" : version)"
+    }
+
+    /// `version` is the app's version, which only the app's bundle knows.
+    public init(version: String? = nil) {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 20
-        config.httpAdditionalHeaders = ["User-Agent": "HPCBar/0.1"]
+        config.httpAdditionalHeaders = ["User-Agent": Self.userAgent(version: version)]
         // The default URL cache honours ETag / Cache-Control, so unchanged feeds cost a 304.
         session = URLSession(configuration: config)
     }
