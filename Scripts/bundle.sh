@@ -25,6 +25,9 @@ cp "$BIN/HPCBar" "$APP/Contents/MacOS/HPCBar"
 # The command-line tool. Not in MacOS/, where "hpcbar" and "HPCBar" would be the same file.
 cp "$BIN/HPCBarCLI" "$APP/Contents/Helpers/hpcbar"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The translations: one folder per language. Their presence is what tells macOS which languages
+# the app speaks; en.lproj is there so that English is one of them.
+cp -R Resources/Localization/*.lproj "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -32,6 +35,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key><string>HPCBar</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleIdentifier</key><string>dev.hpcbar.HPCBar</string>
     <key>CFBundleExecutable</key><string>HPCBar</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>

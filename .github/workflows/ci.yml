@@ -24,6 +24,8 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+      - name: Check the translations
+        run: swift Scripts/check_strings.swift
       - name: Build the app bundle
         run: ./Scripts/bundle.sh
 

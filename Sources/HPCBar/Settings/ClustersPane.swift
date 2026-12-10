@@ -26,7 +26,9 @@ struct ClustersPane: View {
             .contextMenu(forSelectionType: String.self) { names in
                 if let name = names.first, let cluster = store.clusters.first(where: { $0.name == name }) {
                     Button("Edit…") { edit(name) }
-                    Button(cluster.isEnabled ? "Hide" : "Show") { setShown(!cluster.isEnabled, name) }
+                    Button(cluster.isEnabled ? String(localized: "Hide") : String(localized: "Show")) {
+                        setShown(!cluster.isEnabled, name)
+                    }
                     Divider()
                     Button("Remove", role: .destructive) { remove(name) }
                 }

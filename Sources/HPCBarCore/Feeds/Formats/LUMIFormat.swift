@@ -3,9 +3,9 @@ import Foundation
 /// The LUMI status page (https://status.lumi.csc.fi): health per component, maintenance and
 /// incidents, on three endpoints under one address.
 public struct LUMIFormat: FeedFormat {
-    public let summary = "Service health, incidents and maintenance"
-    public let matchTarget = "component names"
-    public let emptyText = "No component matches this cluster"
+    public let summary = String(localized: "Service health, incidents and maintenance")
+    public let matchTarget = String(localized: "component names")
+    public let emptyText = String(localized: "No component matches this cluster")
 
     public init() {}
 

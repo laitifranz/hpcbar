@@ -34,7 +34,7 @@ struct ClusterJobs: View {
                 .help("\(job.id) · \(job.partition) · \(job.state.capitalized)")
             }
             if jobs.jobs.count > listed {
-                Text("and \(jobs.jobs.count - listed) more")
+                Text(jobs.jobs.count - listed == 1 ? "and 1 more" : "and \(jobs.jobs.count - listed) more")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.leading, Metrics.jobIndent)

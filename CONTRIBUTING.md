@@ -65,6 +65,26 @@ connection:
 build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots
 ```
 
+To see it in another language, add the language to the command:
+
+```bash
+build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots-it -AppleLanguages "(it)"
+```
+
+### Translations
+
+HPCBar is translated into Italian, French, Spanish and German. The English text in the code is the
+key of each translation, and the translations are in `Resources/Localization`, one folder per
+language. When you add or reword text, change `en.lproj/Localizable.strings` and the other
+languages to match, then check that nothing was left behind:
+
+```bash
+swift Scripts/check_strings.swift
+```
+
+A correction to a translation, or a new language, is a welcome pull request: copy `en.lproj`,
+translate the right-hand side of each line and leave the left-hand side alone.
+
 If you change SwiftUI code with a coding agent, give it the
 [`swiftui-pro` skill](https://github.com/twostraws/SwiftUI-Agent-Skill/blob/main/swiftui-pro/SKILL.md)
 first, so that views stay consistent whoever writes them. [AGENTS.md](AGENTS.md) tells agents the

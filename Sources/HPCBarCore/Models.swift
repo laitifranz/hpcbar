@@ -8,10 +8,10 @@ public enum Health: Int, Codable, Sendable, Comparable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .ok: "Operational"
-        case .degraded: "Degraded"
-        case .major: "Major incident"
-        case .down: "Unavailable"
+        case .ok: String(localized: "Operational")
+        case .degraded: String(localized: "Degraded")
+        case .major: String(localized: "Major incident")
+        case .down: String(localized: "Unavailable")
         }
     }
 }
@@ -112,13 +112,13 @@ public enum MenuBarState: Sendable, Equatable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .unknown: "no health information"
+        case .unknown: String(localized: "no health information")
         case .ok: Health.ok.label
-        case .maintenance: "Maintenance in progress"
+        case .maintenance: String(localized: "Maintenance in progress")
         case .degraded: Health.degraded.label
         case .major: Health.major.label
         case .down: Health.down.label
-        case .paused: "updates paused"
+        case .paused: String(localized: "updates paused")
         }
     }
 }

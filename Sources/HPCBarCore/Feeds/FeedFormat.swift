@@ -40,7 +40,7 @@ extension FeedFormat {
 extension [Data] {
     /// The document at `index`, or a `FeedError` when the feed returned fewer than expected.
     public func document(_ index: Int = 0) throws -> Data {
-        guard indices.contains(index) else { throw FeedError(message: "The feed is incomplete") }
+        guard indices.contains(index) else { throw FeedError(message: String(localized: "The feed is incomplete")) }
         return self[index]
     }
 }
@@ -113,7 +113,7 @@ public struct FeedClient: Sendable {
     /// would not tell the user that nothing is wrong on their side and only the site can lift it.
     static func failure(in response: HTTPURLResponse) -> FeedError? {
         if response.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge" {
-            return FeedError(message: "Blocked by the site’s bot protection")
+            return FeedError(message: String(localized: "Blocked by the site’s bot protection"))
         }
         guard (200..<300).contains(response.statusCode) else {
             return FeedError(message: "HTTP \(response.statusCode)")

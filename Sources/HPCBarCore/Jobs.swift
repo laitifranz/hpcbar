@@ -62,7 +62,7 @@ public enum Slurm {
         guard let begin = lines.firstIndex(of: beginMarker),
             let end = lines[begin...].firstIndex(of: endMarker)
         else {
-            throw SSHError(message: "squeue did not complete")
+            throw SSHError(message: String(localized: "squeue did not complete"))
         }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -129,11 +129,11 @@ public enum SSHAccess: Sendable, Equatable {
         case .until(let expiry) where expiry > now && expiry.timeIntervalSince(now) >= minimumLifetime:
             return .allowed
         case .until(let expiry) where expiry > now:
-            return .blocked("Certificate expires soon. Log in to update jobs.")
+            return .blocked(String(localized: "Certificate expires soon. Log in to update jobs."))
         case .until:
-            return .blocked("Certificate expired. Log in to update jobs.")
+            return .blocked(String(localized: "Certificate expired. Log in to update jobs."))
         case nil:
-            return .blocked("Certificate not found. Log in to update jobs.")
+            return .blocked(String(localized: "Certificate not found. Log in to update jobs."))
         }
     }
 }
@@ -161,7 +161,7 @@ public enum SSH {
     ///   stopped 30 seconds after that at the latest.
     public static func run(host: String, command: String, connectTimeout: Int = 10) throws -> String {
         let timeout = connectTimeout + 30
-        guard isValidHost(host) else { throw SSHError(message: "“\(host)” is not a valid SSH host") }
+        guard isValidHost(host) else { throw SSHError(message: String(localized: "“\(host)” is not a valid SSH host")) }
         let arguments = [
             // BatchMode: fail instead of asking for a password, passphrase or host key confirmation.
             "-o", "BatchMode=yes", "-o", "ConnectTimeout=\(connectTimeout)",
@@ -169,18 +169,20 @@ public enum SSH {
             host, command,
         ]
         guard let outcome = LocalProcess.run("/usr/bin/ssh", arguments, timeout: TimeInterval(timeout)) else {
-            throw SSHError(message: "ssh could not be started")
+            throw SSHError(message: String(localized: "ssh could not be started"))
         }
         return try output(of: outcome, timeout: timeout)
     }
 
     /// What `ssh` printed, or why there is nothing to read.
     static func output(of outcome: LocalProcess.Outcome, timeout: Int) throws -> String {
-        guard !outcome.timedOut else { throw SSHError(message: "ssh did not finish within \(timeout) seconds") }
+        guard !outcome.timedOut else {
+            throw SSHError(message: String(localized: "ssh did not finish within \(timeout) seconds"))
+        }
         guard outcome.status == 0 else {
             let lastLine = String(decoding: outcome.errors, as: UTF8.self)
                 .split(whereSeparator: \.isNewline).last.map(String.init)
-            throw SSHError(message: lastLine ?? "ssh exited with status \(outcome.status)")
+            throw SSHError(message: lastLine ?? String(localized: "ssh exited with status \(outcome.status)"))
         }
         return String(decoding: outcome.output, as: UTF8.self)
     }

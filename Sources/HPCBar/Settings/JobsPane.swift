@@ -8,9 +8,17 @@ struct JobsPane: View {
     private var hostCount: Int { store.clusters.count { $0.sshHost != nil } }
 
     private var hostNote: String {
-        hostCount == 0
-            ? "No cluster has an SSH host yet. Add one in Clusters to see your jobs."
-            : "Used by \(hostCount) cluster\(hostCount == 1 ? "" : "s") with an SSH host. After a failed check the wait doubles, up to 1 hour."
+        switch hostCount {
+        case 0: String(localized: "No cluster has an SSH host yet. Add one in Clusters to see your jobs.")
+        case 1:
+            String(
+                localized: "Used by 1 cluster with an SSH host. After a failed check the wait doubles, up to 1 hour.")
+        default:
+            String(
+                localized:
+                    "Used by \(hostCount) clusters with an SSH host. After a failed check the wait doubles, up to 1 hour."
+            )
+        }
     }
 
     /// Below two hours a login helper may renew the certificate, and so sign in, when HPCBar connects.
@@ -18,8 +26,14 @@ struct JobsPane: View {
 
     private var marginNote: String {
         marginIsRisky
-            ? "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects."
-            : "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in."
+            ? String(
+                localized:
+                    "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects."
+            )
+            : String(
+                localized:
+                    "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in."
+            )
     }
 
     var body: some View {
@@ -69,7 +83,7 @@ struct JobsPane: View {
             Section("Menu") {
                 Picker("Jobs listed per cluster", selection: jobs.listedJobs) {
                     ForEach(JobPreferences.listedChoices, id: \.self) { count in
-                        Text("\(count)").tag(count)
+                        Text(count, format: .number).tag(count)
                     }
                 }
             }
@@ -83,7 +97,9 @@ struct JobsPane: View {
     }
 
     private func marginChoice(_ minutes: Int) -> String {
-        minutes == 0 ? "It has not expired" : "\(Phrases.duration(seconds: minutes * 60)) are left"
+        minutes == 0
+            ? String(localized: "It has not expired")
+            : String(localized: "\(Phrases.duration(seconds: minutes * 60)) are left")
     }
 
     private func restoreDefaults() {

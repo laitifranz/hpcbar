@@ -3,9 +3,9 @@ import Foundation
 /// NAISS flash news (https://user.naiss.se/basics/system_status/): announcements only,
 /// no per-service health.
 public struct NAISSFormat: FeedFormat {
-    public let summary = "Announcements from the last 14 days"
-    public let matchTarget = "announcement categories and titles"
-    public let emptyText = "No recent announcements"
+    public let summary = String(localized: "Announcements from the last 14 days")
+    public let matchTarget = String(localized: "announcement categories and titles")
+    public let emptyText = String(localized: "No recent announcements")
 
     /// Announcements older than this are not shown.
     public var maxAge: TimeInterval = 14 * 86400

@@ -26,7 +26,7 @@ struct ClusterBrowser: View {
                             Toggle(row.known.name, isOn: isShown(row.known, at: row.site))
                         }
                     } header: {
-                        Text("\(result.group.name) · \(result.group.country)")
+                        Text(verbatim: "\(result.group.name) · \(result.group.countryName)")
                     } footer: {
                         Text(result.summary)
                     }

@@ -5,9 +5,9 @@ import Foundation
 /// The feed also carries `upcomingDowntimes`, which was empty for every resource when the
 /// fixture was saved. It is not read until a real entry shows what one looks like.
 public struct OLCFFormat: FeedFormat {
-    public let summary = "System health"
-    public let matchTarget = "resource names"
-    public let emptyText = "No resource matches this cluster"
+    public let summary = String(localized: "System health")
+    public let matchTarget = String(localized: "resource names")
+    public let emptyText = String(localized: "No resource matches this cluster")
 
     public init() {}
 

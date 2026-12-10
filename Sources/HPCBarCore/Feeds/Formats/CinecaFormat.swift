@@ -4,9 +4,9 @@ import Foundation
 /// served by the WordPress plugin "The Events Calendar": scheduled maintenance only,
 /// no per-service health.
 public struct CinecaFormat: FeedFormat {
-    public let summary = "Scheduled maintenance"
-    public let matchTarget = "maintenance titles"
-    public let emptyText = "No maintenance scheduled"
+    public let summary = String(localized: "Scheduled maintenance")
+    public let matchTarget = String(localized: "maintenance titles")
+    public let emptyText = String(localized: "No maintenance scheduled")
 
     public init() {}
 

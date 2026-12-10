@@ -14,6 +14,7 @@ over SSH.
 | Format | `swift format --in-place --recursive Sources Tests Scripts Package.swift` |
 | Build the app bundle | `./Scripts/bundle.sh` |
 | Render the UI to PNG | `build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots` |
+| Check the translations | `swift Scripts/check_strings.swift` |
 
 Build, test and lint must pass before a change is done; CI runs the same three. After a UI change,
 build the bundle, render the snapshots and look at the PNG files.
@@ -30,6 +31,9 @@ build the bundle, render the snapshots and look at the PNG files.
   (`Phrases`, `ClusterDraft`, `Catalog.search`, `Welcome`, `MenuBarText`).
 - `Sources/HPCBarCLI`: the `hpcbar` command, a few lines. Its logic is `CommandLineTool` and
   `StatusReport` in the core, where it is tested.
+- `Resources/Localization`: one `<language>.lproj` folder per language, copied into the app by
+  `Scripts/bundle.sh`. `en.lproj/Localizable.strings` is the reference, with a note for the
+  translators above each string that needs one.
 - `Tests/HPCBarCoreTests`, `Tests/HPCBarTests`: Swift Testing suites. `Fixtures/` holds real feed
   responses.
 
@@ -44,8 +48,16 @@ build the bundle, render the snapshots and look at the PNG files.
 - The only command run over SSH is `squeue --me`, with `BatchMode`, only on a user action.
   Certificates and `~/.ssh/config` are read on the Mac; reading them connects to nothing.
 - No new dependencies, no telemetry.
-- Adding a site or a format touches only `Sources/HPCBarCore/Feeds` and the tests. Views and
-  `StatusStore` never mention a particular site.
+- Adding a site or a format touches only `Sources/HPCBarCore/Feeds`, the tests and the
+  translations of its texts. Views and `StatusStore` never mention a particular site.
+- Text the user reads is written in English in the code, and that English is the key of its
+  translations. A literal handed to a SwiftUI view is looked up by SwiftUI; any other text is
+  wrapped in `String(localized:)`, also in the core. A string added or reworded goes into
+  `Resources/Localization/en.lproj/Localizable.strings` and every other language, and
+  `swift Scripts/check_strings.swift` must pass. Write whole sentences, not pieces joined in
+  code, and where a count changes the wording write one string for 1 and one for more: tests and
+  `swift run` have no translations to take a plural from. Text that comes from a feed, from
+  Slurm or from ssh is shown as it is, and the `hpcbar` command speaks English only.
 - Every format maps to the same model (`ClusterStatus`) by the same rules: use `Health(keyword:)`
   for status words, and never read an unknown status as operational.
 - The `hpcbar` command only reads saved files; it never requests, never writes and has no

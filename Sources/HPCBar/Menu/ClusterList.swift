@@ -7,7 +7,8 @@ struct ClusterList: View {
 
     private var emptyText: String {
         store.clusters.isEmpty
-            ? "No clusters yet. Add one in Settings." : "All clusters are hidden. Show one in Settings."
+            ? String(localized: "No clusters yet. Add one in Settings.")
+            : String(localized: "All clusters are hidden. Show one in Settings.")
     }
 
     var body: some View {

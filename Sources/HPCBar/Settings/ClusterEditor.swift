@@ -26,8 +26,8 @@ struct ClusterEditor: View {
     }
 
     private var siteNote: String {
-        store.catalog.site(draft.site).map { "Provides: \($0.format.summary)." }
-            ?? "No status page; only your jobs and certificate. Give it an SSH host below."
+        store.catalog.site(draft.site).map { String(localized: "Provides: \($0.format.summary).") }
+            ?? String(localized: "No status page; only your jobs and certificate. Give it an SSH host below.")
     }
 
     var body: some View {
@@ -53,7 +53,8 @@ struct ClusterEditor: View {
                 if let site = store.catalog.site(draft.site) {
                     Section {
                         TextField(
-                            "Match", text: $draft.match, prompt: Text(draft.name.isEmpty ? "Same as name" : draft.name))
+                            "Match", text: $draft.match,
+                            prompt: draft.name.isEmpty ? Text("Same as name") : Text(verbatim: draft.name))
                     } footer: {
                         Text("Comma-separated, case-insensitive. \(site.matchHint)")
                             .sectionFooter()
@@ -118,7 +119,7 @@ struct ClusterEditor: View {
                 Spacer()
                 Button("Cancel", role: .cancel, action: cancel)
                     .keyboardShortcut(.cancelAction)
-                Button(original == nil ? "Add" : "Save", action: save)
+                Button(original == nil ? String(localized: "Add") : String(localized: "Save"), action: save)
                     .keyboardShortcut(.defaultAction)
                     .disabled(problem != nil)
             }
@@ -146,7 +147,7 @@ struct ClusterEditor: View {
         panel.directoryURL = URL.homeDirectory.appending(path: ".ssh")
         panel.showsHiddenFiles = true
         panel.allowsMultipleSelection = false
-        panel.message = "Choose an SSH certificate (a file ending in -cert.pub)"
+        panel.message = String(localized: "Choose an SSH certificate (a file ending in -cert.pub)")
         if panel.runModal() == .OK, let url = panel.url {
             draft.setCertificate(file: url)
         }

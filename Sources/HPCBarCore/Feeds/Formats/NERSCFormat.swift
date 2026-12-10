@@ -3,9 +3,9 @@ import Foundation
 /// The NERSC status API (https://api.nersc.gov/api/v1.2): health per system and planned
 /// outages, on two endpoints.
 public struct NERSCFormat: FeedFormat {
-    public let summary = "System health and planned outages"
-    public let matchTarget = "system names"
-    public let emptyText = "No system matches this cluster"
+    public let summary = String(localized: "System health and planned outages")
+    public let matchTarget = String(localized: "system names")
+    public let emptyText = String(localized: "No system matches this cluster")
 
     /// NERSC gives times without a zone; they are local to Berkeley.
     static let timeZone = TimeZone(identifier: "America/Los_Angeles") ?? .gmt

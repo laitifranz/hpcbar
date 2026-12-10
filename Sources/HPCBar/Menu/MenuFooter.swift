@@ -19,7 +19,7 @@ struct MenuFooter: View {
 
     private var refreshHelp: String {
         let wait = Phrases.duration(seconds: store.preferences.manualRefreshSeconds)
-        return "Each feed and each login node is contacted at most once every \(wait)"
+        return String(localized: "Each feed and each login node is contacted at most once every \(wait)")
     }
 
     var body: some View {

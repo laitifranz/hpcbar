@@ -4,7 +4,7 @@ import Foundation
 public enum Phrases {
     /// "in 9 days", "8 minutes ago".
     public static func relative(_ date: Date, to now: Date) -> String {
-        if abs(date.timeIntervalSince(now)) < 60 { return "just now" }
+        if abs(date.timeIntervalSince(now)) < 60 { return String(localized: "just now") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: now)
@@ -17,8 +17,8 @@ public enum Phrases {
 
     /// The banner shown while updates are paused. `.distantFuture` means "until resumed".
     public static func paused(until: Date?) -> String {
-        guard let until, until != .distantFuture else { return "Updates paused" }
-        return "Updates paused until \(until.formatted(date: .omitted, time: .shortened))"
+        guard let until, until != .distantFuture else { return String(localized: "Updates paused") }
+        return String(localized: "Updates paused until \(until.formatted(date: .omitted, time: .shortened))")
     }
 
     /// Shown when refresh was pressed too soon after the last one to contact anything.
@@ -26,7 +26,7 @@ public enum Phrases {
         let seconds = max(1, Int(next.timeIntervalSince(now).rounded(.up)))
         // Whole minutes above one, so it never reads "1 minute, 12 seconds".
         let rounded = seconds > 60 ? Int((Double(seconds) / 60).rounded(.up)) * 60 : seconds
-        return "Just checked. Refresh again in \(duration(seconds: rounded))."
+        return String(localized: "Just checked. Refresh again in \(duration(seconds: rounded)).")
     }
 
     /// The line at the bottom of the menu: when a feed was last read, and how many clusters
@@ -37,11 +37,13 @@ public enum Phrases {
     ///   - notCurrent: how many clusters show a status older than that, or none at all.
     ///   - total: how many clusters have a status feed.
     public static func updated(newest: Date?, notCurrent: Int, of total: Int, now: Date) -> String {
-        guard let newest else { return "Not updated yet" }
-        let updated = "Updated \(relative(newest, to: now))"
+        guard let newest else { return String(localized: "Not updated yet") }
+        let updated = String(localized: "Updated \(relative(newest, to: now))")
         // With every cluster behind, the time alone already says so.
         guard notCurrent > 0, notCurrent < total else { return updated }
-        return "\(updated) · \(notCurrent) not current"
+        let behind =
+            notCurrent == 1 ? String(localized: "1 not current") : String(localized: "\(notCurrent) not current")
+        return "\(updated) · \(behind)"
     }
 
     /// A cluster's health in words. An outdated one says how old it is, so that it is not
@@ -52,7 +54,7 @@ public enum Phrases {
 
     /// In place of the jobs of a cluster that has none read yet.
     public static func jobsPlaceholder(loading: Bool) -> String {
-        loading ? "Checking jobs…" : "Jobs not loaded yet"
+        loading ? String(localized: "Checking jobs…") : String(localized: "Jobs not loaded yet")
     }
 
     /// The line under a cluster's name in the settings: where its status comes from.
@@ -61,34 +63,36 @@ public enum Phrases {
             return ([site.name] + (cluster.match.isEmpty ? [] : [cluster.match.joined(separator: ", ")]))
                 .joined(separator: " · ")
         }
-        if let unknown = cluster.site { return "Unknown site “\(unknown)”" }
-        return "Jobs only · \(cluster.sshHost ?? "no SSH host")"
+        if let unknown = cluster.site { return String(localized: "Unknown site “\(unknown)”") }
+        return "\(String(localized: "Jobs only")) · \(cluster.sshHost ?? String(localized: "no SSH host"))"
     }
 
     public static func jobsSummary(_ jobs: JobSnapshot, now: Date) -> String {
-        let counts = jobs.jobs.isEmpty ? "No jobs" : "\(jobs.running) running, \(jobs.pending) pending"
+        let counts =
+            jobs.jobs.isEmpty
+            ? String(localized: "No jobs") : String(localized: "\(jobs.running) running, \(jobs.pending) pending")
         return "\(counts) · \(relative(jobs.fetchedAt, to: now))"
     }
 
     /// What one job is waiting for or how long it has left.
     public static func detail(of job: Job, now: Date) -> String {
         if job.isRunning {
-            guard let end = job.end else { return "Running" }
-            return end > now ? "ends \(relative(end, to: now))" : "ending"
+            guard let end = job.end else { return String(localized: "Running") }
+            return end > now ? String(localized: "ends \(relative(end, to: now))") : String(localized: "ending")
         }
         if job.isPending {
-            if let start = job.start, start > now { return "starts \(relative(start, to: now))" }
-            return job.reason.map { "Pending (\($0))" } ?? "Pending"
+            if let start = job.start, start > now { return String(localized: "starts \(relative(start, to: now))") }
+            return job.reason.map { String(localized: "Pending (\($0))") } ?? String(localized: "Pending")
         }
         return job.state.capitalized
     }
 
     public static func maintenance(_ maintenance: Maintenance, now: Date) -> String {
         if maintenance.start <= now {
-            guard let end = maintenance.end else { return "Maintenance in progress" }
-            return "Maintenance in progress until \(end.formatted(date: .omitted, time: .shortened))"
+            guard let end = maintenance.end else { return String(localized: "Maintenance in progress") }
+            return String(localized: "Maintenance in progress until \(end.formatted(date: .omitted, time: .shortened))")
         }
         let day = maintenance.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
-        return "Maintenance \(day) · \(relative(maintenance.start, to: now))"
+        return "\(String(localized: "Maintenance \(day)")) · \(relative(maintenance.start, to: now))"
     }
 }

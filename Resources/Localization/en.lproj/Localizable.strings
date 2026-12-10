@@ -1,0 +1,558 @@
+/* HPCBar, English. The reference for every other language: the keys are the English text.
+   Check with Scripts/check_strings.swift after changing a string in the code. */
+
+
+/* ---- ACCESSFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Current outages" = "Current outages";
+/* Completes "Matched against …". Lowercase. */
+"resource IDs" = "resource IDs";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No outage reported" = "No outage reported";
+
+/* ---- AboutPane ---- */
+
+"Development build" = "Development build";
+/* First %@ is the version, e.g. 0.3.0; the second is the build number. */
+"Version %@ (%@)" = "Version %@ (%@)";
+"Version %@" = "Version %@";
+"The status of your HPC clusters, in the menu bar." = "The status of your HPC clusters, in the menu bar.";
+/* Keep the link in square brackets and parentheses exactly as it is. */
+"Made with ❤️ by [@laitifranz](https://francescolaiti.com)" = "Made with ❤️ by [@laitifranz](https://francescolaiti.com)";
+"HPCBar reads the public status pages of the sites below, and only of those whose clusters are in your list. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else." = "HPCBar reads the public status pages of the sites below, and only of those whose clusters are in your list. It connects to a cluster only if you give it an SSH host, and then only to list your own jobs. Nothing about you or your Mac is sent anywhere else.";
+"Show Data Folder in Finder" = "Show Data Folder in Finder";
+"Privacy" = "Privacy";
+"Supported sites" = "Supported sites";
+
+/* ---- AllianceFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Incidents from the last 14 days" = "Incidents from the last 14 days";
+/* Completes "Matched against …". Lowercase. */
+"incident titles" = "incident titles";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No recent incidents" = "No recent incidents";
+
+/* ---- Catalog ---- */
+
+/* Note under the Match field. %@ is what the patterns are compared with, e.g. "incident titles". */
+"Matched against %@. Empty shows everything." = "Matched against %@. Empty shows everything.";
+/* Note under the Match field. The first %@ is what the patterns are compared with, e.g. "service names"; the second is examples such as JUWELS, JURECA. */
+"Matched against %@, e.g. %@." = "Matched against %@, e.g. %@.";
+
+/* ---- CertificateRow ---- */
+
+"Certificate does not expire" = "Certificate does not expire";
+/* %@ is a relative time in the future, e.g. "in 3 hours". */
+"Certificate expires %@" = "Certificate expires %@";
+"Certificate expired" = "Certificate expired";
+"Certificate not found" = "Certificate not found";
+
+/* ---- CinecaFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Scheduled maintenance" = "Scheduled maintenance";
+/* Completes "Matched against …". Lowercase. */
+"maintenance titles" = "maintenance titles";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No maintenance scheduled" = "No maintenance scheduled";
+
+/* ---- ClusterBrowser ---- */
+
+"Search" = "Search";
+"Search clusters, sites or countries" = "Search clusters, sites or countries";
+/* Title shown when a search finds nothing. */
+"No Match" = "No Match";
+"A cluster that is not listed can still be added as a custom cluster." = "A cluster that is not listed can still be added as a custom cluster.";
+"Custom Cluster…" = "Custom Cluster…";
+"Add a cluster that is not listed, or one with only jobs and no status page" = "Add a cluster that is not listed, or one with only jobs and no status page";
+"Done" = "Done";
+
+/* ---- ClusterCard ---- */
+
+"Open status page" = "Open status page";
+"Waiting for first update…" = "Waiting for first update…";
+/* %@ is an error message, e.g. "HTTP 503" or a system message. */
+"Feed unavailable: %@" = "Feed unavailable: %@";
+
+/* ---- ClusterEditor ---- */
+
+/* Note under the Site picker. %@ is what the site's status page offers, e.g. "Service health and next maintenance". */
+"Provides: %@." = "Provides: %@.";
+"No status page; only your jobs and certificate. Give it an SSH host below." = "No status page; only your jobs and certificate. Give it an SSH host below.";
+"Name" = "Name";
+"Site" = "Site";
+/* Choice in the Site picker: the cluster has no status page. */
+"None (jobs only)" = "None (jobs only)";
+/* Noun. Label of the field for the words that pick this cluster's entries out of the site's status feed. */
+"Match" = "Match";
+/* Placeholder of the Match field: when empty, the cluster's name is used. */
+"Same as name" = "Same as name";
+/* Note under the Match field. %@ is a full sentence: "Matched against service names, e.g. JUWELS." */
+"Comma-separated, case-insensitive. %@" = "Comma-separated, case-insensitive. %@";
+"Show in menu" = "Show in menu";
+"Status page" = "Status page";
+"SSH certificate" = "SSH certificate";
+"Optional" = "Optional";
+/* Button that opens a file dialog, or a menu of SSH hosts. */
+"Choose…" = "Choose…";
+/* "-cert.pub" and "agent:" are typed literally; do not translate them. */
+"A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere." = "A -cert.pub file, or agent: followed by text that identifies a certificate in the SSH agent (agent: alone means any). Its expiry is read on this Mac; nothing is sent anywhere.";
+"SSH host" = "SSH host";
+/* Placeholder of the SSH host field. */
+"Optional alias from ~/.ssh/config" = "Optional alias from ~/.ssh/config";
+"Optional alias" = "Optional alias";
+"Hosts from ~/.ssh/config" = "Hosts from ~/.ssh/config";
+"Jobs" = "Jobs";
+/* squeue is a Slurm command. Jobs is the name of a pane of the settings window; translate it as you translate "Jobs". */
+"With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs." = "With a host, HPCBar runs squeue for your user there, only when you open the menu or press refresh. How often, and how fresh the certificate must be, is set in Settings → Jobs.";
+"Cancel" = "Cancel";
+"Add" = "Add";
+"Save" = "Save";
+"Choose an SSH certificate (a file ending in -cert.pub)" = "Choose an SSH certificate (a file ending in -cert.pub)";
+
+/* ---- ClusterJobs ---- */
+
+"Checking jobs" = "Checking jobs";
+/* Under a list of jobs: one more job is not listed. */
+"and 1 more" = "and 1 more";
+/* Under a list of jobs: %lld (2 or more) further jobs are not listed. */
+"and %lld more" = "and %lld more";
+
+/* ---- ClusterList ---- */
+
+"No clusters yet. Add one in Settings." = "No clusters yet. Add one in Settings.";
+"All clusters are hidden. Show one in Settings." = "All clusters are hidden. Show one in Settings.";
+
+/* ---- ClusterRow ---- */
+
+/* VoiceOver label of a switch. %@ is a cluster's name. */
+"Show %@ in menu" = "Show %@ in menu";
+"Shown in the menu" = "Shown in the menu";
+"Hidden: not shown, checked or notified about" = "Hidden: not shown, checked or notified about";
+
+/* ---- ClustersPane ---- */
+
+"Edit…" = "Edit…";
+/* Menu command: stop showing this cluster in the menu. */
+"Hide" = "Hide";
+/* Verb. Label of a picker ("Show: One icon for all clusters") and the menu command that is the opposite of Hide. */
+"Show" = "Show";
+"Remove" = "Remove";
+/* Title shown when the list of clusters is empty. */
+"No Clusters" = "No Clusters";
+"Choose the clusters you use with the + button." = "Choose the clusters you use with the + button.";
+"Add Cluster" = "Add Cluster";
+"Remove Cluster" = "Remove Cluster";
+/* VoiceOver label and tooltip of a button (…) that opens a menu of further commands. */
+"More" = "More";
+"Show clusters.json in Finder" = "Show clusters.json in Finder";
+"Reload from Disk" = "Reload from Disk";
+
+/* ---- FeedFormat ---- */
+
+"The feed is incomplete" = "The feed is incomplete";
+"Blocked by the site’s bot protection" = "Blocked by the site’s bot protection";
+
+/* ---- GeneralPane ---- */
+
+/* Label of a picker whose choices are durations: "10 minutes", "1 hour". */
+"Check status every" = "Check status every";
+/* Label of a picker whose choices are durations: "30 seconds", "2 minutes". */
+"Refresh button, at most every" = "Refresh button, at most every";
+"Applies to status feeds and to login nodes" = "Applies to status feeds and to login nodes";
+"Pause updates" = "Pause updates";
+"No status feed or login node is contacted while paused" = "No status feed or login node is contacted while paused";
+"Updates" = "Updates";
+"Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours." = "Each status feed is requested once per interval, however many clusters use it. After an error HPCBar waits longer before trying again, up to 2 hours.";
+"Menu" = "Menu";
+"List each part of a cluster" = "List each part of a cluster";
+"For example JUPITER Booster and JUPITER Cluster on separate rows. When off, a cluster shows only its worst status." = "For example JUPITER Booster and JUPITER Cluster on separate rows. When off, a cluster shows only its worst status.";
+
+/* ---- HealthDot ---- */
+
+/* VoiceOver label of the grey dot of a cluster whose health is not known. */
+"No health information" = "No health information";
+/* VoiceOver label of a health dot. %@ is a health, e.g. Operational. */
+"%@, out of date" = "%@, out of date";
+
+/* ---- InstatusFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Overall health, incidents and scheduled maintenance" = "Overall health, incidents and scheduled maintenance";
+/* Completes "Matched against …". Lowercase. */
+"the page name, and incident and maintenance titles" = "the page name, and incident and maintenance titles";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"Nothing on the page matches this cluster" = "Nothing on the page matches this cluster";
+
+/* ---- JSCFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Service health and next maintenance" = "Service health and next maintenance";
+/* Completes "Matched against …". Lowercase. */
+"service names" = "service names";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No service matches this cluster" = "No service matches this cluster";
+
+/* ---- Jobs ---- */
+
+/* squeue is a Slurm command; do not translate it. */
+"squeue did not complete" = "squeue did not complete";
+"Certificate expires soon. Log in to update jobs." = "Certificate expires soon. Log in to update jobs.";
+"Certificate expired. Log in to update jobs." = "Certificate expired. Log in to update jobs.";
+"Certificate not found. Log in to update jobs." = "Certificate not found. Log in to update jobs.";
+/* %@ is what the user typed. */
+"“%@” is not a valid SSH host" = "“%@” is not a valid SSH host";
+/* ssh is the command; do not translate it. */
+"ssh could not be started" = "ssh could not be started";
+/* ssh is the command; do not translate it. %lld is 20 or more. */
+"ssh did not finish within %lld seconds" = "ssh did not finish within %lld seconds";
+/* ssh is the command; do not translate it. %d is a number. */
+"ssh exited with status %d" = "ssh exited with status %d";
+
+/* ---- JobsPane ---- */
+
+/* Clusters is the name of a pane of the settings window. */
+"No cluster has an SSH host yet. Add one in Clusters to see your jobs." = "No cluster has an SSH host yet. Add one in Clusters to see your jobs.";
+/* Note under the settings for checking jobs. */
+"Used by 1 cluster with an SSH host. After a failed check the wait doubles, up to 1 hour." = "Used by 1 cluster with an SSH host. After a failed check the wait doubles, up to 1 hour.";
+/* Note under the settings for checking jobs. %lld is 2 or more. */
+"Used by %lld clusters with an SSH host. After a failed check the wait doubles, up to 1 hour." = "Used by %lld clusters with an SSH host. After a failed check the wait doubles, up to 1 hour.";
+"Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects." = "Below 2 hours, a login helper that renews certificates on ssh may sign in (password and one-time code) when HPCBar connects.";
+"Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in." = "Login helpers usually renew a certificate once it has under 2 hours left. Staying above that means HPCBar never causes a sign-in.";
+/* Label of a picker whose choices are durations: "5 minutes". */
+"When the menu opens, check at most every" = "When the menu opens, check at most every";
+"Per cluster. Jobs are never checked in the background." = "Per cluster. Jobs are never checked in the background.";
+/* Label of a picker whose choices are durations: "10 seconds". */
+"Give up connecting after" = "Give up connecting after";
+/* Section title. The machines of a cluster that users connect to with SSH. */
+"Login nodes" = "Login nodes";
+/* Label of a picker. Its choices complete the sentence: "It has not expired" or "2 hours are left". Under it: "Of the cluster's SSH certificate". */
+"Connect only while" = "Connect only while";
+/* Caption under "Connect only while": says whose expiry the choices refer to. */
+"Of the cluster's SSH certificate" = "Of the cluster's SSH certificate";
+"Certificate" = "Certificate";
+/* Label of a picker whose choices are numbers. */
+"Jobs listed per cluster" = "Jobs listed per cluster";
+"Restore Defaults" = "Restore Defaults";
+/* Choice completing "Connect only while …". "It" is the SSH certificate. */
+"It has not expired" = "It has not expired";
+/* Choice completing "Connect only while …". %@ is a duration: "30 minutes", "1 hour", "2 hours". Must read correctly with "1 hour" too. */
+"%@ are left" = "%@ are left";
+
+/* ---- LUMIFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Service health, incidents and maintenance" = "Service health, incidents and maintenance";
+/* Completes "Matched against …". Lowercase. */
+"component names" = "component names";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No component matches this cluster" = "No component matches this cluster";
+
+/* ---- LaunchAtLoginToggle ---- */
+
+/* Use the wording macOS uses in your language for opening an app at login. */
+"Launch at login" = "Launch at login";
+"Available when HPCBar runs as an app bundle." = "Available when HPCBar runs as an app bundle.";
+
+/* ---- MenuBar ---- */
+
+/* Default of the custom menu bar text. Keep {running} and {pending} exactly as they are: they are replaced by numbers. Keep it short. */
+"{running} running · {pending} queued" = "{running} running · {pending} queued";
+/* What the token {status} stands for. Fits the sentence "Use {status} for overall status, {problems} for …". Lowercase. */
+"overall status" = "overall status";
+/* What the token {problems} stands for. Lowercase. */
+"clusters with a problem" = "clusters with a problem";
+/* What the token {clusters} stands for: how many. Lowercase. */
+"clusters shown" = "clusters shown";
+/* What the token {worst} stands for: its name. Lowercase. */
+"cluster in the worst state" = "cluster in the worst state";
+/* What the token {running} stands for: how many. Lowercase. */
+"running jobs" = "running jobs";
+/* What the token {pending} stands for: how many. Lowercase. */
+"queued jobs" = "queued jobs";
+/* What the token {cert} stands for. Lowercase. */
+"time until a certificate expires" = "time until a certificate expires";
+/* Shown in the menu bar in place of the time a certificate has left. One short lowercase word. */
+"expired" = "expired";
+/* Time left, in the menu bar: days and hours, e.g. 2d 3h. As short as possible. */
+"%lldd %lldh" = "%lldd %lldh";
+/* Time left, in the menu bar: hours and minutes, e.g. 1h 40m. As short as possible. */
+"%lldh %lldm" = "%lldh %lldm";
+/* Time left, in the menu bar: minutes, e.g. 25m. As short as possible. */
+"%lldm" = "%lldm";
+
+/* ---- MenuBarPane ---- */
+
+"Preview" = "Preview";
+/* Section title: the icon in the menu bar. */
+"Icon" = "Icon";
+"One icon for all clusters" = "One icon for all clusters";
+"One icon that changes shape" = "One icon that changes shape";
+"One dot per cluster" = "One dot per cluster";
+"Show status with color" = "Show status with color";
+/* Note under "Show status with color". %@ is a full sentence beginning "When off, …". */
+"Green operational, blue maintenance, yellow degraded, orange major incident, red unavailable. %@" = "Green operational, blue maintenance, yellow degraded, orange major incident, red unavailable. %@";
+/* Label of a picker: what text to show next to the menu bar icon. */
+"Beside the icon" = "Beside the icon";
+/* Choice of what to show beside the icon: no text. */
+"Nothing" = "Nothing";
+"Clusters with a problem" = "Clusters with a problem";
+"Certificate time left" = "Certificate time left";
+"Job counts" = "Job counts";
+/* Choice of what to show beside the icon: text the user defines. */
+"Custom" = "Custom";
+/* Label of the field for the custom menu bar text, with tokens such as {running}. */
+"Template" = "Template";
+/* Section title: the text shown beside the menu bar icon. */
+"Text" = "Text";
+"When off, the icon stays plain and does not show status." = "When off, the icon stays plain and does not show status.";
+"When off, only the shape shows status: a cross for unavailable, a triangle for an incident, a wrench for maintenance." = "When off, only the shape shows status: a cross for unavailable, a triangle for an incident, a wrench for maintenance.";
+"When off, filled dots mark the clusters with a problem." = "When off, filled dots mark the clusters with a problem.";
+/* One item of the list of tokens. The first %@ is a token name that stays in English, the second is what it stands for, e.g. "{status} for overall status". Keep the braces. */
+"{%@} for %@" = "{%@} for %@";
+"Only the icon is shown." = "Only the icon is shown.";
+"The number of clusters that are degraded or worse. Nothing is shown while all are fine." = "The number of clusters that are degraded or worse. Nothing is shown while all are fine.";
+"Time until the first SSH certificate expires. Nothing is shown without a certificate." = "Time until the first SSH certificate expires. Nothing is shown without a certificate.";
+/* R and PD are Slurm's codes and appear in the menu bar as "3R 1PD"; keep them. */
+"Running (R) and queued (PD) jobs across all clusters, from the last time the menu was opened. Jobs are never checked in the background, so the counts are dimmed once they are out of date." = "Running (R) and queued (PD) jobs across all clusters, from the last time the menu was opened. Jobs are never checked in the background, so the counts are dimmed once they are out of date.";
+/* Note under the custom menu bar text. %@ is the list "{status} for overall status, {problems} for clusters with a problem, …"; %lld is 40. */
+"Use %@. Cut off after %lld characters." = "Use %@. Cut off after %lld characters.";
+
+/* ---- MenuFooter ---- */
+
+/* Tooltip of the Refresh button. %@ is a duration, e.g. "30 seconds". No full stop. */
+"Each feed and each login node is contacted at most once every %@" = "Each feed and each login node is contacted at most once every %@";
+"Refresh" = "Refresh";
+"Refreshing" = "Refreshing";
+"Resume Updates" = "Resume Updates";
+"Pause Updates" = "Pause Updates";
+/* Item of the submenu Pause Updates. Title case in English; use your language's convention for menu items. */
+"For 1 Hour" = "For 1 Hour";
+/* Item of the submenu Pause Updates. */
+"For 8 Hours" = "For 8 Hours";
+/* Item of the submenu Pause Updates. */
+"Until I Resume" = "Until I Resume";
+/* Menu command. Use the word macOS uses for an app's Settings in your language. */
+"Settings…" = "Settings…";
+"Quit HPCBar" = "Quit HPCBar";
+
+/* ---- Models ---- */
+
+/* Health of a cluster or service: everything works. */
+"Operational" = "Operational";
+/* Health of a cluster or service: it works with problems. */
+"Degraded" = "Degraded";
+/* Health of a cluster or service: a large part does not work. */
+"Major incident" = "Major incident";
+/* Health of a cluster or service: it is down. */
+"Unavailable" = "Unavailable";
+/* Overall state read aloud after "HPCBar: " and usable in the custom menu bar text. Lowercase. */
+"no health information" = "no health information";
+"Maintenance in progress" = "Maintenance in progress";
+/* Overall state read aloud after "HPCBar: " and usable in the custom menu bar text. Lowercase. */
+"updates paused" = "updates paused";
+
+/* ---- NAISSFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Announcements from the last 14 days" = "Announcements from the last 14 days";
+/* Completes "Matched against …". Lowercase. */
+"announcement categories and titles" = "announcement categories and titles";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No recent announcements" = "No recent announcements";
+
+/* ---- NERSCFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"System health and planned outages" = "System health and planned outages";
+/* Completes "Matched against …". Lowercase. */
+"system names" = "system names";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No system matches this cluster" = "No system matches this cluster";
+
+/* ---- NotificationPermissionNote ---- */
+
+"Notifications for HPCBar are turned off in System Settings." = "Notifications for HPCBar are turned off in System Settings.";
+"Open System Settings" = "Open System Settings";
+"Notifications are available when HPCBar runs as an app bundle." = "Notifications are available when HPCBar runs as an app bundle.";
+
+/* ---- NotificationsPane ---- */
+
+"Allow notifications" = "Allow notifications";
+"Notify me about" = "Notify me about";
+"Never" = "Never";
+"15 minutes before" = "15 minutes before";
+"30 minutes before" = "30 minutes before";
+"1 hour before" = "1 hour before";
+"2 hours before" = "2 hours before";
+/* Kind of notification, as a title. */
+"SSH certificate expiring" = "SSH certificate expiring";
+"Warn before a certificate expires" = "Warn before a certificate expires";
+"Clusters" = "Clusters";
+"Send Test Notification" = "Send Test Notification";
+
+/* ---- Notifier ---- */
+
+"HPCBar test notification" = "HPCBar test notification";
+"Notifications are working." = "Notifications are working.";
+
+/* ---- OLCFFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"System health" = "System health";
+/* Completes "Matched against …". Lowercase. */
+"resource names" = "resource names";
+/* Shown on a cluster's card when its status feed has nothing to report for it. */
+"No resource matches this cluster" = "No resource matches this cluster";
+
+/* ---- OneUptimeFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Incidents, announcements and maintenance" = "Incidents, announcements and maintenance";
+/* Completes "Matched against …". Lowercase. */
+"item titles" = "item titles";
+
+/* ---- PausedBanner ---- */
+
+"Resume" = "Resume";
+
+/* ---- Phrases ---- */
+
+/* Stands in for a relative time such as "8 minutes ago" when under a minute. Lowercase: it ends sentences like "Updated just now". */
+"just now" = "just now";
+"Updates paused" = "Updates paused";
+/* Banner in the menu. %@ is a time of day, e.g. 17:30. */
+"Updates paused until %@" = "Updates paused until %@";
+/* Shown when Refresh is pressed too soon. %@ is a duration, e.g. "30 seconds". */
+"Just checked. Refresh again in %@." = "Just checked. Refresh again in %@.";
+"Not updated yet" = "Not updated yet";
+/* Menu footer. %@ is a relative time, e.g. "8 minutes ago" or "just now". */
+"Updated %@" = "Updated %@";
+/* Menu footer, after the update time: one cluster shows a status older than the others. */
+"1 not current" = "1 not current";
+/* Menu footer, after the update time: %lld (2 or more) clusters show a status older than the others. */
+"%lld not current" = "%lld not current";
+"Checking jobs…" = "Checking jobs…";
+"Jobs not loaded yet" = "Jobs not loaded yet";
+/* %@ is a site identifier typed by the user in a configuration file. */
+"Unknown site “%@”" = "Unknown site “%@”";
+/* Subtitle of a cluster with no status page; followed by " · " and its SSH host. */
+"Jobs only" = "Jobs only";
+/* Follows "Jobs only · " when the cluster has no SSH host. Lowercase. */
+"no SSH host" = "no SSH host";
+"No jobs" = "No jobs";
+/* Counts of the user's Slurm jobs: running, then waiting in the queue. Use wording that reads correctly for any number, including 0 and 1. */
+"%lld running, %lld pending" = "%lld running, %lld pending";
+/* State of a Slurm job. */
+"Running" = "Running";
+/* About a running job. %@ is a relative time in the future, e.g. "in 2 hours". Lowercase. */
+"ends %@" = "ends %@";
+/* About a running job whose time limit has just passed. Lowercase. */
+"ending" = "ending";
+/* About a queued job. %@ is a relative time in the future, e.g. "in 2 hours". Lowercase. */
+"starts %@" = "starts %@";
+/* State of a queued Slurm job. %@ is Slurm's reason in English, e.g. Priority or Resources; it is not translated. */
+"Pending (%@)" = "Pending (%@)";
+/* State of a Slurm job waiting in the queue. */
+"Pending" = "Pending";
+/* %@ is a time of day, e.g. 17:30. */
+"Maintenance in progress until %@" = "Maintenance in progress until %@";
+/* A maintenance that has not started. %@ is its start, e.g. "Tue 14 Jan, 08:00". Followed by " · in 9 days". */
+"Maintenance %@" = "Maintenance %@";
+
+/* ---- Preferences ---- */
+
+/* Kind of notification, as a title. */
+"Incidents" = "Incidents";
+/* Kind of notification, as a title: a cluster works again. */
+"Recovery" = "Recovery";
+/* Kind of notification, as a title. */
+"New maintenance" = "New maintenance";
+/* Kind of notification, as a title. */
+"Announcements" = "Announcements";
+"A watched service becomes degraded or unavailable" = "A watched service becomes degraded or unavailable";
+"A cluster is operational again" = "A cluster is operational again";
+"A maintenance window is announced" = "A maintenance window is announced";
+"The site publishes a new announcement" = "The site publishes a new announcement";
+"A certificate is about to expire" = "A certificate is about to expire";
+/* Notification title. %@ is a cluster's name. */
+"%@ is operational again" = "%@ is operational again";
+/* Notification title. %@ is a cluster's name. */
+"%@: maintenance scheduled" = "%@: maintenance scheduled";
+/* Notification title. %@ is a cluster's name. */
+"%@: SSH certificate expires soon" = "%@: SSH certificate expires soon";
+/* Notification body about an SSH certificate. %@ is a time of day, e.g. 17:30. */
+"Valid until %@." = "Valid until %@.";
+
+/* ---- SettingsPane ---- */
+
+"General" = "General";
+"Menu Bar" = "Menu Bar";
+"Notifications" = "Notifications";
+"About" = "About";
+
+/* ---- StatusStore ---- */
+
+/* %@ is a system error message. */
+"settings.json could not be saved: %@" = "settings.json could not be saved: %@";
+/* %@ is a site identifier from a configuration file. No full stop. */
+"HPCBar does not know the site “%@”" = "HPCBar does not know the site “%@”";
+/* %@ is an error message from ssh or the system. */
+"Jobs unavailable: %@" = "Jobs unavailable: %@";
+"Give the cluster a name." = "Give the cluster a name.";
+/* %@ is a cluster's name. */
+"A cluster named “%@” already exists." = "A cluster named “%@” already exists.";
+/* %@ is a site identifier from a configuration file. */
+"HPCBar does not know the site “%@”." = "HPCBar does not know the site “%@”.";
+"Without a status page, the cluster needs an SSH host." = "Without a status page, the cluster needs an SSH host.";
+"The SSH host must be a plain alias such as “jupiter”." = "The SSH host must be a plain alias such as “jupiter”.";
+/* %@ is a system error message. */
+"clusters.json could not be saved: %@" = "clusters.json could not be saved: %@";
+/* %@ is a system error message. */
+"clusters.json could not be read: %@" = "clusters.json could not be read: %@";
+
+/* ---- StatuspageFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"Service health, incidents and scheduled maintenance" = "Service health, incidents and scheduled maintenance";
+
+/* ---- TACCFormat ---- */
+
+/* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
+"System health and maintenance" = "System health and maintenance";
+
+/* ---- Welcome ---- */
+
+"Add the clusters you use. HPCBar checks only the sites of the clusters in this list." = "Add the clusters you use. HPCBar checks only the sites of the clusters in this list.";
+"This is an example to start with. Keep the ones you use, remove the others and add your own." = "This is an example to start with. Keep the ones you use, remove the others and add your own.";
+"These are examples to start with. Keep the ones you use, remove the others and add your own." = "These are examples to start with. Keep the ones you use, remove the others and add your own.";
+"Remove the example you do not use." = "Remove the example you do not use.";
+"Remove the examples you do not use." = "Remove the examples you do not use.";
+/* Clusters is the name of a pane of the settings window; translate it as you translate "Clusters". */
+"You can change this list at any time in Settings → Clusters." = "You can change this list at any time in Settings → Clusters.";
+
+/* ---- WelcomeClusterRow ---- */
+
+/* Small badge beside a cluster that HPCBar added as an example. */
+"Example" = "Example";
+/* VoiceOver label of a button. %@ is a cluster's name. */
+"Remove %@" = "Remove %@";
+
+/* ---- WelcomeView ---- */
+
+"Add Clusters…" = "Add Clusters…";
+"Your clusters" = "Your clusters";
+"When a cluster has a problem, recovers or plans maintenance. macOS asks for permission when you switch this on." = "When a cluster has a problem, recovers or plans maintenance. macOS asks for permission when you switch this on.";
+/* ⋯ is the More button of HPCBar's menu. */
+"You can change all of this later in Settings, from ⋯ in the menu." = "You can change all of this later in Settings, from ⋯ in the menu.";
+"Welcome to HPCBar" = "Welcome to HPCBar";
+/* Welcome window. %@ is a picture of HPCBar's menu bar icon, or the words "its icon". */
+"HPCBar lives in the menu bar and has no Dock icon. Click %@ at the top of your screen to see your clusters." = "HPCBar lives in the menu bar and has no Dock icon. Click %@ at the top of your screen to see your clusters.";
+/* Replaces the picture of the icon in "Click %@ at the top of your screen". */
+"its icon" = "its icon";
+
+/* ---- XMLFeed ---- */
+
+"The feed is not valid XML" = "The feed is not valid XML";

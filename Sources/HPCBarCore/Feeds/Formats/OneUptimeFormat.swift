@@ -4,9 +4,9 @@ import Foundation
 /// and scheduled maintenance, each a titled item. The feed carries no health, and does not
 /// say whether an incident is over.
 public struct OneUptimeFormat: FeedFormat {
-    public let summary = "Incidents, announcements and maintenance"
-    public let matchTarget = "item titles"
-    public let emptyText = "No recent announcements"
+    public let summary = String(localized: "Incidents, announcements and maintenance")
+    public let matchTarget = String(localized: "item titles")
+    public let emptyText = String(localized: "No recent announcements")
 
     /// Incidents and announcements older than this are not shown.
     public var maxAge: TimeInterval = 14 * 86400

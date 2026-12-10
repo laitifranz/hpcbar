@@ -6,9 +6,9 @@ import Foundation
 /// The feed lists outages, not resources, so it carries no health: a cluster that matches
 /// nothing has no outage reported, which is not the same as being known to work.
 public struct ACCESSFormat: FeedFormat {
-    public let summary = "Current outages"
-    public let matchTarget = "resource IDs"
-    public let emptyText = "No outage reported"
+    public let summary = String(localized: "Current outages")
+    public let matchTarget = String(localized: "resource IDs")
+    public let emptyText = String(localized: "No outage reported")
 
     /// Outages without a window shown at most.
     public var maxNews = 3

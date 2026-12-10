@@ -1,0 +1,12 @@
+/* Countries of the sites in the catalog. A country without a translation is shown in English. */
+
+"Australia" = "Australia";
+"Canada" = "Canada";
+"Finland" = "Finlandia";
+"Germany" = "Germania";
+"Italy" = "Italia";
+"New Zealand" = "Nuova Zelanda";
+"Norway" = "Norvegia";
+"Sweden" = "Svezia";
+"Switzerland" = "Svizzera";
+"United States" = "Stati Uniti";

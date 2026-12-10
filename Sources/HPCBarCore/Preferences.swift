@@ -8,21 +8,21 @@ public enum NotificationKind: String, Codable, Sendable, CaseIterable, Identifia
 
     public var title: String {
         switch self {
-        case .healthWorsened: "Incidents"
-        case .healthRecovered: "Recovery"
-        case .maintenanceScheduled: "New maintenance"
-        case .announcement: "Announcements"
-        case .certificateExpiring: "SSH certificate expiring"
+        case .healthWorsened: String(localized: "Incidents")
+        case .healthRecovered: String(localized: "Recovery")
+        case .maintenanceScheduled: String(localized: "New maintenance")
+        case .announcement: String(localized: "Announcements")
+        case .certificateExpiring: String(localized: "SSH certificate expiring")
         }
     }
 
     public var detail: String {
         switch self {
-        case .healthWorsened: "A watched service becomes degraded or unavailable"
-        case .healthRecovered: "A cluster is operational again"
-        case .maintenanceScheduled: "A maintenance window is announced"
-        case .announcement: "The site publishes a new announcement"
-        case .certificateExpiring: "A certificate is about to expire"
+        case .healthWorsened: String(localized: "A watched service becomes degraded or unavailable")
+        case .healthRecovered: String(localized: "A cluster is operational again")
+        case .maintenanceScheduled: String(localized: "A maintenance window is announced")
+        case .announcement: String(localized: "The site publishes a new announcement")
+        case .certificateExpiring: String(localized: "A certificate is about to expire")
         }
     }
 }
@@ -219,7 +219,8 @@ public enum StatusDiff {
         } else if before > .ok, new.health == .ok {
             events.append(
                 .init(
-                    kind: .healthRecovered, cluster: cluster.name, title: "\(cluster.name) is operational again"
+                    kind: .healthRecovered, cluster: cluster.name,
+                    title: String(localized: "\(cluster.name) is operational again")
                 ))
         }
 
@@ -228,7 +229,7 @@ public enum StatusDiff {
             events.append(
                 .init(
                     kind: .maintenanceScheduled, cluster: cluster.name,
-                    title: "\(cluster.name): maintenance scheduled",
+                    title: String(localized: "\(cluster.name): maintenance scheduled"),
                     body: "\(maintenance.title) — \(maintenance.start.formatted(date: .abbreviated, time: .shortened))"
                 ))
         }
@@ -252,8 +253,8 @@ public enum StatusDiff {
         guard remaining > 0, remaining <= leadTime else { return nil }
         return NotificationEvent(
             kind: .certificateExpiring, cluster: cluster,
-            title: "\(cluster): SSH certificate expires soon",
-            body: "Valid until \(expiry.formatted(date: .omitted, time: .shortened))."
+            title: String(localized: "\(cluster): SSH certificate expires soon"),
+            body: String(localized: "Valid until \(expiry.formatted(date: .omitted, time: .shortened)).")
         )
     }
 }

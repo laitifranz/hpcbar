@@ -21,7 +21,9 @@ struct ClusterRow: View {
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()
-                .help(cluster.isEnabled ? "Shown in the menu" : "Hidden: not shown, checked or notified about")
+                .help(
+                    cluster.isEnabled
+                        ? Text("Shown in the menu") : Text("Hidden: not shown, checked or notified about"))
         }
         .padding(.vertical, 2)
     }

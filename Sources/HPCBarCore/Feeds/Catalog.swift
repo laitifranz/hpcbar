@@ -61,8 +61,10 @@ public struct Site: Sendable, Identifiable {
     /// Explains what the `match` patterns are compared against.
     public var matchHint: String {
         let examples = clusters.flatMap(\.match).prefix(3).joined(separator: ", ")
-        guard !examples.isEmpty else { return "Matched against \(format.matchTarget). Empty shows everything." }
-        return "Matched against \(format.matchTarget), e.g. \(examples)."
+        guard !examples.isEmpty else {
+            return String(localized: "Matched against \(format.matchTarget). Empty shows everything.")
+        }
+        return String(localized: "Matched against \(format.matchTarget), e.g. \(examples).")
     }
 
     /// The user's entry for one of this site's known clusters.
@@ -88,9 +90,14 @@ extension Site {
 /// Sites listed under one heading: the sites of a group, or a single site without one.
 public struct SiteGroup: Sendable, Identifiable {
     public let name: String
+    /// In English, as the catalog writes it.
     public let country: String
     public let sites: [Site]
     public var id: String { name }
+
+    /// The country in the user's language, or as the catalog writes it when there is no
+    /// translation: a new site needs none to be listed.
+    public var countryName: String { String(localized: String.LocalizationValue(country), table: "Countries") }
 }
 
 /// The sites HPCBar can read.

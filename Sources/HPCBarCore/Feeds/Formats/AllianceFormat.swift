@@ -7,9 +7,9 @@ import Foundation
 ///
 /// The feed carries no health, and does not say whether an incident is over.
 public struct AllianceFormat: FeedFormat {
-    public let summary = "Incidents from the last 14 days"
-    public let matchTarget = "incident titles"
-    public let emptyText = "No recent incidents"
+    public let summary = String(localized: "Incidents from the last 14 days")
+    public let matchTarget = String(localized: "incident titles")
+    public let emptyText = String(localized: "No recent incidents")
 
     /// Incidents older than this are not shown.
     public var maxAge: TimeInterval = 14 * 86400

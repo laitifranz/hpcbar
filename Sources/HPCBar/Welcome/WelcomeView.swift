@@ -97,10 +97,10 @@ struct WelcomeView: View {
 
     /// Shows the icon exactly as it looks in the menu bar now.
     private var menuBarNote: Text {
-        let note = Text("HPCBar lives in the menu bar and has no Dock icon. Click ")
-        let end = Text(" at the top of your screen to see your clusters.")
-        guard let image = MenuBarContent(store: store).image else { return note + Text("its icon") + end }
-        return note + Text(Image(nsImage: image).renderingMode(.template)) + end
+        let icon = MenuBarContent(store: store).image.map { Text(Image(nsImage: $0).renderingMode(.template)) }
+        return Text(
+            "HPCBar lives in the menu bar and has no Dock icon. Click \(icon ?? Text("its icon")) at the top of your screen to see your clusters."
+        )
     }
 
     private func remove(_ name: String) {

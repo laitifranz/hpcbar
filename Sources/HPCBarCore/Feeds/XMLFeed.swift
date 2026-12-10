@@ -14,7 +14,9 @@ struct XMLFeed {
         let reader = Reader(root: root, item: item)
         let parser = XMLParser(data: document)
         parser.delegate = reader
-        guard parser.parse(), reader.sawRoot else { throw FeedError(message: "The feed is not valid XML") }
+        guard parser.parse(), reader.sawRoot else {
+            throw FeedError(message: String(localized: "The feed is not valid XML"))
+        }
         items = reader.items
     }
 

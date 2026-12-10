@@ -18,15 +18,24 @@ public enum Welcome {
     public static func note(for clusters: [Cluster]) -> String {
         let examples = clusters.count(where: isExample)
         if clusters.isEmpty {
-            return "Add the clusters you use. HPCBar checks only the sites of the clusters in this list."
+            return String(
+                localized: "Add the clusters you use. HPCBar checks only the sites of the clusters in this list.")
         }
         if examples == clusters.count {
-            return "\(examples == 1 ? "This is an example" : "These are examples") to start with. "
-                + "Keep the ones you use, remove the others and add your own."
+            return examples == 1
+                ? String(
+                    localized:
+                        "This is an example to start with. Keep the ones you use, remove the others and add your own.")
+                : String(
+                    localized:
+                        "These are examples to start with. Keep the ones you use, remove the others and add your own."
+                )
         }
         if examples > 0 {
-            return "Remove the \(examples == 1 ? "example" : "examples") you do not use."
+            return examples == 1
+                ? String(localized: "Remove the example you do not use.")
+                : String(localized: "Remove the examples you do not use.")
         }
-        return "You can change this list at any time in Settings → Clusters."
+        return String(localized: "You can change this list at any time in Settings → Clusters.")
     }
 }

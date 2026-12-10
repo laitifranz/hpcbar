@@ -3,9 +3,9 @@ import Foundation
 /// The JSC status API (https://status.jsc.fz-juelich.de): health per service and the next
 /// maintenance of each.
 public struct JSCFormat: FeedFormat {
-    public let summary = "Service health and next maintenance"
-    public let matchTarget = "service names"
-    public let emptyText = "No service matches this cluster"
+    public let summary = String(localized: "Service health and next maintenance")
+    public let matchTarget = String(localized: "service names")
+    public let emptyText = String(localized: "No service matches this cluster")
 
     public init() {}
 

@@ -18,14 +18,15 @@ public struct CatalogMatch: Sendable, Identifiable {
 }
 
 extension Catalog {
-    /// The groups with the clusters that match `query`. A group's name or country finds all of
-    /// its clusters, and an empty query finds everything.
+    /// The groups with the clusters that match `query`. A group's name or country, in English or in the
+    /// user's language, finds all of its clusters, and an empty query finds everything.
     public func search(_ query: String) -> [CatalogMatch] {
         let query = query.trimmingCharacters(in: .whitespaces)
         return groups.compactMap { group in
             let wholeGroup =
                 query.isEmpty || group.name.localizedStandardContains(query)
                 || group.country.localizedStandardContains(query)
+                || group.countryName.localizedStandardContains(query)
             let rows = group.sites.flatMap { site in
                 site.clusters
                     .filter { wholeGroup || $0.name.localizedStandardContains(query) }

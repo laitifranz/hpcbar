@@ -70,11 +70,16 @@ A feed with several of these fills several fields. The protocol asks for:
 
 | Member | What to write |
 |---|---|
-| `summary` | What the feed provides, e.g. `"Scheduled maintenance"` |
-| `matchTarget` | What `match` is compared against, e.g. `"service names"` |
-| `emptyText` | What a card says when nothing matches, e.g. `"No maintenance scheduled"` |
+| `summary` | What the feed provides, e.g. `String(localized: "Scheduled maintenance")` |
+| `matchTarget` | What `match` is compared against, e.g. `String(localized: "service names")` |
+| `emptyText` | What a card says when nothing matches, e.g. `String(localized: "No maintenance scheduled")` |
 | `requests(for:)` | Only if the format needs more than the site's feed URL: return every URL, derived from it |
 | `parse(_:for:now:)` | The documents, in the order of `requests(for:)`, turned into `ClusterStatus` |
+
+These three are read by the user, so they are wrapped in `String(localized:)`. Reuse the wording
+of an existing format where it fits: it is already translated. A new wording goes into every
+`Resources/Localization/*.lproj/Localizable.strings`, as does a message of a `FeedError` you add;
+`swift Scripts/check_strings.swift` says what is missing.
 
 A format used by several sites (a hosted status product) must contain nothing about one site:
 no host names, no cluster names. Everything site-specific comes from the feed URL.
@@ -134,7 +139,7 @@ place by name and without moving the sites already there:
 |---|---|
 | `id` | Short, lowercase, e.g. `"pawsey"`. It is written to users' `clusters.json` |
 | `name` | The site's name as its users say it |
-| `country` | Where it is; the cluster list can be searched by it |
+| `country` | Where it is, in English; the cluster list can be searched by it. A country not yet in `Resources/Localization/*.lproj/Countries.strings` is added there |
 | `format` | An instance of the format |
 | `feed` | The feed address handed to the format |
 | `statusPage` | The page a person opens, not the feed URL |

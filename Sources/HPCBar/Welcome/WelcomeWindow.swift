@@ -22,7 +22,7 @@ enum WelcomeWindow {
         host.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: host)
         window.styleMask = [.titled, .closable, .fullSizeContentView]
-        window.title = "Welcome to HPCBar"
+        window.title = String(localized: "Welcome to HPCBar")
         // The view shows the title itself, under the app icon.
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true

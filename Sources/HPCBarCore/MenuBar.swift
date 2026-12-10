@@ -23,7 +23,7 @@ public struct MenuBarPreferences: Codable, Sendable, Equatable {
     /// The menu bar is shared with every other app, so the text is cut off here.
     public static let maxTextLength = 40
     public static let maxDots = 8
-    public static let defaultTemplate = "{running} running · {pending} queued"
+    public static let defaultTemplate = String(localized: "{running} running · {pending} queued")
 
     public var style = Style.icon
     /// Whether colour shows the state, or the item stays monochrome and changes shape.
@@ -77,13 +77,13 @@ public struct MenuBarValues: Sendable, Equatable {
 public enum MenuBarText {
     /// The tokens a custom template can use, with what each stands for.
     public static let tokens: [(name: String, meaning: String)] = [
-        ("status", "overall status"),
-        ("problems", "clusters with a problem"),
-        ("clusters", "clusters shown"),
-        ("worst", "cluster in the worst state"),
-        ("running", "running jobs"),
-        ("pending", "queued jobs"),
-        ("cert", "time until a certificate expires"),
+        ("status", String(localized: "overall status")),
+        ("problems", String(localized: "clusters with a problem")),
+        ("clusters", String(localized: "clusters shown")),
+        ("worst", String(localized: "cluster in the worst state")),
+        ("running", String(localized: "running jobs")),
+        ("pending", String(localized: "queued jobs")),
+        ("cert", String(localized: "time until a certificate expires")),
     ]
 
     /// Stands in for a token that has no value yet.
@@ -125,10 +125,10 @@ public enum MenuBarText {
     static func certificate(_ validity: CertificateValidity?, now: Date) -> String? {
         guard case .until(let expiry) = validity else { return nil }
         let minutes = Int(expiry.timeIntervalSince(now) / 60)
-        if minutes <= 0 { return "expired" }
+        if minutes <= 0 { return String(localized: "expired") }
         let (days, hours) = (minutes / 1440, minutes % 1440 / 60)
-        if days > 0 { return "\(days)d \(hours)h" }
-        if hours > 0 { return "\(hours)h \(minutes % 60)m" }
-        return "\(minutes)m"
+        if days > 0 { return String(localized: "\(days)d \(hours)h") }
+        if hours > 0 { return String(localized: "\(hours)h \(minutes % 60)m") }
+        return String(localized: "\(minutes)m")
     }
 }

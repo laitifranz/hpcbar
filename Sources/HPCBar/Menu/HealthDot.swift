@@ -18,8 +18,8 @@ struct HealthDot: View {
     }
 
     private var label: String {
-        let health = health?.label ?? "No health information"
-        return isOutdated ? "\(health), out of date" : health
+        let health = health?.label ?? String(localized: "No health information")
+        return isOutdated ? String(localized: "\(health), out of date") : health
     }
 
     private var color: Color {

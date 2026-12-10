@@ -7,12 +7,12 @@ enum SettingsPane: CaseIterable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .menuBar: "Menu Bar"
-        case .clusters: "Clusters"
-        case .jobs: "Jobs"
-        case .notifications: "Notifications"
-        case .about: "About"
+        case .general: String(localized: "General")
+        case .menuBar: String(localized: "Menu Bar")
+        case .clusters: String(localized: "Clusters")
+        case .jobs: String(localized: "Jobs")
+        case .notifications: String(localized: "Notifications")
+        case .about: String(localized: "About")
         }
     }
 

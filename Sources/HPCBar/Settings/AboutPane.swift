@@ -7,9 +7,11 @@ struct AboutPane: View {
 
     private var version: String {
         let info = Bundle.main.infoDictionary
-        guard let short = info?["CFBundleShortVersionString"] as? String else { return "Development build" }
+        guard let short = info?["CFBundleShortVersionString"] as? String else {
+            return String(localized: "Development build")
+        }
         let build = info?["CFBundleVersion"] as? String
-        return build.map { "Version \(short) (\($0))" } ?? "Version \(short)"
+        return build.map { String(localized: "Version \(short) (\($0))") } ?? String(localized: "Version \(short)")
     }
 
     var body: some View {

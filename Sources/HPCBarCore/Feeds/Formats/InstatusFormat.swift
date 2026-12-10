@@ -7,9 +7,9 @@ import Foundation
 /// The site's feed is the address of the page's summary, e.g.
 /// `https://status.rc.fas.harvard.edu/api/v2/summary.json`.
 public struct InstatusFormat: FeedFormat {
-    public let summary = "Overall health, incidents and scheduled maintenance"
-    public let matchTarget = "the page name, and incident and maintenance titles"
-    public let emptyText = "Nothing on the page matches this cluster"
+    public let summary = String(localized: "Overall health, incidents and scheduled maintenance")
+    public let matchTarget = String(localized: "the page name, and incident and maintenance titles")
+    public let emptyText = String(localized: "Nothing on the page matches this cluster")
 
     /// Open incidents shown at most.
     public var maxNews = 3

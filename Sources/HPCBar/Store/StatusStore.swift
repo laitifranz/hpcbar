@@ -32,7 +32,8 @@ final class StatusStore {
                 try storage.savePreferences(preferences)
                 preferencesError = nil
             } catch {
-                preferencesError = "settings.json could not be saved: \(error.localizedDescription)"
+                preferencesError = String(
+                    localized: "settings.json could not be saved: \(error.localizedDescription)")
             }
         }
     }
@@ -115,7 +116,7 @@ final class StatusStore {
     /// Why the status of `cluster` cannot be read, if it cannot.
     func feedError(for cluster: Cluster) -> String? {
         guard let id = cluster.site else { return nil }
-        return catalog.site(id) == nil ? "HPCBar does not know the site “\(id)”" : errors[id]
+        return catalog.site(id) == nil ? String(localized: "HPCBar does not know the site “\(id)”") : errors[id]
     }
 
     /// The sites needed by the visible clusters, each once. Jobs-only clusters need none.
@@ -326,7 +327,7 @@ final class StatusStore {
                 jobFailures[name] = 0
             } catch {
                 jobFailures[name, default: 0] += 1
-                jobNotes[name] = "Jobs unavailable: \(error.localizedDescription)"
+                jobNotes[name] = String(localized: "Jobs unavailable: \(error.localizedDescription)")
             }
         }
         saveCache()
@@ -402,18 +403,18 @@ final class StatusStore {
 
     /// Returns why `cluster` cannot be saved, or nil when it is valid.
     func validationError(for cluster: Cluster, replacing original: String?) -> String? {
-        if cluster.name.isEmpty { return "Give the cluster a name." }
+        if cluster.name.isEmpty { return String(localized: "Give the cluster a name.") }
         if cluster.name != original, clusters.contains(where: { $0.name == cluster.name }) {
-            return "A cluster named “\(cluster.name)” already exists."
+            return String(localized: "A cluster named “\(cluster.name)” already exists.")
         }
         if let id = cluster.site, catalog.site(id) == nil {
-            return "HPCBar does not know the site “\(id)”."
+            return String(localized: "HPCBar does not know the site “\(id)”.")
         }
         if cluster.site == nil, cluster.sshHost == nil {
-            return "Without a status page, the cluster needs an SSH host."
+            return String(localized: "Without a status page, the cluster needs an SSH host.")
         }
         if let host = cluster.sshHost, !SSH.isValidHost(host) {
-            return "The SSH host must be a plain alias such as “jupiter”."
+            return String(localized: "The SSH host must be a plain alias such as “jupiter”.")
         }
         return nil
     }
@@ -489,7 +490,8 @@ final class StatusStore {
                 try storage.saveClusters(clusters)
                 configError = nil
             } catch {
-                configError = "clusters.json could not be saved: \(error.localizedDescription)"
+                configError = String(
+                    localized: "clusters.json could not be saved: \(error.localizedDescription)")
             }
         }
         // Forgetting a hidden cluster's status means showing it again starts quietly, without
@@ -513,7 +515,7 @@ final class StatusStore {
             clusters = try storage.loadClusters()
             configError = nil
         } catch {
-            configError = "clusters.json could not be read: \(error.localizedDescription)"
+            configError = String(localized: "clusters.json could not be read: \(error.localizedDescription)")
         }
     }
 

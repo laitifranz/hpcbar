@@ -3,9 +3,9 @@ import Foundation
 /// The TACC system status feed (https://tap.tacc.utexas.edu/status/): per system, whether it
 /// is online, whether its queues run, and whether it is in maintenance.
 public struct TACCFormat: FeedFormat {
-    public let summary = "System health and maintenance"
-    public let matchTarget = "system names"
-    public let emptyText = "No system matches this cluster"
+    public let summary = String(localized: "System health and maintenance")
+    public let matchTarget = String(localized: "system names")
+    public let emptyText = String(localized: "No system matches this cluster")
 
     public init() {}
 

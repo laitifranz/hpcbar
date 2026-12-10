@@ -5,9 +5,9 @@ import Foundation
 ///
 /// The site's feed is the address of its status page, e.g. `https://status.pawsey.org.au`.
 public struct StatuspageFormat: FeedFormat {
-    public let summary = "Service health, incidents and scheduled maintenance"
-    public let matchTarget = "component names"
-    public let emptyText = "No component matches this cluster"
+    public let summary = String(localized: "Service health, incidents and scheduled maintenance")
+    public let matchTarget = String(localized: "component names")
+    public let emptyText = String(localized: "No component matches this cluster")
 
     /// Open incidents shown at most.
     public var maxNews = 3

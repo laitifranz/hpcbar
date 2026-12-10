@@ -66,7 +66,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func sendTest() {
-        post(title: "HPCBar test notification", body: "Notifications are working.")
+        post(
+            title: String(localized: "HPCBar test notification"), body: String(localized: "Notifications are working."))
     }
 
     private func post(title: String, body: String) {

@@ -6,9 +6,9 @@ import Foundation
 /// The site's feed is `https://statuspal.eu/api/v2/status_pages/<subdomain>/summary`.
 /// Statuspal gives times without a zone; they are UTC.
 public struct StatuspalFormat: FeedFormat {
-    public let summary = "Service health, incidents and maintenance"
-    public let matchTarget = "service names"
-    public let emptyText = "No service matches this cluster"
+    public let summary = String(localized: "Service health, incidents and maintenance")
+    public let matchTarget = String(localized: "service names")
+    public let emptyText = String(localized: "No service matches this cluster")
 
     /// Incidents and notices shown at most.
     public var maxNews = 3
