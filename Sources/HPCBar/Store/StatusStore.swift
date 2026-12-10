@@ -48,8 +48,9 @@ final class StatusStore {
     private var lastAttempt: [String: Date] = [:]
     private var failures: [String: Int] = [:]
     /// Last response of each feed, kept in memory so that editing clusters
-    /// re-parses it instead of causing a new request.
-    private var lastData: [String: [Data]] = [:]
+    /// re-parses it instead of causing a new request. With the time it was downloaded:
+    /// reading it again later does not make it any newer.
+    private var lastData: [String: (documents: [Data], fetchedAt: Date)] = [:]
     private var loop: Task<Void, Never>?
 
     /// Runs a command on an SSH host. Injected so tests never open a connection.
@@ -59,6 +60,8 @@ final class StatusStore {
     /// Tells cheaply whether a `certificate` setting can have a new validity.
     private let fingerprintCertificate: @Sendable (String) -> String?
     private var certificateCache = CertificateCache()
+    /// The certificate check in progress, if any.
+    private var certificateCheck: Task<Void, Never>?
     /// How old an SSH agent's answer may be before the background loop asks it again. A
     /// certificate file needs no such limit: it is read again as soon as the file changes.
     static let agentCheckInterval: TimeInterval = 5 * 60
@@ -217,12 +220,14 @@ final class StatusStore {
         for (site, download) in zip(due, downloads) {
             do {
                 let documents = try download.get()
-                try apply(documents, from: site, notify: true)
-                lastData[site.id] = documents
+                try apply(documents, from: site, fetchedAt: now, notify: true)
+                lastData[site.id] = (documents, now)
                 failures[site.id] = 0
                 errors[site.id] = nil
             } catch {
-                failures[site.id, default: 0] += 1
+                // Being offline says nothing about the feed: the next attempt comes after the
+                // usual interval, not after the longer wait a failing site gets.
+                if !FeedClient.isConnectivityFailure(error) { failures[site.id, default: 0] += 1 }
                 errors[site.id] = error.localizedDescription
             }
         }
@@ -244,9 +249,12 @@ final class StatusStore {
         return answers
     }
 
-    private func apply(_ documents: [Data], from site: Site, notify: Bool) throws {
+    /// - Parameter fetchedAt: when `documents` were downloaded, which is what the status says
+    ///   about its age however much later it is read.
+    private func apply(_ documents: [Data], from site: Site, fetchedAt: Date, notify: Bool) throws {
         for cluster in visibleClusters where cluster.site == site.id {
-            let status = try site.format.parse(documents, for: cluster, now: now)
+            var status = try site.format.parse(documents, for: cluster, now: now)
+            status.fetchedAt = fetchedAt
             if notify {
                 let events = StatusDiff.events(for: cluster, from: statuses[cluster.name], to: status)
                 notifier.deliver(events, preferences: preferences.notifications)
@@ -483,7 +491,8 @@ final class StatusStore {
         jobNotes = jobNotes.filter { withJobs.contains($0.key) }
         // Re-use feeds already in memory; only feeds never fetched in this run need a request.
         for site in sitesInUse {
-            if let documents = lastData[site.id] { try? apply(documents, from: site, notify: false) }
+            guard let last = lastData[site.id] else { continue }
+            try? apply(last.documents, from: site, fetchedAt: last.fetchedAt, notify: false)
         }
         saveCache()
         let missing = Set(sitesInUse.map(\.id)).subtracting(lastData.keys)
@@ -513,7 +522,21 @@ final class StatusStore {
     /// This runs on every tick, so it starts a process only when the answer can have changed:
     /// for a certificate file when the file changed, for an agent when the last answer is too
     /// old. Each setting is inspected once, however many clusters share it.
+    ///
+    /// One check at a time: a caller arriving during a check waits for that one, which is as
+    /// fresh as its own would be, and starts no second set of processes.
     private func refreshCertificates(onDemand: Bool) async {
+        if let certificateCheck {
+            await certificateCheck.value
+            return
+        }
+        let check = Task { await checkCertificates(onDemand: onDemand) }
+        certificateCheck = check
+        await check.value
+        certificateCheck = nil
+    }
+
+    private func checkCertificates(onDemand: Bool) async {
         let configured = visibleClusters.compactMap { cluster in cluster.certificate.map { (cluster.name, $0) } }
         let settings = Set(configured.map(\.1))
         certificateCache.keep(only: settings)

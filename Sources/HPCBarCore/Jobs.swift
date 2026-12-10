@@ -158,54 +158,30 @@ public enum SSH {
 
     /// Blocking; call it off the main thread.
     /// - Parameter connectTimeout: seconds `ssh` waits for the connection. The whole run is
-    ///   stopped 30 seconds after that at the latest, which needs the main actor to be running.
+    ///   stopped 30 seconds after that at the latest.
     public static func run(host: String, command: String, connectTimeout: Int = 10) throws -> String {
-        let timeout = TimeInterval(connectTimeout + 30)
+        let timeout = connectTimeout + 30
         guard isValidHost(host) else { throw SSHError(message: "“\(host)” is not a valid SSH host") }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")
-        process.arguments = [
+        let arguments = [
             // BatchMode: fail instead of asking for a password, passphrase or host key confirmation.
             "-o", "BatchMode=yes", "-o", "ConnectTimeout=\(connectTimeout)",
             "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=2",
             host, command,
         ]
-        let stdout = Pipe()
-        let stderr = Pipe()
-        process.standardOutput = stdout
-        process.standardError = stderr
-        process.standardInput = FileHandle.nullDevice
-        do {
-            try process.run()
-        } catch {
+        guard let outcome = LocalProcess.run("/usr/bin/ssh", arguments, timeout: TimeInterval(timeout)) else {
             throw SSHError(message: "ssh could not be started")
         }
-        // The watchdog waits on the main actor, not on the concurrency pool: this function blocks
-        // one of the pool's few threads, so with enough hosts hanging at once a watchdog waiting
-        // there would never get to run.
-        let box = ProcessBox(process)
-        let watchdog = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(timeout))
-            if !Task.isCancelled { box.terminateIfRunning() }
-        }
-        defer { watchdog.cancel() }
-
-        let output = stdout.fileHandleForReading.readDataToEndOfFile()
-        let errors = stderr.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else {
-            let lastLine = String(decoding: errors, as: UTF8.self)
-                .split(whereSeparator: \.isNewline).last.map(String.init)
-            throw SSHError(message: lastLine ?? "ssh exited with status \(process.terminationStatus)")
-        }
-        return String(decoding: output, as: UTF8.self)
+        return try output(of: outcome, timeout: timeout)
     }
 
-    private final class ProcessBox: @unchecked Sendable {
-        private let process: Process
-        init(_ process: Process) { self.process = process }
-        func terminateIfRunning() {
-            if process.isRunning { process.terminate() }
+    /// What `ssh` printed, or why there is nothing to read.
+    static func output(of outcome: LocalProcess.Outcome, timeout: Int) throws -> String {
+        guard !outcome.timedOut else { throw SSHError(message: "ssh did not finish within \(timeout) seconds") }
+        guard outcome.status == 0 else {
+            let lastLine = String(decoding: outcome.errors, as: UTF8.self)
+                .split(whereSeparator: \.isNewline).last.map(String.init)
+            throw SSHError(message: lastLine ?? "ssh exited with status \(outcome.status)")
         }
+        return String(decoding: outcome.output, as: UTF8.self)
     }
 }

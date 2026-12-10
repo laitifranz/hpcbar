@@ -65,10 +65,30 @@ public struct FeedClient: Sendable {
         return "HPCBar/\(version.isEmpty ? "dev" : version)"
     }
 
+    /// The longest one request may take, waiting for a network included.
+    static let resourceTimeout: TimeInterval = 60
+
+    /// Whether `error` says this Mac could not reach the network, and not that the site
+    /// answered badly. Such a failure says nothing about the feed, so it must not make
+    /// HPCBar wait longer before the next attempt.
+    public static func isConnectivityFailure(_ error: any Error) -> Bool {
+        guard let error = error as? URLError else { return false }
+        return switch error.code {
+        case .notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .dnsLookupFailed, .timedOut,
+            .dataNotAllowed, .internationalRoamingOff:
+            true
+        default: false
+        }
+    }
+
     /// `version` is the app's version, which only the app's bundle knows.
     public init(version: String? = nil) {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 20
+        // A Mac that has just woken up has no network for a few seconds. The request waits
+        // for it instead of failing at once, and gives up after `resourceTimeout` in all.
+        config.waitsForConnectivity = true
+        config.timeoutIntervalForResource = Self.resourceTimeout
         config.httpAdditionalHeaders = ["User-Agent": Self.userAgent(version: version)]
         // The default URL cache honours ETag / Cache-Control, so unchanged feeds cost a 304.
         session = URLSession(configuration: config)

@@ -84,28 +84,17 @@ public enum CertificateInspector {
         return bestValidity(amongDescriptions: descriptions, matching: pattern)
     }
 
-    /// Runs a local tool and returns its standard output, or nil if it could not be started.
+    /// How long `ssh-keygen` or `ssh-add` may take. Both answer at once unless something is
+    /// wrong, such as an agent that no longer listens on its socket.
+    static let toolTimeout: TimeInterval = 5
+
+    /// Runs a local tool and returns its standard output, or nil if it could not be started or
+    /// did not finish in time.
     private static func run(_ executable: String, _ arguments: [String], input: String? = nil) -> String? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
-        let output = Pipe()
-        process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
-        let stdin = Pipe()
-        process.standardInput = input == nil ? FileHandle.nullDevice : stdin
-        do {
-            try process.run()
-        } catch {
-            return nil
-        }
-        if let input {
-            stdin.fileHandleForWriting.write(Data(input.utf8))
-            try? stdin.fileHandleForWriting.close()
-        }
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return String(decoding: data, as: UTF8.self)
+        let outcome = LocalProcess.run(
+            executable, arguments, input: input.map { Data($0.utf8) }, timeout: toolTimeout)
+        guard let outcome, !outcome.timedOut else { return nil }
+        return String(decoding: outcome.output, as: UTF8.self)
     }
 }
 

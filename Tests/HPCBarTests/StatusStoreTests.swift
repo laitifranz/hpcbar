@@ -78,6 +78,19 @@ private actor FakeFeed {
         #expect(try store.storage.loadClusters() == [jupiter, juwels])
     }
 
+    @Test func readingAFeedAgainDoesNotMakeItNewer() async throws {
+        let store = try makeStore(clusters: [jupiter])
+        await store.refresh(manual: false)
+        let fetchedAt = try #require(store.statuses["JUPITER"]?.fetchedAt)
+        try await Task.sleep(for: .milliseconds(50))
+        await store.saveCluster(juwels, replacing: nil)
+        #expect(store.statuses["JUPITER"]?.fetchedAt == fetchedAt)
+        #expect(store.statuses["JUWELS"]?.fetchedAt == fetchedAt)
+        // The saved file keeps whole seconds.
+        let saved = try #require(store.storage.loadCache().statuses["JUWELS"]?.fetchedAt)
+        #expect(abs(saved.timeIntervalSince(fetchedAt)) < 1)
+    }
+
     @Test func renamingKeepsStatusAndMuteSetting() async throws {
         let store = try makeStore(clusters: [jupiter])
         await store.refresh(manual: false)
