@@ -384,9 +384,18 @@ final class StatusStore {
         statuses[cluster.name].map { policy.isOutdated($0.fetchedAt, now: now) } ?? false
     }
 
-    /// Fetch time of the stalest cluster shown.
-    var oldestUpdate: Date? {
-        visibleClusters.compactMap { statuses[$0.name]?.fetchedAt }.min()
+    /// Fetch time of the freshest status shown.
+    var newestUpdate: Date? {
+        visibleClusters.compactMap { statuses[$0.name]?.fetchedAt }.max()
+    }
+
+    /// The shown clusters that have a status feed.
+    var clustersWithFeed: [Cluster] { visibleClusters.filter { $0.site != nil } }
+
+    /// How many of `clustersWithFeed` do not show their state as of the last refresh: the
+    /// feed could not be read, or what was read is too old.
+    var clustersNotCurrent: Int {
+        clustersWithFeed.count { feedError(for: $0) != nil || statusIsOutdated(for: $0) }
     }
 
     // MARK: - Editing clusters

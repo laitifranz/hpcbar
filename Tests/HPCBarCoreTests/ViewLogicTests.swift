@@ -163,6 +163,17 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         #expect(Phrases.relative(now.addingTimeInterval(-3600), to: now) != "just now")
     }
 
+    @Test func theFooterCountsClustersBehindWithoutNamingThem() {
+        let hoursAgo = now.addingTimeInterval(-12 * 3600)
+        #expect(Phrases.updated(newest: nil, notCurrent: 0, of: 3, now: now) == "Not updated yet")
+        #expect(Phrases.updated(newest: now, notCurrent: 0, of: 3, now: now) == "Updated just now")
+        #expect(Phrases.updated(newest: now, notCurrent: 1, of: 3, now: now) == "Updated just now · 1 not current")
+        #expect(Phrases.updated(newest: now, notCurrent: 9, of: 10, now: now) == "Updated just now · 9 not current")
+        // Every cluster behind: the time says it.
+        let all = Phrases.updated(newest: hoursAgo, notCurrent: 3, of: 3, now: now)
+        #expect(all.hasPrefix("Updated ") && !all.contains("not current"))
+    }
+
     @Test func aPauseWithoutAnEndNamesNone() {
         #expect(Phrases.paused(until: nil) == "Updates paused")
         #expect(Phrases.paused(until: .distantFuture) == "Updates paused")

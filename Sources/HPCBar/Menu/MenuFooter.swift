@@ -10,7 +10,9 @@ struct MenuFooter: View {
     @State private var notice: String?
 
     private var updatedText: String {
-        store.oldestUpdate.map { "Updated \(Phrases.relative($0, to: store.now))" } ?? "Not updated yet"
+        Phrases.updated(
+            newest: store.newestUpdate, notCurrent: store.clustersNotCurrent, of: store.clustersWithFeed.count,
+            now: store.now)
     }
 
     private var isBusy: Bool { store.isRefreshing || store.isRefreshingJobs }

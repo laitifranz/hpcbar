@@ -29,6 +29,21 @@ public enum Phrases {
         return "Just checked. Refresh again in \(duration(seconds: rounded))."
     }
 
+    /// The line at the bottom of the menu: when a feed was last read, and how many clusters
+    /// that reading left behind. A number and no names, so the line is as long with ten
+    /// clusters behind as with one; each card says what is wrong with its own.
+    /// - Parameters:
+    ///   - newest: when the most recent status shown was read. Nil when there is none yet.
+    ///   - notCurrent: how many clusters show a status older than that, or none at all.
+    ///   - total: how many clusters have a status feed.
+    public static func updated(newest: Date?, notCurrent: Int, of total: Int, now: Date) -> String {
+        guard let newest else { return "Not updated yet" }
+        let updated = "Updated \(relative(newest, to: now))"
+        // With every cluster behind, the time alone already says so.
+        guard notCurrent > 0, notCurrent < total else { return updated }
+        return "\(updated) · \(notCurrent) not current"
+    }
+
     /// A cluster's health in words. An outdated one says how old it is, so that it is not
     /// read as the state of the cluster now.
     public static func health(_ health: Health, fetchedAt: Date, outdated: Bool, now: Date) -> String {

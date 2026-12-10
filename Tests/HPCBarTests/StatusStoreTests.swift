@@ -123,6 +123,17 @@ private actor FakeFeed {
         #expect(store.validationError(for: juwels, replacing: nil) == nil)
     }
 
+    @Test func oneFailingFeedDoesNotMakeTheOthersLookOld() async throws {
+        let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+        let lab = Cluster(name: "Lab", site: nil, match: [], sshHost: "lab")
+        let store = try makeStore(clusters: [jupiter, leonardo, lab])
+        await store.refresh(manual: false)
+        #expect(store.newestUpdate == store.statuses["JUPITER"]?.fetchedAt)
+        // A jobs-only cluster has no feed to be behind on.
+        #expect(store.clustersWithFeed.map(\.name) == ["JUPITER", "Leonardo"])
+        #expect(store.clustersNotCurrent == 1)
+    }
+
     @Test func aFailingFeedKeepsOldDataAndReportsTheError() async throws {
         let store = try makeStore(clusters: [Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])])
         await store.refresh(manual: false)
