@@ -99,13 +99,26 @@ public struct FeedClient: Sendable {
         var documents: [Data] = []
         for url in site.requests {
             let (data, response) = try await session.data(from: url)
-            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                let code = (response as? HTTPURLResponse)?.statusCode ?? -1
-                throw FeedError(message: "HTTP \(code)")
-            }
+            guard let http = response as? HTTPURLResponse else { throw FeedError(message: "HTTP -1") }
+            if let failure = Self.failure(in: http) { throw failure }
             documents.append(data)
         }
         return documents
+    }
+
+    /// Why a response is not a feed, or nil when it is one.
+    ///
+    /// A site behind Cloudflare can answer a program with a challenge only a browser passes,
+    /// and marks that answer `cf-mitigated: challenge`. The status code alone ("HTTP 403")
+    /// would not tell the user that nothing is wrong on their side and only the site can lift it.
+    static func failure(in response: HTTPURLResponse) -> FeedError? {
+        if response.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge" {
+            return FeedError(message: "Blocked by the site’s bot protection")
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            return FeedError(message: "HTTP \(response.statusCode)")
+        }
+        return nil
     }
 }
 
