@@ -96,14 +96,32 @@ public struct FeedClient: Sendable {
 
     /// Downloads every document of a site's feed, one request per URL, in order.
     public func documents(for site: Site) async throws -> [Data] {
-        var documents: [Data] = []
-        for url in site.requests {
+        try await Self.documents(for: site) { url in
             let (data, response) = try await session.data(from: url)
             guard let http = response as? HTTPURLResponse else { throw FeedError(message: "HTTP -1") }
             if let failure = Self.failure(in: http) { throw failure }
-            documents.append(data)
+            return data
         }
-        return documents
+    }
+
+    /// The documents of a site's feed, or of its fallback feed when the site answered badly.
+    ///
+    /// The fallback is not tried when this Mac has no network: it would fail the same way.
+    /// When it fails too, the error is the feed's, which is what the site is known by.
+    static func documents(for site: Site, get: (URL) async throws -> Data) async throws -> [Data] {
+        func all(_ urls: [URL]) async throws -> [Data] {
+            var documents: [Data] = []
+            for url in urls { documents.append(try await get(url)) }
+            return documents
+        }
+        do {
+            return try await all(site.requests)
+        } catch {
+            guard !site.fallbackRequests.isEmpty, !Task.isCancelled, !isConnectivityFailure(error),
+                let documents = try? await all(site.fallbackRequests)
+            else { throw error }
+            return documents
+        }
     }
 
     /// Why a response is not a feed, or nil when it is one.

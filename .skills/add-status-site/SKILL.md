@@ -63,7 +63,7 @@ Create `Sources/HPCBarCore/Feeds/Formats/<Name>Format.swift` with a struct confo
 | The feed has | Copy | Fill in `ClusterStatus` |
 |---|---|---|
 | Health per service | `JSCFormat` | `services`, and `maintenances` if present |
-| Scheduled maintenance | `CinecaFormat` | `maintenances` |
+| Scheduled maintenance | `CinecaFormat`, or use `ICalendarFormat` as it is for an `.ics` calendar | `maintenances` |
 | Announcements | `NAISSFormat` | `news` |
 
 A feed with several of these fills several fields. The protocol asks for:
@@ -142,6 +142,7 @@ place by name and without moving the sites already there:
 | `country` | Where it is, in English; the cluster list can be searched by it. A country not yet in `Resources/Localization/*.lproj/Countries.strings` is added there |
 | `format` | An instance of the format |
 | `feed` | The feed address handed to the format |
+| `fallback` | Optional, and rare: a second format and feed address that tell the same, read when the feed cannot be (CINECA's calendar as JSON and as `.ics`). Save its response as `<id>-fallback.<ext>` and test that both yield the same |
 | `statusPage` | The page a person opens, not the feed URL |
 | `clusters` | The machines users can tick, most used first |
 

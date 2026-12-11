@@ -177,6 +177,10 @@
 /* VoiceOver label of a health dot. %@ is a health, e.g. Operational. */
 "%@, out of date" = "%@, obsolète";
 
+/* ---- ICalendarFormat ---- */
+
+"The feed is not a valid calendar" = "Le flux n’est pas un calendrier valide";
+
 /* ---- InstatusFormat ---- */
 
 /* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */

@@ -32,6 +32,9 @@ public struct Site: Sendable, Identifiable {
     public let format: any FeedFormat
     /// The feed address handed to the format.
     public let feed: URL
+    /// Every URL of a second feed that tells the same in another format, requested when the
+    /// feed cannot be read. Empty for a site without one.
+    public let fallbackRequests: [URL]
     /// The page a person opens to see the status.
     public let statusPage: URL
     /// The clusters at this site that can be switched on without setup. Each must match
@@ -40,7 +43,7 @@ public struct Site: Sendable, Identifiable {
 
     public init(
         id: String, name: String, group: String? = nil, country: String, format: any FeedFormat, feed: String,
-        statusPage: String, clusters: [KnownCluster]
+        fallback: (format: any FeedFormat, feed: String)? = nil, statusPage: String, clusters: [KnownCluster]
     ) {
         guard let feed = URL(string: feed), let statusPage = URL(string: statusPage) else {
             preconditionFailure("Site \(id) has an invalid URL")
@@ -49,7 +52,16 @@ public struct Site: Sendable, Identifiable {
         self.name = name
         self.group = group
         self.country = country
-        self.format = format
+        if let fallback {
+            guard let fallbackFeed = URL(string: fallback.feed) else {
+                preconditionFailure("Site \(id) has an invalid fallback URL")
+            }
+            self.format = FallbackFormat(primary: format, fallback: fallback.format)
+            fallbackRequests = fallback.format.requests(for: fallbackFeed)
+        } else {
+            self.format = format
+            fallbackRequests = []
+        }
         self.feed = feed
         self.statusPage = statusPage
         self.clusters = clusters
@@ -169,6 +181,8 @@ public struct Catalog: Sendable {
         Site(
             id: "cineca", name: "CINECA", country: "Italy", format: CinecaFormat(),
             feed: "https://www.hpc.cineca.it/wp-json/tribe/events/v1/events?per_page=50",
+            // The same calendar as a file, for when the API does not answer.
+            fallback: (ICalendarFormat(), "https://www.hpc.cineca.it/maintenance/?ical=1"),
             statusPage: "https://www.hpc.cineca.it/user-support/maintenance-calendar/",
             clusters: ["Leonardo", "Pitagora", "Galileo100"]
         ),

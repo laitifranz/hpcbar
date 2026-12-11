@@ -177,6 +177,10 @@
 /* VoiceOver label of a health dot. %@ is a health, e.g. Operational. */
 "%@, out of date" = "%@, sin actualizar";
 
+/* ---- ICalendarFormat ---- */
+
+"The feed is not a valid calendar" = "La fuente no es un calendario válido";
+
 /* ---- InstatusFormat ---- */
 
 /* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */

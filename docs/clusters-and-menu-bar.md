@@ -51,7 +51,7 @@ With an **SSH host**, the card also lists your Slurm jobs; see
 | ACCESS (United States) | `access` | Anvil, Bridges-2, Delta, Expanse, Jetstream2, Ookami | Current outages |
 | Alliance Canada | `fir`, `killarney`, `narval`, `nibi`, `rorqual`, `tamia`, `trillium`, `vulcan` | Fir, Killarney, Narval, Nibi, Rorqual, tamIA, Trillium, Vulcan | Incidents from the last 14 days |
 | CHTC (UW–Madison, United States) | `chtc` | CHTC HTC, CHTC HPC, Tiger | Service health, incidents, maintenance |
-| CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance |
+| CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance, from the calendar's API or, when that cannot be read, from its iCalendar file |
 | CSCS (Switzerland) | `cscs` | Daint, Clariden, Säntis, Eiger, Bristen | Incidents, announcements and maintenance |
 | GWDG (Germany) | `gwdg` | Emmy, Grete | Service health, incidents, maintenance |
 | Harvard FASRC (United States) | `fasrc` | Cannon | Overall health, incidents, maintenance |

@@ -8,9 +8,10 @@ import Testing
 // others on 2026-11-28 (see `saved`).
 private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 
-/// A saved response: `<name>.json`, or `<name>.xml` for a feed that is RSS or Atom.
+/// A saved response: `<name>.json`, `<name>.xml` for a feed that is RSS or Atom, or `<name>.ics`
+/// for a calendar.
 private func fixture(_ name: String) throws -> Data {
-    let found = ["json", "xml"].lazy.compactMap {
+    let found = ["json", "xml", "ics"].lazy.compactMap {
         Bundle.module.url(forResource: name, withExtension: $0, subdirectory: "Fixtures")
     }
     return try Data(contentsOf: #require(found.first))
@@ -120,6 +121,144 @@ private func date(_ string: String) -> Date {
         #expect(during.maintenances.count == 1)
         let after = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: date("2026-12-15T16:30:00Z"))
         #expect(after.maintenances.isEmpty)
+    }
+}
+
+@Suite struct ICalendarFormatTests {
+    /// When `cineca-fallback.ics` was saved.
+    let saved = date("2026-12-11T16:28:00Z")
+    let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+
+    private func calendar(_ events: String) -> Data {
+        Data("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n\(events)\r\nEND:VCALENDAR\r\n".utf8)
+    }
+
+    private func maintenances(_ events: String, now: Date? = nil) throws -> [Maintenance] {
+        let all = Cluster(name: "All", site: "any", match: [])
+        return try ICalendarFormat().parse(calendar(events), for: all, now: now ?? saved).maintenances
+    }
+
+    @Test func readsOnlyThisClustersMaintenance() throws {
+        let status = try ICalendarFormat().parse(fixture("cineca-fallback"), for: leonardo, now: saved)
+        #expect(status.maintenances.count == 1)
+        let maintenance = try #require(status.nextMaintenance)
+        // The comma is escaped in the file, and the times are Rome's.
+        #expect(maintenance.title == "Scheduled Maintenance of Leonardo, December 15th")
+        #expect(maintenance.start == date("2026-12-15T07:00:00Z"))
+        #expect(maintenance.end == date("2026-12-15T16:00:00Z"))
+        #expect(maintenance.url?.host() == "www.hpc.cineca.it")
+        #expect(status.health == nil)
+    }
+
+    @Test func keepsMaintenanceInProgressAndDropsFinished() throws {
+        let format = ICalendarFormat()
+        let during = try format.parse(fixture("cineca-fallback"), for: leonardo, now: date("2026-12-15T10:00:00Z"))
+        #expect(during.maintenances.count == 1)
+        let after = try format.parse(fixture("cineca-fallback"), for: leonardo, now: date("2026-12-15T16:30:00Z"))
+        #expect(after.maintenances.isEmpty)
+    }
+
+    @Test func readsUTCTimesWholeDaysAndTheCalendarsZone() throws {
+        let utc = try maintenances("BEGIN:VEVENT\r\nSUMMARY:A\r\nDTSTART:20261220T070000Z\r\nEND:VEVENT")
+        #expect(utc.map(\.start) == [date("2026-12-20T07:00:00Z")])
+        #expect(utc.first?.end == nil)
+
+        let day = try maintenances(
+            "X-WR-TIMEZONE:Europe/Rome\r\nBEGIN:VEVENT\r\nSUMMARY:B\r\n"
+                + "DTSTART;VALUE=DATE:20261220\r\nDTEND;VALUE=DATE:20261221\r\nEND:VEVENT")
+        #expect(day.map(\.start) == [date("2026-12-19T23:00:00Z")])
+        #expect(day.first?.end == date("2026-12-20T23:00:00Z"))
+    }
+
+    @Test func joinsFoldedLinesAndSkipsWhatIsNotTheEvents() throws {
+        let found = try maintenances(
+            "BEGIN:VEVENT\r\nSUMMARY:Maintenance of the\r\n  storage\\; all day\r\nDTSTART:20261220T070000Z\r\n"
+                + "BEGIN:VALARM\r\nSUMMARY:Reminder\r\nEND:VALARM\r\nEND:VEVENT\r\n"
+                + "BEGIN:VEVENT\r\nSUMMARY:Called off\r\nDTSTART:20261221T070000Z\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\n"
+                + "BEGIN:VEVENT\r\nSUMMARY:No date\r\nEND:VEVENT")
+        #expect(found.map(\.title) == ["Maintenance of the storage; all day"])
+    }
+
+    @Test func rejectsWhatIsNotACalendar() {
+        let all = Cluster(name: "All", site: "any", match: [])
+        #expect(throws: FeedError.self) {
+            try ICalendarFormat().parse(Data("<html>Just a moment...</html>".utf8), for: all, now: saved)
+        }
+    }
+}
+
+@Suite struct FallbackTests {
+    let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+
+    private func cineca() throws -> Site {
+        try #require(Catalog.builtIn.site("cineca"))
+    }
+
+    @Test func theFallbackTellsWhatTheFeedTells() throws {
+        let site = try cineca()
+        let fromFeed = try site.format.parse(fixture("cineca"), for: leonardo, now: now)
+        let fromFallback = try site.format.parse(fixture("cineca-fallback"), for: leonardo, now: now)
+        #expect(fromFeed.maintenances.count == 1)
+        #expect(fromFallback.maintenances.map(\.title) == fromFeed.maintenances.map(\.title))
+        #expect(fromFallback.maintenances.map(\.start) == fromFeed.maintenances.map(\.start))
+        #expect(fromFallback.maintenances.map(\.end) == fromFeed.maintenances.map(\.end))
+    }
+
+    @Test func whatNeitherFormatReadsFailsWithTheFeedsError() throws {
+        let site = try cineca()
+        #expect(throws: DecodingError.self) {
+            try site.format.parse(Data("<html>Just a moment...</html>".utf8), for: leonardo, now: now)
+        }
+    }
+
+    @Test func theFallbackIsRequestedOnlyWhenTheSiteAnswersBadly() async throws {
+        let site = try cineca()
+        let blocked = FeedError(message: "HTTP 403")
+        #expect(site.fallbackRequests.count == 1)
+
+        var asked: [URL] = []
+        let good = try await FeedClient.documents(for: site) { url in
+            asked.append(url)
+            return Data("feed".utf8)
+        }
+        #expect(good == [Data("feed".utf8)])
+        #expect(asked == site.requests)
+
+        asked = []
+        let second = try await FeedClient.documents(for: site) { url in
+            asked.append(url)
+            if site.requests.contains(url) { throw blocked }
+            return Data("calendar".utf8)
+        }
+        #expect(second == [Data("calendar".utf8)])
+        #expect(asked == site.requests + site.fallbackRequests)
+    }
+
+    @Test func theFeedsErrorIsReportedWhenTheFallbackFailsToo() async throws {
+        let site = try cineca()
+        await #expect(throws: FeedError(message: "HTTP 403")) {
+            try await FeedClient.documents(for: site) { url in
+                throw FeedError(message: site.requests.contains(url) ? "HTTP 403" : "HTTP 500")
+            }
+        }
+    }
+
+    @Test func noFallbackIsTriedWithoutANetworkOrWithoutOne() async throws {
+        let site = try cineca()
+        var asked: [URL] = []
+        await #expect(throws: URLError.self) {
+            try await FeedClient.documents(for: site) { url in
+                asked.append(url)
+                throw URLError(.notConnectedToInternet)
+            }
+        }
+        #expect(asked == site.requests)
+
+        let plain = try #require(Catalog.builtIn.site("jsc"))
+        #expect(plain.fallbackRequests.isEmpty)
+        await #expect(throws: FeedError(message: "HTTP 500")) {
+            try await FeedClient.documents(for: plain) { _ in throw FeedError(message: "HTTP 500") }
+        }
     }
 }
 
@@ -817,7 +956,8 @@ private func date(_ string: String) -> Date {
     @Test(arguments: siteIDs) func requestsOnlyHTTPS(id: String) throws {
         let site = try site(id)
         #expect(!site.requests.isEmpty)
-        #expect((site.requests + [site.statusPage]).allSatisfy { $0.scheme == "https" && $0.host() != nil })
+        let urls = site.requests + site.fallbackRequests + [site.statusPage]
+        #expect(urls.allSatisfy { $0.scheme == "https" && $0.host() != nil })
     }
 
     @Test(arguments: siteIDs) func readsItsFixture(id: String) throws {
