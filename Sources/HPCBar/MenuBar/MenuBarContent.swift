@@ -60,23 +60,31 @@ struct MenuBarContent {
         }
     }
 
-    /// Two stacked units with a light on each, drawn here because no system symbol has this
-    /// shape. The silhouette is the same in every state: colour, when on, is all that changes.
+    /// An upright server tower: a status light on top and two drive slots under it, drawn here
+    /// because no system symbol has this shape. It stands on its narrow side to take little
+    /// room across the menu bar. The silhouette is the same in every state: colour, when on, is
+    /// all that changes.
     private static func rack(_ state: MenuBarState, colored: Bool, description: String) -> NSImage {
         let tint = colored ? color(for: state) : nil
-        // Drawn on an 18 by 16 grid and scaled down, to take less room in the menu bar.
-        let scale: CGFloat = 0.9
-        let image = NSImage(size: NSSize(width: 18 * scale, height: 16 * scale), flipped: false) { _ in
+        // Drawn on a 10 by 16 grid and scaled down to sit like the system symbols.
+        let scale: CGFloat = 0.95
+        let image = NSImage(size: NSSize(width: 10 * scale, height: 16 * scale), flipped: false) { _ in
             let transform = NSAffineTransform()
             transform.scale(by: scale)
             transform.concat()
             (tint ?? .black).set()
-            for y: CGFloat in [1, 8] {
-                let unit = NSBezierPath(
-                    roundedRect: NSRect(x: 1, y: y, width: 16, height: 7), xRadius: 2.6, yRadius: 2.6)
-                unit.lineWidth = 1.5
-                unit.stroke()
-                NSBezierPath(ovalIn: NSRect(x: 3.6, y: y + 2.6, width: 1.8, height: 1.8)).fill()
+            let body = NSBezierPath(
+                roundedRect: NSRect(x: 1, y: 1, width: 8, height: 14), xRadius: 2.4, yRadius: 2.4)
+            body.lineWidth = 1.5
+            body.stroke()
+            NSBezierPath(ovalIn: NSRect(x: 3.8, y: 10.2, width: 2.4, height: 2.4)).fill()
+            for y: CGFloat in [4.2, 6.8] {
+                let slot = NSBezierPath()
+                slot.move(to: NSPoint(x: 3.5, y: y))
+                slot.line(to: NSPoint(x: 6.5, y: y))
+                slot.lineWidth = 1.3
+                slot.lineCapStyle = .round
+                slot.stroke()
             }
             return true
         }
