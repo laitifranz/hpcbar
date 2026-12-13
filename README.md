@@ -15,6 +15,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence"></a>
 </p>
 
+**TL;DR:** a free macOS menu bar app that tells you at a glance whether your HPC clusters are up,
+and optionally lists your Slurm jobs. Clone, run `./Scripts/bundle.sh`, copy the app to
+`/Applications`.
+
 HPCBar shows whether the HPC clusters you use are up: service health, scheduled maintenance and
 announcements from each site's public status feed, and optionally your Slurm jobs and SSH
 certificate expiry. Seventeen sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF
