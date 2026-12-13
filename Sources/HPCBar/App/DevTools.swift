@@ -71,6 +71,22 @@ enum DevTools {
         let idleHosts = Set(clusters.dropFirst().dropLast().compactMap(\.sshHost))
         clusters.append(Cluster(name: "Lab cluster", site: nil, match: [], sshHost: "lab"))
         try? storage.saveClusters(clusters)
+        // A status read a few minutes ago, so the cards show health above the jobs instead of
+        // waiting for a first update: all operational, the first with a maintenance ahead.
+        var cache = Cache()
+        let fetched = Date.now.addingTimeInterval(-5 * 60)
+        for cluster in Cluster.defaults {
+            cache.statuses[cluster.name] = ClusterStatus(
+                services: [ServiceStatus(name: cluster.name, health: .ok)], fetchedAt: fetched
+            )
+        }
+        if let first = Cluster.defaults.first {
+            let morning = Calendar.current.startOfDay(for: fetched.addingTimeInterval(7 * 86400))
+            cache.statuses[first.name]?.maintenances = [
+                Maintenance(title: "Maintenance", start: morning.addingTimeInterval(8 * 3600))
+            ]
+        }
+        try? storage.saveCache(cache)
         let sample = """
             @@HPCBAR-BEGIN@@
             1|RUNNING|booster|05:12:00|N/A|None|train-vit-large-patch14-run3

@@ -71,6 +71,15 @@ To see it in another language, add the language to the command:
 build/HPCBar.app/Contents/MacOS/HPCBar --snapshot build/snapshots-it -AppleLanguages "(it)"
 ```
 
+The screenshots of the menu on the website are `menu.png` and `menu-jobs.png` from that folder,
+rendered in light appearance (add `-NSRequiresAquaSystemAppearance YES`) and copied to
+`docs/site/screenshots`. The README shows them in the website's frame, which is drawn into the
+files in `docs/readme`:
+
+```bash
+swift Scripts/frame_screenshots.swift docs/readme docs/site/screenshots/menu.png:down,none,none,ok docs/site/screenshots/menu-jobs.png:ok,ok,ok,none
+```
+
 ### Translations
 
 HPCBar is translated into Italian, French, Spanish and German. The English text in the code is the
