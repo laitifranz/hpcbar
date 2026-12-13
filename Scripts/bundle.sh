@@ -36,7 +36,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
     <key>CFBundleName</key><string>HPCBar</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleIdentifier</key><string>dev.hpcbar.HPCBar</string>
+    <key>CFBundleIdentifier</key><string>io.github.laitifranz.hpcbar</string>
     <key>CFBundleExecutable</key><string>HPCBar</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>

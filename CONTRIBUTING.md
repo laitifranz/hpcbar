@@ -100,11 +100,6 @@ data folder, and prints its size at each step. It requests no feed and runs no S
 3. Run the three checks above.
 4. Open the pull request and fill in the template. Add a screenshot for a UI change.
 
-Claude takes a first look at each pull request and leaves one comment: whether anything a
-maintainer needs is missing, and whether the change fits the ground rules below. It is a help to
-get the pull request ready, not a decision; a maintainer reads every pull request. Answer it by
-editing the description or pushing a commit, and the comment is updated.
-
 Keep a pull request to one topic. Name the branch `<your-name>/<meaningful-name>`, a short
 kebab-case description of the change such as `ada/add-nesi-site`.
 

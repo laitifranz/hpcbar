@@ -159,6 +159,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing guidelines.
 
 HPCBar is released under the [MIT License](LICENSE).
 
+HPCBar is an independent project. It is not affiliated with, or endorsed by, any of the computing
+centres whose status it shows; their names belong to their owners.
+
 ---
 
 <p align="center">
