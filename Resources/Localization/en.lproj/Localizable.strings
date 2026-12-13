@@ -440,6 +440,14 @@
 "%lld not current" = "%lld not current";
 "Checking jobs…" = "Checking jobs…";
 "Jobs not loaded yet" = "Jobs not loaded yet";
+/* Menu footer while status pages are downloaded. %@ is a list of 1 to 3 site names, e.g. "CINECA and NERSC". */
+"Reading the status of %@…" = "Reading the status of %@…";
+/* Menu footer while status pages are downloaded. %lld is 4 or more. */
+"Reading the status of %lld sites…" = "Reading the status of %lld sites…";
+/* Menu footer while login nodes are asked for the user's Slurm jobs. %@ is a list of 1 to 3 cluster names, e.g. "Leonardo and LUMI". */
+"Asking %@ for jobs…" = "Asking %@ for jobs…";
+/* Menu footer while login nodes are asked for jobs. %lld is 4 or more. */
+"Asking %lld clusters for jobs…" = "Asking %lld clusters for jobs…";
 /* %@ is a site identifier typed by the user in a configuration file. */
 "Unknown site “%@”" = "Unknown site “%@”";
 /* Subtitle of a cluster with no status page; followed by " · " and its SSH host. */

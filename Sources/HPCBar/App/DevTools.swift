@@ -7,8 +7,8 @@ import SwiftUI
 /// - `HPCBar --snapshot <folder>` renders the menu, each settings pane at its size in the
 ///   settings window, the two sheets of the Clusters pane, the whole settings window and the
 ///   welcome window of the first launch to PNG files and exits. Most come from the saved data;
-///   the menu with jobs, the paused menu, the menu with an outdated status and the custom menu
-///   bar text come from made-up data. Nothing is requested and no SSH runs.
+///   the menu with jobs, the paused menu, the menu with an outdated status, the menu in the
+///   middle of a refresh and the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
 /// - `HPCBar --selftest-popover` opens the real popover, hides and shows clusters
 ///   and prints the popover's size at each step. It works on a temporary copy of
 ///   the data folder, so real settings are never touched.
@@ -25,6 +25,7 @@ enum DevTools {
             Task { @MainActor in
                 await writeJobsSnapshot(to: folder)
                 await writeOutdatedSnapshot(to: folder)
+                await writeLoadingSnapshot(to: folder)
                 exit(0)
             }
             return true
@@ -122,6 +123,34 @@ enum DevTools {
         )
         await store.refresh(manual: false)
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-outdated.png"))
+    }
+
+    /// The menu while feeds and login nodes have not answered yet, so the footer that names
+    /// them can be checked. The requests never finish; the store is thrown away.
+    private static func writeLoadingSnapshot(to folder: URL) async {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-snapshot-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        var clusters = Array(Cluster.defaults.prefix(2))
+        for index in clusters.indices { clusters[index].sshHost = "sample-\(index)" }
+        try? storage.saveClusters(clusters)
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in
+                try await Task.sleep(for: .seconds(60))
+                throw FeedError(message: "sample data")
+            },
+            runSSH: { _, _, _ in
+                try await Task.sleep(for: .seconds(60))
+                throw SSHError(message: "sample data")
+            }
+        )
+        let feeds = Task { await store.refresh(manual: false) }
+        let jobs = Task { await store.refreshJobs(manual: false) }
+        try? await Task.sleep(for: .milliseconds(300))
+        write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-loading.png"))
+        feeds.cancel()
+        jobs.cancel()
     }
 
     /// A real window with its title bar and toolbar, drawn far off screen.

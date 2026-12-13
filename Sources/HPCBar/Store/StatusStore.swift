@@ -20,7 +20,10 @@ final class StatusStore {
     /// Per cluster: why the jobs shown are missing or not current.
     private(set) var jobNotes: [String: String] = [:]
     private(set) var isRefreshingJobs = false
+    /// The feeds and login nodes that have not answered yet, for the menu to name.
+    private(set) var activity = RefreshActivity()
     /// The names of the clusters whose login node is being asked for jobs right now.
+    /// Stored apart from `activity`, so a feed answering does not redraw every card.
     private(set) var clustersLoadingJobs: Set<String> = []
     /// Advanced on every tick so relative times in the menu stay current.
     private(set) var now = Date.now
@@ -200,7 +203,10 @@ final class StatusStore {
         await refreshCertificates(onDemand: manual)
         guard !isPaused, !isRefreshing else { return false }
         isRefreshing = true
-        defer { isRefreshing = false }
+        defer {
+            isRefreshing = false
+            activity.startFeeds([])
+        }
 
         // Marked as attempted before any request starts, so nothing that runs while the
         // downloads are awaited finds the same feed due again.
@@ -215,7 +221,10 @@ final class StatusStore {
         }
         guard !due.isEmpty else { return false }
 
-        let downloads = await Self.download(due, with: fetch)
+        activity.startFeeds(due.map { .init(id: $0.id, name: $0.name) })
+        let downloads = await Self.download(due, with: fetch) { [weak self] id in
+            self?.activity.finishFeed(id)
+        }
         // Applied here, on the main actor and in catalog order whichever site answered first,
         // so the store is written by one result at a time and notifications keep their order.
         for (site, download) in zip(due, downloads) {
@@ -241,12 +250,21 @@ final class StatusStore {
     ///
     /// A task per site and not a task group: in an optimized build a group here ended with
     /// downloads still running, which lost their results and crashed when they finished.
+    /// `finished` is told each site as its answer arrives, whichever comes first.
     private nonisolated static func download(
-        _ sites: [Site], with fetch: @escaping @Sendable (Site) async throws -> [Data]
+        _ sites: [Site], with fetch: @escaping @Sendable (Site) async throws -> [Data],
+        finished: @escaping @MainActor @Sendable (String) -> Void
     ) async -> [Result<[Data], any Error>] {
-        let tasks = sites.map { site in Task { try await fetch(site) } }
+        let tasks = sites.map { site in
+            Task { () -> Result<[Data], any Error> in
+                let answer: Result<[Data], any Error>
+                do { answer = .success(try await fetch(site)) } catch { answer = .failure(error) }
+                await finished(site.id)
+                return answer
+            }
+        }
         var answers: [Result<[Data], any Error>] = []
-        for task in tasks { answers.append(await task.result) }
+        for task in tasks { answers.append(await task.value) }
         return answers
     }
 
@@ -282,6 +300,7 @@ final class StatusStore {
         isRefreshingJobs = true
         defer {
             isRefreshingJobs = false
+            activity.startJobs([])
             clustersLoadingJobs = []
         }
 
@@ -301,12 +320,14 @@ final class StatusStore {
             due.append((cluster.name, host))
         }
         guard !due.isEmpty else { return false }
+        activity.startJobs(due.map { .init(id: $0.name, name: $0.name) })
         clustersLoadingJobs = Set(due.map(\.name))
 
         // One connection and one command per cluster, all clusters at the same time.
         let runSSH = runSSH
         let connectTimeout = preferences.jobs.connectTimeoutSeconds
-        let results = await withTaskGroup(of: (String, Result<String, any Error>).self) { group in
+        // Each answer is shown as it arrives, so a slow login node does not hold up the others.
+        await withTaskGroup(of: (String, Result<String, any Error>).self) { group in
             for (name, host) in due {
                 group.addTask {
                     do {
@@ -316,18 +337,17 @@ final class StatusStore {
                     }
                 }
             }
-            var collected: [(String, Result<String, any Error>)] = []
-            for await result in group { collected.append(result) }
-            return collected
-        }
-        for (name, result) in results {
-            do {
-                jobs[name] = JobSnapshot(jobs: try Slurm.parseJobs(try result.get(), now: now), fetchedAt: now)
-                jobNotes[name] = nil
-                jobFailures[name] = 0
-            } catch {
-                jobFailures[name, default: 0] += 1
-                jobNotes[name] = String(localized: "Jobs unavailable: \(error.localizedDescription)")
+            for await (name, result) in group {
+                do {
+                    jobs[name] = JobSnapshot(jobs: try Slurm.parseJobs(try result.get(), now: now), fetchedAt: now)
+                    jobNotes[name] = nil
+                    jobFailures[name] = 0
+                } catch {
+                    jobFailures[name, default: 0] += 1
+                    jobNotes[name] = String(localized: "Jobs unavailable: \(error.localizedDescription)")
+                }
+                activity.finishJobs(name)
+                clustersLoadingJobs.remove(name)
             }
         }
         saveCache()

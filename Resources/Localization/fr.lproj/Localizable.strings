@@ -440,6 +440,10 @@
 "%lld not current" = "%lld en retard";
 "Checking jobs…" = "Vérification des jobs…";
 "Jobs not loaded yet" = "Jobs pas encore chargés";
+"Reading the status of %@…" = "Lecture de l’état de %@…";
+"Reading the status of %lld sites…" = "Lecture de l’état de %lld sites…";
+"Asking %@ for jobs…" = "Demande des jobs à %@…";
+"Asking %lld clusters for jobs…" = "Demande des jobs à %lld clusters…";
 /* %@ is a site identifier typed by the user in a configuration file. */
 "Unknown site “%@”" = "Site inconnu « %@ »";
 /* Subtitle of a cluster with no status page; followed by " · " and its SSH host. */

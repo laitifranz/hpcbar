@@ -232,6 +232,28 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         #expect(Phrases.jobsPlaceholder(loading: false) == "Jobs not loaded yet")
     }
 
+    @Test func theFooterNamesWhatARefreshIsWaitingFor() {
+        var activity = RefreshActivity()
+        #expect(Phrases.activity(activity).isEmpty)
+
+        activity.startFeeds([.init(id: "a", name: "CINECA"), .init(id: "b", name: "NERSC")])
+        activity.startJobs([.init(id: "Leonardo", name: "Leonardo")])
+        #expect(
+            Phrases.activity(activity) == ["Reading the status of CINECA and NERSC…", "Asking Leonardo for jobs…"])
+
+        // Once one answers, only the other is named: what stays is the slow one.
+        activity.finishFeed("a")
+        activity.finishJobs("Leonardo")
+        #expect(Phrases.activity(activity) == ["Reading the status of NERSC…"])
+
+        activity.startJobs((1...4).map { .init(id: "\($0)", name: "C\($0)") })
+        #expect(Phrases.activity(activity).last == "Asking 4 clusters for jobs…")
+
+        activity.finishFeed("b")
+        activity.startJobs([])
+        #expect(activity.isEmpty)
+    }
+
     @Test func theJobsSummaryCountsRunningAndPending() {
         let jobs = [
             Job(id: "1", name: "a", state: "RUNNING", partition: "gpu"),

@@ -206,7 +206,13 @@ private final class LoadingWatch {
     var store: StatusStore?
     private(set) var seen: Set<String> = []
 
-    func look() { seen = store?.clustersLoadingJobs ?? [] }
+    /// The clusters that had jobs at the last look.
+    private(set) var sawJobs: Set<String> = []
+
+    func look() {
+        seen = store?.clustersLoadingJobs ?? []
+        sawJobs = Set(store?.jobs.keys.map { $0 } ?? [])
+    }
 }
 
 private final class Counter: @unchecked Sendable {
@@ -271,6 +277,33 @@ private final class Counter: @unchecked Sendable {
         await store.refreshJobs(manual: false)
         #expect(watch.seen == ["JUPITER"])
         #expect(store.clustersLoadingJobs.isEmpty)
+    }
+
+    /// A fast login node's jobs are shown, and it stops being waited for, before a slow one answers.
+    @Test func eachLoginNodeIsShownAsItAnswers() async throws {
+        let storage = Storage(directory: directory)
+        try storage.saveClusters([
+            cluster("FAST", host: "fast", certificate: nil), cluster("SLOW", host: "slow", certificate: nil),
+        ])
+        let watch = LoadingWatch()
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "offline") },
+            runSSH: { [ssh] host, _, _ in
+                if host == "slow" {
+                    // Long enough for the fast answer to be applied on the main actor.
+                    try await Task.sleep(for: .milliseconds(200))
+                    await watch.look()
+                }
+                return try await ssh.run(host: host)
+            }
+        )
+        watch.store = store
+        await store.refreshJobs(manual: false)
+        #expect(watch.seen == ["SLOW"])
+        #expect(watch.sawJobs == ["FAST"])
+        #expect(store.activity.isEmpty)
+        #expect(store.jobs.keys.sorted() == ["FAST", "SLOW"])
     }
 
     @Test func refreshingJobsOnDemandTooSoonSaysWhenItWorksAgain() async throws {

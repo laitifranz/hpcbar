@@ -52,6 +52,35 @@ public enum Phrases {
         outdated ? "\(health.label) · \(relative(fetchedAt, to: now))" : health.label
     }
 
+    /// What a refresh is waiting for: a line for the feeds, then one for the login nodes.
+    /// The footer shows the first in place of the update time and all of them on hover, so it
+    /// keeps one line and the menu does not change size. Each name leaves as its request
+    /// answers, so what stays is the slow one. Empty when nothing is pending.
+    public static func activity(_ activity: RefreshActivity) -> [String] {
+        var lines: [String] = []
+        if !activity.feeds.isEmpty {
+            lines.append(
+                activity.feeds.count <= listedWaits
+                    ? String(localized: "Reading the status of \(names(activity.feeds))…")
+                    : String(localized: "Reading the status of \(activity.feeds.count) sites…"))
+        }
+        if !activity.jobs.isEmpty {
+            lines.append(
+                activity.jobs.count <= listedWaits
+                    ? String(localized: "Asking \(names(activity.jobs)) for jobs…")
+                    : String(localized: "Asking \(activity.jobs.count) clusters for jobs…"))
+        }
+        return lines
+    }
+
+    /// Up to this many requests are named; more are counted, so the line stays short.
+    private static let listedWaits = 3
+
+    /// "CINECA", "CINECA and NERSC", "CINECA, NERSC and LUMI" in the user's language.
+    private static func names(_ waiting: [RefreshActivity.Waiting]) -> String {
+        waiting.map(\.name).formatted(.list(type: .and))
+    }
+
     /// In place of the jobs of a cluster that has none read yet.
     public static func jobsPlaceholder(loading: Bool) -> String {
         loading ? String(localized: "Checking jobs…") : String(localized: "Jobs not loaded yet")
