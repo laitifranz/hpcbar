@@ -9,10 +9,12 @@ struct MenuFooter: View {
     /// Shown for a few seconds in place of the update time, as the answer to a press of refresh.
     @State private var notice: String?
 
-    private var updatedText: String {
+    /// When the status and the jobs were last read: the line, and what is on hover when no
+    /// refresh is under way.
+    private var updated: (line: String, tooltip: String?) {
         Phrases.updated(
-            newest: store.newestUpdate, notCurrent: store.clustersNotCurrent, of: store.clustersWithFeed.count,
-            now: store.now)
+            newest: store.newestUpdate, jobs: store.newestJobCheck, notCurrent: store.clustersNotCurrent,
+            of: store.clustersWithFeed.count, now: store.now)
     }
 
     private var isBusy: Bool { store.isRefreshing || store.isRefreshingJobs }
@@ -25,17 +27,18 @@ struct MenuFooter: View {
     var body: some View {
         // What the refresh under way is waiting for. Empty when none is.
         let activityLines = Phrases.activity(store.activity)
+        let updated = self.updated
         HStack(spacing: Metrics.menuSpacing) {
             // While a refresh waits, the first thing it waits for replaces the update time and
             // the rest is on hover: one line either way, so the menu keeps its size.
-            Text(notice ?? activityLines.first ?? updatedText)
+            Text(notice ?? activityLines.first ?? updated.line)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 // The answer to a press of refresh wraps as before: it is longer in some
                 // languages, and it lasts only a few seconds.
                 .lineLimit(notice == nil ? 1 : nil)
                 .truncationMode(.middle)
-                .help(activityLines.joined(separator: "\n"))
+                .help(activityLines.isEmpty ? updated.tooltip ?? "" : activityLines.joined(separator: "\n"))
 
             Spacer()
 

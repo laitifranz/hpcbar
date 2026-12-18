@@ -410,6 +410,11 @@ final class StatusStore {
         visibleClusters.compactMap { statuses[$0.name]?.fetchedAt }.max()
     }
 
+    /// When the jobs were last checked on any shown cluster.
+    var newestJobCheck: Date? {
+        visibleClusters.compactMap { jobs[$0.name]?.fetchedAt }.max()
+    }
+
     /// The shown clusters that have a status feed.
     var clustersWithFeed: [Cluster] { visibleClusters.filter { $0.site != nil } }
 

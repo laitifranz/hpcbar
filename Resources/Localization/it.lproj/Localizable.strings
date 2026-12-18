@@ -431,13 +431,12 @@
 "Updates paused until %@" = "Aggiornamenti sospesi fino alle %@";
 /* Shown when Refresh is pressed too soon. %@ is a duration, e.g. "30 seconds". */
 "Just checked. Refresh again in %@." = "Controllo appena eseguito. Riprova tra %@.";
-"Not updated yet" = "Non ancora aggiornato";
-/* Menu footer. %@ is a relative time, e.g. "8 minutes ago" or "just now". */
-"Updated %@" = "Aggiornato %@";
-/* Menu footer, after the update time: one cluster shows a status older than the others. */
-"1 not current" = "1 in ritardo";
-/* Menu footer, after the update time: %lld (2 or more) clusters show a status older than the others. */
-"%lld not current" = "%lld in ritardo";
+"Status not checked yet" = "Stato non ancora controllato";
+"Status %@" = "Stato %@";
+"Status %@ · Jobs %@" = "Stato %1$@ · Job %2$@";
+"Status %@ · 1 not current" = "Stato %@ · 1 non aggiornato";
+"Status %@ · %lld not current" = "Stato %1$@ · %2$lld non aggiornati";
+"Jobs checked %@" = "Job controllati %@";
 "Checking jobs…" = "Controllo dei job…";
 "Jobs not loaded yet" = "Job non ancora caricati";
 "Reading the status of %@…" = "Lettura dello stato di %@…";

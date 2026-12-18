@@ -424,20 +424,24 @@
 
 /* ---- Phrases ---- */
 
-/* Stands in for a relative time such as "8 minutes ago" when under a minute. Lowercase: it ends sentences like "Updated just now". */
+/* Stands in for a relative time such as "8 minutes ago" when under a minute. Lowercase: it ends sentences like "Status just now". */
 "just now" = "just now";
 "Updates paused" = "Updates paused";
 /* Banner in the menu. %@ is a time of day, e.g. 17:30. */
 "Updates paused until %@" = "Updates paused until %@";
 /* Shown when Refresh is pressed too soon. %@ is a duration, e.g. "30 seconds". */
 "Just checked. Refresh again in %@." = "Just checked. Refresh again in %@.";
-"Not updated yet" = "Not updated yet";
-/* Menu footer. %@ is a relative time, e.g. "8 minutes ago" or "just now". */
-"Updated %@" = "Updated %@";
-/* Menu footer, after the update time: one cluster shows a status older than the others. */
-"1 not current" = "1 not current";
-/* Menu footer, after the update time: %lld (2 or more) clusters show a status older than the others. */
-"%lld not current" = "%lld not current";
+"Status not checked yet" = "Status not checked yet";
+/* Menu footer when no cluster has a status from its feed and no clusters are behind; the jobs are not shown. %@ is a relative time, e.g. "8 minutes ago" or "just now". Keep it short: the line has little room. */
+"Status %@" = "Status %@";
+/* Menu footer: when the status feeds were last read, then when the jobs were last checked over SSH, which happens each time the menu opens. Both are relative times, e.g. "8 minutes ago" or "just now". Keep it short: the line has little room. */
+"Status %@ · Jobs %@" = "Status %1$@ · Jobs %2$@";
+/* Menu footer: when the status feeds were last read (%@, a relative time), and that one cluster shows a status older than the others. */
+"Status %@ · 1 not current" = "Status %@ · 1 not current";
+/* Menu footer: when the status feeds were last read (%1$@, a relative time), and that %2$lld (2 or more) clusters show a status older than the others. */
+"Status %@ · %lld not current" = "Status %1$@ · %2$lld not current";
+/* Tooltip of the menu footer, when the line has no room for the jobs: when the jobs were last checked over SSH. %@ is a relative time, e.g. "8 minutes ago" or "just now". */
+"Jobs checked %@" = "Jobs checked %@";
 "Checking jobs…" = "Checking jobs…";
 "Jobs not loaded yet" = "Jobs not loaded yet";
 /* Menu footer while status pages are downloaded. %@ is a list of 1 to 3 site names, e.g. "CINECA and NERSC". */

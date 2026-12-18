@@ -29,21 +29,36 @@ public enum Phrases {
         return String(localized: "Just checked. Refresh again in \(duration(seconds: rounded)).")
     }
 
-    /// The line at the bottom of the menu: when a feed was last read, and how many clusters
-    /// that reading left behind. A number and no names, so the line is as long with ten
-    /// clusters behind as with one; each card says what is wrong with its own.
+    /// The line at the bottom of the menu and its tooltip: when the status feeds were last
+    /// read, when the jobs were last checked, and how many clusters that reading left behind.
+    /// The jobs get their own time because they are checked each time the menu opens and the
+    /// feeds only once per interval: one time for both read as if opening the menu changed
+    /// nothing. A count of clusters behind takes the place of the jobs time, which then moves to
+    /// the tooltip, so the line stays short enough for one line in every language. A number and
+    /// no names, so the line is as long with ten clusters behind as with one; each card says
+    /// what is wrong with its own.
     /// - Parameters:
     ///   - newest: when the most recent status shown was read. Nil when there is none yet.
+    ///   - jobs: when the jobs were last checked. Nil when they never were, or no cluster has
+    ///     an SSH host.
     ///   - notCurrent: how many clusters show a status older than that, or none at all.
     ///   - total: how many clusters have a status feed.
-    public static func updated(newest: Date?, notCurrent: Int, of total: Int, now: Date) -> String {
-        guard let newest else { return String(localized: "Not updated yet") }
-        let updated = String(localized: "Updated \(relative(newest, to: now))")
+    public static func updated(
+        newest: Date?, jobs: Date?, notCurrent: Int, of total: Int, now: Date
+    ) -> (line: String, tooltip: String?) {
+        let jobsChecked = jobs.map { String(localized: "Jobs checked \(relative($0, to: now))") }
+        guard let newest else { return (String(localized: "Status not checked yet"), jobsChecked) }
+        let status = relative(newest, to: now)
         // With every cluster behind, the time alone already says so.
-        guard notCurrent > 0, notCurrent < total else { return updated }
-        let behind =
-            notCurrent == 1 ? String(localized: "1 not current") : String(localized: "\(notCurrent) not current")
-        return "\(updated) · \(behind)"
+        guard notCurrent > 0, notCurrent < total else {
+            guard let jobs else { return (String(localized: "Status \(status)"), nil) }
+            return (String(localized: "Status \(status) · Jobs \(relative(jobs, to: now))"), nil)
+        }
+        let line =
+            notCurrent == 1
+            ? String(localized: "Status \(status) · 1 not current")
+            : String(localized: "Status \(status) · \(notCurrent) not current")
+        return (line, jobsChecked)
     }
 
     /// A cluster's health in words. An outdated one says how old it is, so that it is not

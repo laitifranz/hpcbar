@@ -165,13 +165,30 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
 
     @Test func theFooterCountsClustersBehindWithoutNamingThem() {
         let hoursAgo = now.addingTimeInterval(-12 * 3600)
-        #expect(Phrases.updated(newest: nil, notCurrent: 0, of: 3, now: now) == "Not updated yet")
-        #expect(Phrases.updated(newest: now, notCurrent: 0, of: 3, now: now) == "Updated just now")
-        #expect(Phrases.updated(newest: now, notCurrent: 1, of: 3, now: now) == "Updated just now · 1 not current")
-        #expect(Phrases.updated(newest: now, notCurrent: 9, of: 10, now: now) == "Updated just now · 9 not current")
+        func line(_ newest: Date?, _ behind: Int, of total: Int) -> String {
+            Phrases.updated(newest: newest, jobs: nil, notCurrent: behind, of: total, now: now).line
+        }
+        #expect(line(nil, 0, of: 3) == "Status not checked yet")
+        #expect(line(now, 0, of: 3) == "Status just now")
+        #expect(line(now, 1, of: 3) == "Status just now · 1 not current")
+        #expect(line(now, 9, of: 10) == "Status just now · 9 not current")
         // Every cluster behind: the time says it.
-        let all = Phrases.updated(newest: hoursAgo, notCurrent: 3, of: 3, now: now)
-        #expect(all.hasPrefix("Updated ") && !all.contains("not current"))
+        let all = line(hoursAgo, 3, of: 3)
+        #expect(all.hasPrefix("Status ") && !all.contains("not current"))
+    }
+
+    @Test func theFooterGivesTheJobsTheirOwnTime() {
+        let earlier = now.addingTimeInterval(-25 * 60)
+        let current = Phrases.updated(newest: earlier, jobs: now, notCurrent: 0, of: 3, now: now)
+        #expect(current.line.hasPrefix("Status ") && current.line.hasSuffix(" · Jobs just now"))
+        #expect(current.tooltip == nil)
+        // A count of clusters behind takes the jobs' place, and they move to the tooltip.
+        let behind = Phrases.updated(newest: earlier, jobs: now, notCurrent: 1, of: 3, now: now)
+        #expect(behind.line.hasSuffix(" · 1 not current"))
+        #expect(behind.tooltip == "Jobs checked just now")
+        let never = Phrases.updated(newest: nil, jobs: now, notCurrent: 0, of: 3, now: now)
+        #expect(never.line == "Status not checked yet" && never.tooltip == "Jobs checked just now")
+        #expect(Phrases.updated(newest: nil, jobs: nil, notCurrent: 0, of: 3, now: now).tooltip == nil)
     }
 
     @Test func aPauseWithoutAnEndNamesNone() {
