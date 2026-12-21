@@ -112,6 +112,7 @@ and test it value by value, as `JSCFormat.health` does.
 | partial outage, major, disrupted | `.major` |
 | major outage, critical, down, offline | `.down` |
 | under maintenance | none: report a `Maintenance` running now instead |
+| a running maintenance with a stated impact (full outage, partial outage, degraded performance) | that impact as the health of what it affects, and the `Maintenance` too. Only when the feed states the impact itself, as the Waldur portal does; "no impact" is no health |
 | anything unrecognised | none: leave the service out. Never guess `.ok` |
 
 Leave `services` empty if the feed has no health; the card then shows a neutral grey dot rather
@@ -143,6 +144,7 @@ place by name and without moving the sites already there:
 | `format` | An instance of the format |
 | `feed` | The feed address handed to the format |
 | `fallback` | Optional, and rare: a second format and feed address that tell the same, read when the feed cannot be (CINECA's calendar as JSON and as `.ics`). Save its response as `<id>-fallback.<ext>` and test that both yield the same |
+| `supplement` | Optional: a format and feed address that can announce maintenance the site's own feed misses, such as the EuroHPC portal (`Site.euroHPCFeed` with `WaldurFormat`) for a site whose systems it allocates. Use it only when such a feed exists and matches the site's clusters with the same `match` patterns. It is requested after the site's feed or fallback was read, once per refresh however many sites share it. Its windows are added to the site's own, the site's own feed wins when both have one starting within an hour, and when it cannot be read it is passed over in silence. Its health is shown only when the site's own feed tells none for the cluster. Its fixture is the fixture of the site that has it as its feed, so a supplement feed is also a site of the catalog |
 | `statusPage` | The page a person opens, not the feed URL |
 | `clusters` | The machines users can tick, most used first |
 
@@ -180,9 +182,9 @@ Add a row to the site table in `docs/clusters-and-menu-bar.md` (section "Support
 the cluster to its site's row. For a new site, also:
 
 - `README.md`: add its name to the list of built-in sites (section "Settings") and correct the
-  count in the first paragraph ("Seventeen sites");
+  count in the first paragraph ("Eighteen sites");
 - `docs/site/index.html`: add it to the site table and correct the count, which is written in
-  three places (search for "17 " and "Seventeen");
+  three places (search for "18 " and "Eighteen");
 - `docs/site/llms.txt`: add it to "Built-in sites" and correct the count there.
 
 ```bash

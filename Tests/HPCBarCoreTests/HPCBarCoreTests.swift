@@ -27,6 +27,14 @@ private func siteFixtures(_ id: String) throws -> [Data] {
     try siteFixtures(#require(Catalog.builtIn.site(id)))
 }
 
+/// What `FeedClient` hands over for a site: its own saved responses, followed by those of its
+/// supplement, which is a site of the catalog too (EuroHPC), so its fixture is that site's.
+private func clientFixtures(_ site: Site) throws -> [Data] {
+    guard !site.supplementRequests.isEmpty else { return try siteFixtures(site) }
+    let supplement = try #require(Catalog.builtIn.sites.first { $0.requests == site.supplementRequests })
+    return try siteFixtures(site) + siteFixtures(supplement)
+}
+
 /// When the fixtures of the sites added on 2026-11-28 were saved.
 private let saved = try! Date("2026-11-28T18:05:00Z", strategy: .iso8601)
 
@@ -219,19 +227,19 @@ private func date(_ string: String) -> Date {
         var asked: [URL] = []
         let good = try await FeedClient.documents(for: site) { url in
             asked.append(url)
-            return Data("feed".utf8)
+            return Data(site.supplementRequests.contains(url) ? "supplement".utf8 : "feed".utf8)
         }
-        #expect(good == [Data("feed".utf8)])
-        #expect(asked == site.requests)
+        #expect(good == [Data("feed".utf8), Data("supplement".utf8)])
+        #expect(asked == site.requests + site.supplementRequests)
 
         asked = []
         let second = try await FeedClient.documents(for: site) { url in
             asked.append(url)
             if site.requests.contains(url) { throw blocked }
-            return Data("calendar".utf8)
+            return Data(site.supplementRequests.contains(url) ? "supplement".utf8 : "calendar".utf8)
         }
-        #expect(second == [Data("calendar".utf8)])
-        #expect(asked == site.requests + site.fallbackRequests)
+        #expect(second == [Data("calendar".utf8), Data("supplement".utf8)])
+        #expect(asked == site.requests + site.fallbackRequests + site.supplementRequests)
     }
 
     @Test func theFeedsErrorIsReportedWhenTheFallbackFailsToo() async throws {
@@ -259,6 +267,406 @@ private func date(_ string: String) -> Date {
         await #expect(throws: FeedError(message: "HTTP 500")) {
             try await FeedClient.documents(for: plain) { _ in throw FeedError(message: "HTTP 500") }
         }
+    }
+}
+
+@Suite struct WaldurFormatTests {
+    /// When `eurohpc.json` was saved.
+    let saved = date("2026-12-21T09:10:34Z")
+    let format = WaldurFormat()
+    let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+    let deucalion = Cluster(name: "Deucalion", site: "eurohpc", match: ["Deucalion"])
+
+    private func parse(_ cluster: Cluster, now: Date? = nil) throws -> ClusterStatus {
+        try format.parse(fixture("eurohpc"), for: cluster, now: now ?? saved)
+    }
+
+    private func announcement(
+        uuid: String, name: String, state: String = "Scheduled", start: String, end: String? = nil,
+        offerings: [String] = ["Leonardo BOOSTER"]
+    ) -> String {
+        let names = offerings.map { #"{"offering_name": "\#($0)"}"# }.joined(separator: ", ")
+        let end = end.map { #""\#($0)""# } ?? "null"
+        return #"""
+            {"uuid": "\#(uuid)", "name": "\#(name)", "state": "\#(state)", "external_reference_url": "",
+             "scheduled_start": "\#(start)", "scheduled_end": \#(end), "actual_start": null, "actual_end": null,
+             "affected_offerings": [\#(names)]}
+            """#
+    }
+
+    @Test func readsOnlyThisClustersAnnouncements() throws {
+        let status = try parse(leonardo)
+        #expect(status.maintenances.map(\.title) == ["Leonardo temporary suspension of access and production"])
+        #expect(try parse(Cluster(name: "Pitagora", site: "cineca", match: ["Pitagora"])).maintenances.isEmpty)
+        #expect(try parse(deucalion).maintenances.map(\.title) == ["Cooling system maintenance"])
+    }
+
+    @Test func readsTheValuesOfAnAnnouncement() throws {
+        let window = try #require(parse(leonardo).nextMaintenance)
+        #expect(window.start == date("2026-12-17T15:25:00Z"))
+        #expect(window.end == date("2026-12-23T17:00:00Z"))
+        #expect(
+            window.url?.absoluteString
+                == "https://www.hpc.cineca.it/newsletter/temporary-suspension-of-login-nodes-access-to-leonardo-and-pitagora-due-to-security-vulnerability/"
+        )
+    }
+
+    @Test func oneWindowPerAnnouncementHoweverManyOfferingsMatch() throws {
+        // The announcement lists "Deucalion GPU", "Deucalion CPU ARM" and "Deucalion CPU X86".
+        let windows = try parse(deucalion).maintenances
+        #expect(windows.count == 1)
+        #expect(windows.first?.start == date("2026-12-21T08:00:00Z"))
+        #expect(windows.first?.end == date("2026-12-24T18:00:00Z"))
+        #expect(windows.first?.url == nil)
+    }
+
+    @Test func anAnnouncementWithoutOfferingsIsMatchedByItsTitle() throws {
+        let lumi = Cluster(name: "LUMI", site: "eurohpc", match: ["LUMI"])
+        let windows = try parse(lumi).maintenances
+        #expect(
+            windows.map(\.title) == [
+                "LUMI access interruption 23–28 December", "LUMI software upgrade 2027.01.11 - .01.29",
+            ])
+        #expect(windows.first?.start == date("2026-12-23T14:00:00Z"))
+        #expect(windows.first?.end == date("2026-12-28T06:00:00Z"))
+        // Matched by the offerings it names, not by its title.
+        let partitions = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-C", "LUMI-G", "Login Nodes"])
+        #expect(try parse(partitions).maintenances.map(\.title) == ["LUMI software upgrade 2027.01.11 - .01.29"])
+    }
+
+    @Test func aScheduledWindowThatIsOverIsDropped() throws {
+        let lumi = Cluster(name: "LUMI", site: "eurohpc", match: ["LUMI"])
+        let later = try parse(lumi, now: date("2026-12-28T07:00:00Z"))
+        #expect(later.maintenances.map(\.title) == ["LUMI software upgrade 2027.01.11 - .01.29"])
+    }
+
+    @Test func aWindowInProgressIsKeptWhileItIsListed() throws {
+        let during = try parse(leonardo, now: date("2026-12-22T12:00:00Z"))
+        #expect(during.maintenances.first?.end == date("2026-12-23T17:00:00Z"))
+        // Past its announced end it is still listed, so it still runs, until a time no one knows.
+        let past = try parse(leonardo, now: date("2026-12-24T12:00:00Z"))
+        #expect(past.maintenances.count == 1)
+        #expect(past.maintenances.first?.start == date("2026-12-17T15:25:00Z"))
+        #expect(past.maintenances.first?.end == nil)
+    }
+
+    @Test func anUnknownStateIsDropped() throws {
+        let json =
+            "[" + announcement(uuid: "a", name: "Done", state: "Completed", start: "2026-12-22T08:00:00+00:00")
+            + ", " + announcement(uuid: "b", name: "Odd", state: "Postponed", start: "2026-12-22T08:00:00+00:00")
+            + ", " + announcement(uuid: "c", name: "Kept", start: "2026-12-22T08:00:00+00:00") + "]"
+        let status = try format.parse(Data(json.utf8), for: leonardo, now: saved)
+        #expect(status.maintenances.map(\.title) == ["Kept"])
+    }
+
+    @Test func duplicatesAreDropped() throws {
+        let json =
+            "[" + announcement(uuid: "a", name: "Work", start: "2026-12-22T08:00:00+00:00")
+            + ", " + announcement(uuid: "a", name: "Work again", start: "2026-12-23T08:00:00+00:00")
+            + ", " + announcement(uuid: "b", name: "Work", start: "2026-12-22T08:00:00+00:00")
+            + ", " + announcement(uuid: "c", name: "Work", start: "2026-12-24T08:00:00Z", end: "2026-12-24T10:00:00Z")
+            + "]"
+        let status = try format.parse(Data(json.utf8), for: leonardo, now: saved)
+        #expect(status.maintenances.map(\.start) == [date("2026-12-22T08:00:00Z"), date("2026-12-24T08:00:00Z")])
+        #expect(status.maintenances.last?.end == date("2026-12-24T10:00:00Z"))
+    }
+
+    @Test func detailsSayWhichOfferingsAreAffectedAndHow() throws {
+        // Leonardo's is in progress: its offerings and their impact are told as health, so only
+        // the description is left.
+        let window = try #require(parse(leonardo).nextMaintenance)
+        #expect(
+            window.details
+                == "Access suspended. Compute nodes and running jobs not affected. "
+                + "It is possible to reach the data through the datamovers.")
+        // Deucalion's is in progress too and describes nothing more.
+        #expect(try parse(deucalion).nextMaintenance?.details == nil)
+        // One that has not started names its offerings and their impact, those of the cluster
+        // only, and offerings with the same impact share one line.
+        let lumi = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-C", "LUMI-G"])
+        #expect(try parse(lumi).nextMaintenance?.details == "LUMI-C, LUMI-G: Full outage")
+        let partition = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-G"])
+        #expect(try parse(partition).nextMaintenance?.details == "LUMI-G: Full outage")
+    }
+
+    @Test func aRunningAnnouncementWithSeveralImpactsStillNamesWhichIsWhich() throws {
+        let json = #"""
+            [{"uuid": "a", "name": "Work", "state": "In progress", "scheduled_start": "2026-12-20T08:00:00+00:00",
+              "affected_offerings": [
+                {"offering_name": "Leonardo BOOSTER", "impact_level_display": "Full outage", "impact_description": ""},
+                {"offering_name": "Leonardo DCGP", "impact_level_display": "Partial outage",
+                 "impact_description": "Login only."}
+              ]},
+             {"uuid": "b", "name": "Other work", "state": "In progress", "scheduled_start": "2026-12-20T09:00:00+00:00",
+              "affected_offerings": [{"offering_name": "Leonardo BOOSTER", "impact_level_display": "No impact"}]}]
+            """#
+        let windows = try format.parse(Data(json.utf8), for: leonardo, now: saved).maintenances
+        #expect(windows.first?.details == "Leonardo BOOSTER: Full outage\nLeonardo DCGP: Partial outage\nLogin only.")
+        // "No impact" is no health, so nothing else on the card says it.
+        #expect(windows.last?.details == "Leonardo BOOSTER: No impact")
+    }
+
+    @Test func offeringsWithDifferentImpactsAreGroupedApart() throws {
+        let json = #"""
+            [{"uuid": "a", "name": "Work", "state": "Scheduled", "scheduled_start": "2026-12-22T08:00:00+00:00",
+              "affected_offerings": [
+                {"offering_name": "Leonardo BOOSTER", "impact_level_display": "Full outage", "impact_description": ""},
+                {"offering_name": "Leonardo DCGP", "impact_level_display": "Partial outage",
+                 "impact_description": "Login only."},
+                {"offering_name": "Leonardo LRD", "impact_level_display": "Full outage", "impact_description": null},
+                {"offering_name": "Leonardo Storage"}
+              ]}]
+            """#
+        let status = try format.parse(Data(json.utf8), for: leonardo, now: saved)
+        #expect(
+            status.maintenances.first?.details
+                == "Leonardo BOOSTER, Leonardo LRD: Full outage\nLeonardo DCGP: Partial outage\nLogin only.\n"
+                + "Leonardo Storage")
+    }
+
+    @Test func anAnnouncementMatchedByItsTitleHasNoDetails() throws {
+        let lumi = Cluster(name: "LUMI", site: "eurohpc", match: ["LUMI"])
+        let window = try #require(parse(lumi).nextMaintenance)
+        #expect(window.title == "LUMI access interruption 23–28 December")
+        #expect(window.details == nil)
+    }
+
+    @Test func aRunningAnnouncementIsTheHealthOfWhatItAffects() throws {
+        let status = try parse(leonardo)
+        #expect(
+            status.services == [
+                ServiceStatus(name: "Leonardo DCGP", health: .major),
+                ServiceStatus(name: "Leonardo BOOSTER", health: .major),
+            ])
+        #expect(status.news.isEmpty)
+        // Planned or not: Deucalion's cooling maintenance is a full outage while it runs.
+        #expect(try parse(deucalion).health == .down)
+    }
+
+    @Test func anAnnouncementThatHasNotStartedIsNoHealth() throws {
+        // LUMI-C and LUMI-G are a full outage from January on, and fine as far as the portal says until then.
+        let lumi = try parse(Cluster(name: "LUMI", site: "lumi", match: ["LUMI-C", "LUMI-G"]))
+        #expect(lumi.maintenances.map(\.title) == ["LUMI software upgrade 2027.01.11 - .01.29"])
+        #expect(lumi.services.isEmpty)
+        #expect(lumi.health == nil)
+    }
+
+    @Test func theImpactLevelIsTheHealthAndTheWorseOneWins() throws {
+        func running(_ uuid: String, _ offerings: [(String, String?)]) -> String {
+            let list = offerings.map { name, level in
+                #"{"offering_name": "\#(name)", "impact_level_display": \#(level.map { #""\#($0)""# } ?? "null")}"#
+            }
+            return #"""
+                {"uuid": "\#(uuid)", "name": "Work \#(uuid)", "state": "In progress",
+                 "scheduled_start": "2026-12-2\#(uuid)T08:00:00+00:00", "affected_offerings": [\#(list.joined(separator: ", "))]}
+                """#
+        }
+        let feed = Data(
+            ("["
+                + [
+                    running("0", [("Leonardo BOOSTER", "Degraded performance"), ("Leonardo DCGP", "No impact")]),
+                    running("1", [("Leonardo BOOSTER", "Full outage"), ("Leonardo Cloud", "Something new")]),
+                    running("2", [("Leonardo BOOSTER", "Partial outage"), ("Leonardo Storage", nil)]),
+                ].joined(separator: ",") + "]").utf8)
+        let status = try format.parse(feed, for: leonardo, now: saved)
+        #expect(status.maintenances.count == 3)
+        // "No impact", an unknown level and a missing one are no health, never "operational".
+        #expect(status.services == [ServiceStatus(name: "Leonardo BOOSTER", health: .down)])
+    }
+}
+
+/// A site whose own feed can miss what the EuroHPC portal announces, as CINECA's calendar did
+/// when the access to Leonardo was suspended.
+@Suite struct SupplementTests {
+    /// When `eurohpc.json` was saved.
+    let saved = date("2026-12-21T09:10:34Z")
+    let leonardo = Cluster(name: "Leonardo", site: "cineca", match: ["Leonardo"])
+    let emptyCalendar = Data(#"{"events": []}"#.utf8)
+
+    private func site(_ id: String) throws -> Site {
+        try #require(Catalog.builtIn.site(id))
+    }
+
+    @Test func theSitesWhoseSystemsThePortalListsReadIt() throws {
+        for id in ["cineca", "lumi", "jsc", "naiss"] {
+            let site = try site(id)
+            #expect(site.supplementRequests == (try self.site("eurohpc")).requests, "\(id)")
+        }
+        #expect(try site("eurohpc").supplementRequests.isEmpty)
+        #expect(try site("gwdg").supplementRequests.isEmpty)
+    }
+
+    @Test func aMaintenanceTheCalendarMissesIsShown() throws {
+        let site = try site("cineca")
+        let status = try site.format.parse([emptyCalendar, fixture("eurohpc")], for: leonardo, now: saved)
+        #expect(status.maintenances.map(\.title) == ["Leonardo temporary suspension of access and production"])
+        #expect(status.isInMaintenance(at: saved))
+        // The calendar tells no health, so the portal's is shown: access is suspended, a partial outage.
+        #expect(status.health == .major)
+        let pitagora = Cluster(name: "Pitagora", site: "cineca", match: ["Pitagora"])
+        #expect(
+            try site.format.parse([emptyCalendar, fixture("eurohpc")], for: pitagora, now: saved).maintenances.isEmpty)
+        #expect(try site.format.parse([emptyCalendar, fixture("eurohpc")], for: pitagora, now: saved).health == nil)
+    }
+
+    @Test func aSiteThatTellsItsHealthKeepsIt() throws {
+        // A portal announcement in progress with a full outage of LUMI-C, which LUMI's own feed has as it is.
+        let portal = Data(
+            #"""
+            [{"uuid": "a", "name": "LUMI-C down", "state": "In progress", "scheduled_start": "2026-12-20T08:00:00+00:00",
+              "affected_offerings": [{"offering_name": "LUMI-C", "impact_level_display": "Full outage"}]}]
+            """#.utf8)
+        let site = try site("lumi")
+        let cluster = site.cluster(site.clusters[0])
+        let own = try LUMIFormat().parse(siteFixtures(site), for: cluster, now: saved)
+        let status = try site.format.parse(siteFixtures(site) + [portal], for: cluster, now: saved)
+        #expect(!own.services.isEmpty)
+        #expect(status.services == own.services)
+        #expect(status.maintenances.map(\.title).contains("LUMI-C down"))
+    }
+
+    @Test func theSitesOwnWindowWinsOverTheSameOneAnnouncedAgain() throws {
+        let site = try site("cineca")
+        let calendar = Data(
+            #"{"events": [{"title": "Leonardo maintenance", "utc_start_date": "2026-12-22 08:00:00", "utc_end_date": "2026-12-22 16:00:00"}]}"#
+                .utf8)
+        let portal = Data(
+            #"""
+            [{"uuid": "a", "name": "Leonardo maintenance (EuroHPC)", "state": "Scheduled", "scheduled_start": "2026-12-22T08:30:00+00:00",
+              "scheduled_end": "2026-12-22T16:00:00+00:00", "affected_offerings": [{"offering_name": "Leonardo BOOSTER"}]},
+             {"uuid": "b", "name": "Leonardo cooling", "state": "Scheduled", "scheduled_start": "2026-12-20T08:00:00+00:00",
+              "scheduled_end": "2026-12-26T16:00:00+00:00", "affected_offerings": [{"offering_name": "Leonardo DCGP"}]}]
+            """#.utf8)
+        let status = try site.format.parse([calendar, portal], for: leonardo, now: saved)
+        #expect(status.maintenances.map(\.title) == ["Leonardo cooling", "Leonardo maintenance"])
+    }
+
+    @Test func aSupplementThatCannotBeReadIsPassedOver() throws {
+        let site = try site("cineca")
+        let alone = try site.format.parse([fixture("cineca")], for: leonardo, now: now)
+        for supplement in [Data(), Data("<html>Bad gateway</html>".utf8)] {
+            #expect(try site.format.parse([fixture("cineca"), supplement], for: leonardo, now: now) == alone)
+        }
+        #expect(alone.maintenances.count == 1)
+    }
+
+    @Test func theSitesOwnFeedIsWhatFails() throws {
+        let site = try site("cineca")
+        #expect(throws: DecodingError.self) {
+            try site.format.parse(
+                [Data("<html>Just a moment...</html>".utf8), fixture("eurohpc")], for: leonardo, now: saved)
+        }
+    }
+
+    @Test func healthAndNewsAreTheSitesOwn() throws {
+        let site = try site("lumi")
+        let cluster = site.cluster(site.clusters[0])
+        let own = try LUMIFormat().parse(siteFixtures(site), for: cluster, now: saved)
+        let status = try site.format.parse(siteFixtures(site) + [fixture("eurohpc")], for: cluster, now: saved)
+        #expect(status.services == own.services)
+        #expect(status.news == own.news)
+        #expect(status.maintenances.map(\.title).contains("LUMI software upgrade 2027.01.11 - .01.29"))
+        #expect(site.format.summary == LUMIFormat().summary)
+        #expect(site.format.emptyText == LUMIFormat().emptyText)
+    }
+}
+
+@Suite struct SupplementRequestTests {
+    private func site(_ id: String) throws -> Site {
+        try #require(Catalog.builtIn.site(id))
+    }
+
+    /// The URLs asked for, in order, by requests that may run at the same time.
+    private actor Asked {
+        var urls: [URL] = []
+        func add(_ url: URL) { urls.append(url) }
+    }
+
+    @Test func aSupplementThatFailsLeavesEmptyDocuments() async throws {
+        let site = try site("cineca")
+        let documents = try await FeedClient.documents(for: site) { url in
+            if site.supplementRequests.contains(url) { throw FeedError(message: "HTTP 502") }
+            return Data("feed".utf8)
+        }
+        #expect(documents == [Data("feed".utf8), Data()])
+    }
+
+    @Test func theSupplementFollowsTheFallback() async throws {
+        let site = try site("cineca")
+        var asked: [URL] = []
+        let documents = try await FeedClient.documents(for: site) { url in
+            asked.append(url)
+            if site.requests.contains(url) { throw FeedError(message: "HTTP 403") }
+            return Data(site.supplementRequests.contains(url) ? "supplement".utf8 : "calendar".utf8)
+        }
+        #expect(documents == [Data("calendar".utf8), Data("supplement".utf8)])
+        #expect(asked == site.requests + site.fallbackRequests + site.supplementRequests)
+    }
+
+    @Test func noSupplementIsRequestedForASiteThatFails() async throws {
+        let site = try site("cineca")
+        var asked: [URL] = []
+        await #expect(throws: FeedError(message: "HTTP 403")) {
+            try await FeedClient.documents(for: site) { url in
+                asked.append(url)
+                throw FeedError(message: "HTTP 403")
+            }
+        }
+        #expect(asked == site.requests + site.fallbackRequests)
+
+        let plain = try self.site("jsc")
+        asked = []
+        await #expect(throws: FeedError(message: "HTTP 500")) {
+            try await FeedClient.documents(for: plain) { url in
+                asked.append(url)
+                throw FeedError(message: "HTTP 500")
+            }
+        }
+        #expect(asked == plain.requests)
+    }
+
+    @Test func sitesSharingAURLInOneRefreshRequestItOnce() async throws {
+        let shared = SharedRequests()
+        let asked = Asked()
+        let start = date("2026-12-21T09:10:00Z")
+        let get: @Sendable (URL) async throws -> Data = { url in
+            await asked.add(url)
+            return Data(url.absoluteString.utf8)
+        }
+        let sites = try ["cineca", "lumi", "eurohpc"].map { try site($0) }
+        for (offset, site) in sites.enumerated() {
+            let now = start.addingTimeInterval(Double(offset) * 5)
+            let documents = try await FeedClient.documents(for: site) { url in
+                try await shared.data(for: url, now: now, get: get)
+            }
+            #expect(documents.last == Data(Site.euroHPCFeed.utf8))
+        }
+        let portal = try #require(URL(string: Site.euroHPCFeed))
+        #expect(await asked.urls.filter { $0 == portal }.count == 1)
+        #expect(await asked.urls.count == 1 + sites[0].requests.count + sites[1].requests.count)
+
+        // The next refresh of a site is at least 30 seconds later, and reads the portal again.
+        _ = try await shared.data(for: portal, now: start.addingTimeInterval(SharedRequests.lifetime), get: get)
+        #expect(await asked.urls.filter { $0 == portal }.count == 2)
+        #expect(SharedRequests.lifetime < RefreshPolicy().manualMinimum)
+        #expect(SharedRequests.lifetime < 30)
+    }
+
+    @Test func requestsMadeAtTheSameTimeAreSharedAndSoIsAFailure() async throws {
+        let shared = SharedRequests()
+        let asked = Asked()
+        let now = date("2026-12-21T09:10:00Z")
+        let portal = try #require(URL(string: Site.euroHPCFeed))
+        let get: @Sendable (URL) async throws -> Data = { url in
+            await asked.add(url)
+            try await Task.sleep(for: .milliseconds(50))
+            throw FeedError(message: "HTTP 502")
+        }
+        async let first = try? shared.data(for: portal, now: now, get: get)
+        async let second = try? shared.data(for: portal, now: now, get: get)
+        let answers = await [first, second]
+        #expect(answers == [nil, nil])
+        #expect(await asked.urls == [portal])
     }
 }
 
@@ -930,16 +1338,20 @@ private func date(_ string: String) -> Date {
     /// A known cluster whose patterns select nothing would be switched on and stay empty.
     @Test(arguments: siteIDs) func knownClustersMatchTheFixture(id: String) throws {
         let site = try site(id)
-        let documents = try siteFixtures(site)
+        let documents = try clientFixtures(site)
         #expect(!site.clusters.isEmpty)
-        let everything = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
         let statuses = try site.clusters.map { try site.format.parse(documents, for: site.cluster($0), now: now) }
         #expect(
             Self.quiet.contains(id)
                 || statuses.contains { !($0.services.isEmpty && $0.maintenances.isEmpty && $0.news.isEmpty) })
+        // The site's own feed alone: a supplement tells the health of the systems it lists only,
+        // and only while something is wrong with them.
+        let own = try siteFixtures(site) + Array(repeating: Data(), count: site.supplementRequests.count)
+        let everything = try site.format.parse(own, for: Cluster(name: "All", site: id, match: []), now: now)
         if !everything.services.isEmpty {
             // The site reports health, so each of its clusters must find its own.
-            for (known, status) in zip(site.clusters, statuses) {
+            let alone = try site.clusters.map { try site.format.parse(own, for: site.cluster($0), now: now) }
+            for (known, status) in zip(site.clusters, alone) {
                 #expect(!status.services.isEmpty, "\(known.name) matches no service at \(site.name)")
             }
         }
@@ -956,14 +1368,14 @@ private func date(_ string: String) -> Date {
     @Test(arguments: siteIDs) func requestsOnlyHTTPS(id: String) throws {
         let site = try site(id)
         #expect(!site.requests.isEmpty)
-        let urls = site.requests + site.fallbackRequests + [site.statusPage]
+        let urls = site.requests + site.fallbackRequests + site.supplementRequests + [site.statusPage]
         #expect(urls.allSatisfy { $0.scheme == "https" && $0.host() != nil })
     }
 
     @Test(arguments: siteIDs) func readsItsFixture(id: String) throws {
         let site = try site(id)
-        let documents = try siteFixtures(site)
-        #expect(documents.count == site.requests.count)
+        let documents = try clientFixtures(site)
+        #expect(documents.count == site.requests.count + site.supplementRequests.count)
         // No pattern matches everything, so a real response must yield something.
         let status = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
         #expect(
@@ -986,7 +1398,7 @@ private func date(_ string: String) -> Date {
         ("operational", Health.ok), ("UP", .ok), ("Online", .ok), ("active", .ok), ("OPERATIONAL", .ok),
         ("degraded_performance", .degraded), ("Minor", .degraded),
         ("partial_outage", .major), ("major", .major),
-        ("major_outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
+        ("major_outage", .down), ("Full outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
         // Instatus writes its words without spaces.
         ("HASISSUES", .degraded), ("DEGRADEDPERFORMANCE", .degraded), ("MINOROUTAGE", .degraded),
         ("PARTIALOUTAGE", .major), ("MAJOROUTAGE", .down),
@@ -1524,6 +1936,14 @@ private func date(_ string: String) -> Date {
         cache.statuses["Leonardo"] = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: during)
         let report = StatusReport(clusters: [leonardo], cache: cache, preferences: Preferences(), now: during)
         #expect(report.clusters.first?.maintenanceInProgress == true)
+    }
+
+    @Test func aMaintenanceCarriesItsDetails() throws {
+        var cache = Cache()
+        let window = Maintenance(title: "Work", start: now, details: "Login nodes: Partial outage")
+        cache.statuses["Leonardo"] = ClusterStatus(maintenances: [window], fetchedAt: now)
+        let report = StatusReport(clusters: [leonardo], cache: cache, preferences: Preferences(), now: now)
+        #expect(report.clusters.first?.nextMaintenance?.details == "Login nodes: Partial outage")
     }
 }
 

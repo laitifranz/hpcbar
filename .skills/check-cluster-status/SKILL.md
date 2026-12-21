@@ -99,6 +99,7 @@ All times are UTC. A field that is not known is left out, not set to null.
 | `health` | `ok`, `degraded`, `major` or `down`. **Absent means the site publishes no health**, not that the cluster is fine. Some sites publish only maintenance or announcements. |
 | `maintenanceInProgress` | True only when the site says when the maintenance ends and now is inside it. |
 | `nextMaintenance.end` | Absent when the site does not publish it. Then you know when work must stop, not when it can resume. |
+| `nextMaintenance.details` | What the window affects and how, as the site words it (for example which partitions, and whether it is a full or partial outage). Absent when the site says nothing more. |
 | `jobs` | Counts from the last time the user opened HPCBar's menu; `checkedAt` can be hours old. Never use them to decide whether a job has finished. Absent if jobs are not set up. |
 | `stale` | True when the status is too old to act on. Ignore `health` and maintenance when it is true. |
 | `paused` | The user has paused updates in HPCBar; every status is stale until they resume. |

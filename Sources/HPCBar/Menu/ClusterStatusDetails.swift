@@ -23,9 +23,19 @@ struct ClusterStatusDetails: View {
             }
         }
         ForEach(status.maintenances) { maintenance in
-            Label(Phrases.maintenance(maintenance, now: now), systemImage: "wrench.and.screwdriver")
-                .font(.callout)
-                .help(maintenance.title)
+            Label {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Phrases.maintenance(maintenance, now: now))
+                    Text(maintenance.title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    if let details = maintenance.details {
+                        Text(details).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                    }
+                }
+            } icon: {
+                Image(systemName: "wrench.and.screwdriver")
+            }
+            .font(.callout)
+            .help(Phrases.maintenanceHelp(maintenance))
         }
         ForEach(status.news) { item in
             Label {

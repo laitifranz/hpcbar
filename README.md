@@ -21,7 +21,7 @@ and optionally lists your Slurm jobs. Clone, run `./Scripts/bundle.sh`, copy the
 
 HPCBar shows whether the HPC clusters you use are up: service health, scheduled maintenance and
 announcements from each site's public status feed, and optionally your Slurm jobs and SSH
-certificate expiry. Seventeen sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF
+certificate expiry. Eighteen sites are built in, among them JSC, CINECA, NAISS, LUMI, NERSC, OLCF
 and TACC.
 
 <p align="center">
@@ -93,8 +93,9 @@ Open **More → Settings…** in the menu (⌘,).
 | **Jobs** | How often and when your jobs are read |
 | **Notifications** | Which events notify you, and for which clusters. Off until you switch them on |
 
-Built-in sites: ACCESS, Alliance Canada, CHTC, CINECA, CSCS, GWDG, Harvard FASRC, JSC, LUMI, NAISS,
-NERSC, NeSI, OLCF, Pawsey, Sigma2 / NRIS, TACC and UC Davis HPC.
+Built-in sites: ACCESS, Alliance Canada, CHTC, CINECA, CSCS, EuroHPC, GWDG, Harvard FASRC, JSC, LUMI,
+NAISS, NERSC, NeSI, OLCF, Pawsey, Sigma2 / NRIS, TACC and UC Davis HPC. CINECA, JSC, LUMI and NAISS
+also show the maintenance announced on the EuroHPC allocations portal.
 
 Details: [Clusters and the menu bar item](docs/clusters-and-menu-bar.md).
 

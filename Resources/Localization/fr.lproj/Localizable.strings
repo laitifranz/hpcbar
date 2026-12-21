@@ -530,6 +530,11 @@
 /* What a site's status page offers. Follows "Provides: " and stands alone under the site's name. */
 "System health and maintenance" = "État des systèmes et maintenance";
 
+/* ---- WaldurFormat ---- */
+
+/* Completes "Matched against …". Lowercase. The names of the systems a maintenance announcement affects, e.g. "Leonardo BOOSTER". */
+"system names" = "les noms des systèmes";
+
 /* ---- Welcome ---- */
 
 "Add the clusters you use. HPCBar checks only the sites of the clusters in this list." = "Ajoutez les clusters que vous utilisez. HPCBar ne consulte que les sites des clusters de cette liste.";

@@ -45,7 +45,9 @@ build the bundle, render the snapshots and look at the PNG files.
 - All network access goes through `FeedClient` and `RefreshPolicy`. Do not add another path, and do
   not lower the limits: a feed is read at most once per refresh interval, which is never below 10
   minutes, and the refresh button at most once per `manualMinimum`, never below 30 seconds. A
-  site's fallback feed is requested only in a refresh where its feed could not be read.
+  site's fallback feed is requested only in a refresh where its feed could not be read. A site's
+  supplement is requested only in a refresh where its feed or fallback was read, and once per URL
+  in that refresh however many sites share it (`SharedRequests` in `FeedClient`).
 - The only command run over SSH is `squeue --me`, with `BatchMode`, only on a user action.
   Certificates and `~/.ssh/config` are read on the Mac; reading them connects to nothing.
 - No new dependencies, no telemetry.
