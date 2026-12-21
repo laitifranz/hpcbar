@@ -191,6 +191,37 @@ private let now = try! Date("2026-11-27T12:00:00Z", strategy: .iso8601)
         #expect(Phrases.updated(newest: nil, jobs: nil, notCurrent: 0, of: 3, now: now).tooltip == nil)
     }
 
+    @Test func aRunningMaintenanceNamesTheDayOnlyWhenItEndsAnotherDay() {
+        let today = Calendar.current.startOfDay(for: now)
+        let morning = today.addingTimeInterval(10 * 3600)
+        func text(endingAt end: Date) -> String {
+            Phrases.maintenance(Maintenance(title: "Work", start: today, end: end), now: morning)
+        }
+        let evening = today.addingTimeInterval(18 * 3600)
+        #expect(
+            text(endingAt: evening)
+                == "Maintenance in progress until \(evening.formatted(date: .omitted, time: .shortened))")
+        let later = evening.addingTimeInterval(2 * 86400)
+        let day = later.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        #expect(text(endingAt: later) == "Maintenance in progress until \(day)")
+        #expect(day != later.formatted(date: .omitted, time: .shortened))
+    }
+
+    @Test func aMaintenanceTooltipAddsItsDetailsToItsTitle() {
+        let window = Maintenance(title: "Work", start: now)
+        #expect(Phrases.maintenanceHelp(window) == "Work")
+        var detailed = window
+        detailed.details = "Login nodes: Partial outage"
+        #expect(Phrases.maintenanceHelp(detailed) == "Work\n\nLogin nodes: Partial outage")
+    }
+
+    @Test func aMaintenanceSavedWithoutDetailsStillDecodes() throws {
+        let json = #"{"title": "Work", "start": 0, "end": 3600}"#
+        let window = try JSONDecoder().decode(Maintenance.self, from: Data(json.utf8))
+        #expect(window.title == "Work")
+        #expect(window.details == nil)
+    }
+
     @Test func aPauseWithoutAnEndNamesNone() {
         #expect(Phrases.paused(until: nil) == "Updates paused")
         #expect(Phrases.paused(until: .distantFuture) == "Updates paused")

@@ -27,6 +27,8 @@ public struct StatusReport: Codable, Sendable, Equatable {
         /// Absent when the site does not publish when the maintenance ends.
         public var end: Date?
         public var url: URL?
+        /// What the window affects and how, as the site words it. Absent when it says nothing more.
+        public var details: String? = nil
     }
 
     public struct Announcement: Codable, Sendable, Equatable {
@@ -80,7 +82,7 @@ public struct StatusReport: Codable, Sendable, Equatable {
                 health: status?.health?.key,
                 maintenanceInProgress: status?.isInMaintenance(at: now) ?? false,
                 nextMaintenance: status?.nextMaintenance.map {
-                    Window(title: $0.title, start: $0.start, end: $0.end, url: $0.url)
+                    Window(title: $0.title, start: $0.start, end: $0.end, url: $0.url, details: $0.details)
                 },
                 announcements: (status?.news ?? []).map { Announcement(title: $0.title, date: $0.date) },
                 jobs: jobs.map { JobCounts(running: $0.running, pending: $0.pending, checkedAt: $0.fetchedAt) },

@@ -371,6 +371,47 @@ private func date(_ string: String) -> Date {
         #expect(status.maintenances.last?.end == date("2026-12-24T10:00:00Z"))
     }
 
+    @Test func detailsSayWhichOfferingsAreAffectedAndHow() throws {
+        let window = try #require(parse(leonardo).nextMaintenance)
+        #expect(
+            window.details
+                == "Leonardo DCGP, Leonardo BOOSTER: Partial outage\n"
+                + "Access suspended. Compute nodes and running jobs not affected. "
+                + "It is possible to reach the data through the datamovers.")
+        // Offerings with the same impact share one line.
+        #expect(
+            try parse(deucalion).nextMaintenance?.details
+                == "Deucalion GPU, Deucalion CPU ARM, Deucalion CPU X86: Full outage")
+        // Only the offerings that match the cluster are named.
+        let partition = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-G"])
+        #expect(try parse(partition).nextMaintenance?.details == "LUMI-G: Full outage")
+    }
+
+    @Test func offeringsWithDifferentImpactsAreGroupedApart() throws {
+        let json = #"""
+            [{"uuid": "a", "name": "Work", "state": "Scheduled", "scheduled_start": "2026-12-22T08:00:00+00:00",
+              "affected_offerings": [
+                {"offering_name": "Leonardo BOOSTER", "impact_level_display": "Full outage", "impact_description": ""},
+                {"offering_name": "Leonardo DCGP", "impact_level_display": "Partial outage",
+                 "impact_description": "Login only."},
+                {"offering_name": "Leonardo LRD", "impact_level_display": "Full outage", "impact_description": null},
+                {"offering_name": "Leonardo Storage"}
+              ]}]
+            """#
+        let status = try format.parse(Data(json.utf8), for: leonardo, now: saved)
+        #expect(
+            status.maintenances.first?.details
+                == "Leonardo BOOSTER, Leonardo LRD: Full outage\nLeonardo DCGP: Partial outage\nLogin only.\n"
+                + "Leonardo Storage")
+    }
+
+    @Test func anAnnouncementMatchedByItsTitleHasNoDetails() throws {
+        let lumi = Cluster(name: "LUMI", site: "eurohpc", match: ["LUMI"])
+        let window = try #require(parse(lumi).nextMaintenance)
+        #expect(window.title == "LUMI access interruption 23–28 December")
+        #expect(window.details == nil)
+    }
+
     @Test func reportsNoHealth() throws {
         let status = try parse(leonardo)
         #expect(status.services.isEmpty)
@@ -1817,6 +1858,14 @@ private func date(_ string: String) -> Date {
         cache.statuses["Leonardo"] = try CinecaFormat().parse(fixture("cineca"), for: leonardo, now: during)
         let report = StatusReport(clusters: [leonardo], cache: cache, preferences: Preferences(), now: during)
         #expect(report.clusters.first?.maintenanceInProgress == true)
+    }
+
+    @Test func aMaintenanceCarriesItsDetails() throws {
+        var cache = Cache()
+        let window = Maintenance(title: "Work", start: now, details: "Login nodes: Partial outage")
+        cache.statuses["Leonardo"] = ClusterStatus(maintenances: [window], fetchedAt: now)
+        let report = StatusReport(clusters: [leonardo], cache: cache, preferences: Preferences(), now: now)
+        #expect(report.clusters.first?.nextMaintenance?.details == "Login nodes: Partial outage")
     }
 }
 

@@ -134,9 +134,22 @@ public enum Phrases {
     public static func maintenance(_ maintenance: Maintenance, now: Date) -> String {
         if maintenance.start <= now {
             guard let end = maintenance.end else { return String(localized: "Maintenance in progress") }
-            return String(localized: "Maintenance in progress until \(end.formatted(date: .omitted, time: .shortened))")
+            // The day is left out only when the window ends today.
+            let until =
+                Calendar.current.isDate(end, inSameDayAs: now)
+                ? end.formatted(date: .omitted, time: .shortened) : dayAndTime(end)
+            return String(localized: "Maintenance in progress until \(until)")
         }
-        let day = maintenance.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        let day = dayAndTime(maintenance.start)
         return "\(String(localized: "Maintenance \(day)")) · \(relative(maintenance.start, to: now))"
+    }
+
+    private static func dayAndTime(_ date: Date) -> String {
+        date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+    }
+
+    /// The hover text of a maintenance window: its title, then what the feed says it affects.
+    public static func maintenanceHelp(_ maintenance: Maintenance) -> String {
+        [maintenance.title, maintenance.details].compactMap(\.self).joined(separator: "\n\n")
     }
 }

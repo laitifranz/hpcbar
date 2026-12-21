@@ -32,13 +32,16 @@ public struct Maintenance: Codable, Sendable, Equatable, Identifiable {
     public var start: Date
     public var end: Date?
     public var url: URL?
+    /// What the window affects and how, as the feed words it; nil when the feed says nothing more.
+    public var details: String?
     public var id: String { "\(title)|\(Int(start.timeIntervalSince1970))" }
 
-    public init(title: String, start: Date, end: Date? = nil, url: URL? = nil) {
+    public init(title: String, start: Date, end: Date? = nil, url: URL? = nil, details: String? = nil) {
         self.title = title
         self.start = start
         self.end = end
         self.url = url
+        self.details = details
     }
 }
 

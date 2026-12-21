@@ -29,6 +29,8 @@ public struct WaldurFormat: FeedFormat {
 
     private struct Offering: Decodable {
         var offering_name: String
+        var impact_level_display: String?
+        var impact_description: String?
     }
 
     public func parse(_ documents: [Data], for cluster: Cluster, now: Date) throws -> ClusterStatus {
@@ -52,10 +54,9 @@ public struct WaldurFormat: FeedFormat {
         guard inProgress || announcement.state == "Scheduled" else { return nil }
 
         // An announcement names the systems it affects. One that names none is matched by its title.
-        let offerings = (announcement.affected_offerings ?? []).map(\.offering_name)
-        let matches =
-            offerings.isEmpty ? cluster.matches(announcement.name) : offerings.contains(where: cluster.matches)
-        guard matches else { return nil }
+        let offerings = announcement.affected_offerings ?? []
+        let matched = offerings.filter { cluster.matches($0.offering_name) }
+        guard offerings.isEmpty ? cluster.matches(announcement.name) : !matched.isEmpty else { return nil }
 
         guard let start = (announcement.actual_start ?? announcement.scheduled_start).flatMap(parseISODate) else {
             return nil
@@ -69,6 +70,29 @@ public struct WaldurFormat: FeedFormat {
             return nil
         }
         let url = announcement.external_reference_url.flatMap { $0.isEmpty ? nil : URL(string: $0) }
-        return Maintenance(title: announcement.name, start: start, end: end, url: url)
+        return Maintenance(
+            title: announcement.name, start: start, end: end, url: url, details: details(of: matched))
+    }
+
+    /// The matched offerings grouped by their impact: one line naming the offerings and the
+    /// impact, then its description. Text from the feed, shown as it is.
+    private static func details(of offerings: [Offering]) -> String? {
+        var groups: [(names: [String], level: String, description: String)] = []
+        for offering in offerings {
+            let level = offering.impact_level_display?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let description = offering.impact_description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if let index = groups.firstIndex(where: { $0.level == level && $0.description == description }) {
+                groups[index].names.append(offering.offering_name)
+            } else {
+                groups.append(([offering.offering_name], level, description))
+            }
+        }
+        guard !groups.isEmpty else { return nil }
+        return groups.map { group in
+            var lines = [group.names.joined(separator: ", ") + (group.level.isEmpty ? "" : ": \(group.level)")]
+            if !group.description.isEmpty { lines.append(group.description) }
+            return lines.joined(separator: "\n")
+        }
+        .joined(separator: "\n")
     }
 }
