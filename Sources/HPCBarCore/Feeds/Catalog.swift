@@ -35,6 +35,9 @@ public struct Site: Sendable, Identifiable {
     /// Every URL of a second feed that tells the same in another format, requested when the
     /// feed cannot be read. Empty for a site without one.
     public let fallbackRequests: [URL]
+    /// Every URL of a feed that can announce maintenance the site's own feed misses, requested
+    /// after the site's feed or fallback was read. Empty for a site without one.
+    public let supplementRequests: [URL]
     /// The page a person opens to see the status.
     public let statusPage: URL
     /// The clusters at this site that can be switched on without setup. Each must match
@@ -43,7 +46,8 @@ public struct Site: Sendable, Identifiable {
 
     public init(
         id: String, name: String, group: String? = nil, country: String, format: any FeedFormat, feed: String,
-        fallback: (format: any FeedFormat, feed: String)? = nil, statusPage: String, clusters: [KnownCluster]
+        fallback: (format: any FeedFormat, feed: String)? = nil,
+        supplement: (format: any FeedFormat, feed: String)? = nil, statusPage: String, clusters: [KnownCluster]
     ) {
         guard let feed = URL(string: feed), let statusPage = URL(string: statusPage) else {
             preconditionFailure("Site \(id) has an invalid URL")
@@ -52,22 +56,33 @@ public struct Site: Sendable, Identifiable {
         self.name = name
         self.group = group
         self.country = country
+        var own = format
         if let fallback {
             guard let fallbackFeed = URL(string: fallback.feed) else {
                 preconditionFailure("Site \(id) has an invalid fallback URL")
             }
-            self.format = FallbackFormat(primary: format, fallback: fallback.format)
+            own = FallbackFormat(primary: format, fallback: fallback.format)
             fallbackRequests = fallback.format.requests(for: fallbackFeed)
         } else {
-            self.format = format
             fallbackRequests = []
+        }
+        if let supplement {
+            guard let supplementFeed = URL(string: supplement.feed) else {
+                preconditionFailure("Site \(id) has an invalid supplement URL")
+            }
+            supplementRequests = supplement.format.requests(for: supplementFeed)
+            self.format = SupplementedFormat(
+                primary: own, supplement: supplement.format, supplementCount: supplementRequests.count)
+        } else {
+            self.format = own
+            supplementRequests = []
         }
         self.feed = feed
         self.statusPage = statusPage
         self.clusters = clusters
     }
 
-    /// Every URL requested for this site.
+    /// Every URL requested for this site's own feed.
     public var requests: [URL] { format.requests(for: feed) }
 
     /// Explains what the `match` patterns are compared against.
@@ -86,6 +101,12 @@ public struct Site: Sendable, Identifiable {
 }
 
 extension Site {
+    /// The maintenance the EuroHPC allocations portal announces for the systems it allocates. It is
+    /// a site of its own and a supplement of the sites whose systems it lists, which request it once
+    /// between them.
+    static let euroHPCFeed =
+        "https://allocations.my-eurohpc.eu/api/public-maintenance-announcements/?state=Scheduled&state=In%20progress&page_size=300"
+
     /// One system of the Digital Research Alliance of Canada. Its feed holds nothing but its
     /// own incidents, so the cluster has no patterns and shows them all.
     static func alliance(_ system: String) -> Site {
@@ -183,6 +204,8 @@ public struct Catalog: Sendable {
             feed: "https://www.hpc.cineca.it/wp-json/tribe/events/v1/events?per_page=50",
             // The same calendar as a file, for when the API does not answer.
             fallback: (ICalendarFormat(), "https://www.hpc.cineca.it/maintenance/?ical=1"),
+            // The calendar can miss what is announced at short notice, such as a suspension of access.
+            supplement: (WaldurFormat(), Site.euroHPCFeed),
             statusPage: "https://www.hpc.cineca.it/user-support/maintenance-calendar/",
             clusters: ["Leonardo", "Pitagora", "Galileo100"]
         ),
@@ -208,6 +231,13 @@ public struct Catalog: Sendable {
             ]
         ),
         Site(
+            id: "eurohpc", name: "EuroHPC", country: "Europe", format: WaldurFormat(), feed: Site.euroHPCFeed,
+            statusPage: "https://allocations.my-eurohpc.eu/",
+            // Only systems no other site covers. The portal names a system's partitions, e.g.
+            // "Deucalion GPU", which the system's name matches.
+            clusters: ["Deucalion"]
+        ),
+        Site(
             id: "fasrc", name: "Harvard FASRC", country: "United States", format: InstatusFormat(),
             feed: "https://status.rc.fas.harvard.edu/api/v2/summary.json",
             statusPage: "https://status.rc.fas.harvard.edu/",
@@ -218,12 +248,14 @@ public struct Catalog: Sendable {
         Site(
             id: "jsc", name: "JSC (Jülich)", country: "Germany", format: JSCFormat(),
             feed: "https://status.jsc.fz-juelich.de/api/services/",
+            supplement: (WaldurFormat(), Site.euroHPCFeed),
             statusPage: "https://status.jsc.fz-juelich.de/",
             clusters: ["JUPITER", "JUWELS", "JURECA", "JUSUF"]
         ),
         Site(
             id: "lumi", name: "LUMI", country: "Finland", format: LUMIFormat(),
             feed: "https://status.lumi.csc.fi/api",
+            supplement: (WaldurFormat(), Site.euroHPCFeed),
             statusPage: "https://status.lumi.csc.fi/",
             // The partitions most jobs run on, and the way in. LUMI-D, the cloud and the
             // quantum computers can be added to `match` by whoever uses them.
@@ -232,6 +264,7 @@ public struct Catalog: Sendable {
         Site(
             id: "naiss", name: "NAISS", country: "Sweden", format: NAISSFormat(),
             feed: "https://hpc.pages.naiss.se/user-documentation/flashnews/index.json",
+            supplement: (WaldurFormat(), Site.euroHPCFeed),
             statusPage: "https://user.naiss.se/basics/system_status/",
             clusters: ["Arrhenius", "Dardel"]
         ),
