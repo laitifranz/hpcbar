@@ -53,7 +53,7 @@ With an **SSH host**, the card also lists your Slurm jobs; see
 | CHTC (UW–Madison, United States) | `chtc` | CHTC HTC, CHTC HPC, Tiger | Service health, incidents, maintenance |
 | CINECA (Italy) | `cineca` | Leonardo, Pitagora, Galileo100 | Scheduled maintenance, from the calendar's API or, when that cannot be read, from its iCalendar file; also maintenance announced on the EuroHPC portal |
 | CSCS (Switzerland) | `cscs` | Daint, Clariden, Säntis, Eiger, Bristen | Incidents, announcements and maintenance |
-| EuroHPC (Europe) | `eurohpc` | Deucalion | Scheduled maintenance announced on the EuroHPC allocations portal |
+| EuroHPC (Europe) | `eurohpc` | Deucalion | Maintenance announced on the EuroHPC allocations portal, and the health of what a running one affects |
 | GWDG (Germany) | `gwdg` | Emmy, Grete | Service health, incidents, maintenance |
 | Harvard FASRC (United States) | `fasrc` | Cannon | Overall health, incidents, maintenance |
 | JSC (Jülich, Germany) | `jsc` | JUPITER, JUWELS, JURECA, JUSUF | Per-service health, next maintenance; also maintenance announced on the EuroHPC portal |
@@ -74,7 +74,9 @@ The EuroHPC allocations portal announces maintenance of the systems it allocates
 site's own feed can miss, such as an access suspended at short notice. CINECA, JSC, LUMI and
 NAISS add those windows to their own, with the same match patterns; a window their own feed
 already has is not shown twice. The portal is read once for all of them, and when it cannot be
-read the card shows the site's own feed alone, without an error.
+read the card shows the site's own feed alone, without an error. While an announcement is in progress, the impact it states for a system (full outage,
+partial outage, degraded performance) is shown as that system's health, whether the work was
+planned or not; a site that publishes its own health keeps it.
 
 ### Editing the files by hand
 

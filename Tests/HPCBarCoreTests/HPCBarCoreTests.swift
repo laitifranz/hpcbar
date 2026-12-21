@@ -372,19 +372,38 @@ private func date(_ string: String) -> Date {
     }
 
     @Test func detailsSayWhichOfferingsAreAffectedAndHow() throws {
+        // Leonardo's is in progress: its offerings and their impact are told as health, so only
+        // the description is left.
         let window = try #require(parse(leonardo).nextMaintenance)
         #expect(
             window.details
-                == "Leonardo DCGP, Leonardo BOOSTER: Partial outage\n"
-                + "Access suspended. Compute nodes and running jobs not affected. "
+                == "Access suspended. Compute nodes and running jobs not affected. "
                 + "It is possible to reach the data through the datamovers.")
-        // Offerings with the same impact share one line.
-        #expect(
-            try parse(deucalion).nextMaintenance?.details
-                == "Deucalion GPU, Deucalion CPU ARM, Deucalion CPU X86: Full outage")
-        // Only the offerings that match the cluster are named.
+        // Deucalion's is in progress too and describes nothing more.
+        #expect(try parse(deucalion).nextMaintenance?.details == nil)
+        // One that has not started names its offerings and their impact, those of the cluster
+        // only, and offerings with the same impact share one line.
+        let lumi = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-C", "LUMI-G"])
+        #expect(try parse(lumi).nextMaintenance?.details == "LUMI-C, LUMI-G: Full outage")
         let partition = Cluster(name: "LUMI", site: "lumi", match: ["LUMI-G"])
         #expect(try parse(partition).nextMaintenance?.details == "LUMI-G: Full outage")
+    }
+
+    @Test func aRunningAnnouncementWithSeveralImpactsStillNamesWhichIsWhich() throws {
+        let json = #"""
+            [{"uuid": "a", "name": "Work", "state": "In progress", "scheduled_start": "2026-12-20T08:00:00+00:00",
+              "affected_offerings": [
+                {"offering_name": "Leonardo BOOSTER", "impact_level_display": "Full outage", "impact_description": ""},
+                {"offering_name": "Leonardo DCGP", "impact_level_display": "Partial outage",
+                 "impact_description": "Login only."}
+              ]},
+             {"uuid": "b", "name": "Other work", "state": "In progress", "scheduled_start": "2026-12-20T09:00:00+00:00",
+              "affected_offerings": [{"offering_name": "Leonardo BOOSTER", "impact_level_display": "No impact"}]}]
+            """#
+        let windows = try format.parse(Data(json.utf8), for: leonardo, now: saved).maintenances
+        #expect(windows.first?.details == "Leonardo BOOSTER: Full outage\nLeonardo DCGP: Partial outage\nLogin only.")
+        // "No impact" is no health, so nothing else on the card says it.
+        #expect(windows.last?.details == "Leonardo BOOSTER: No impact")
     }
 
     @Test func offeringsWithDifferentImpactsAreGroupedApart() throws {
@@ -412,11 +431,47 @@ private func date(_ string: String) -> Date {
         #expect(window.details == nil)
     }
 
-    @Test func reportsNoHealth() throws {
+    @Test func aRunningAnnouncementIsTheHealthOfWhatItAffects() throws {
         let status = try parse(leonardo)
-        #expect(status.services.isEmpty)
+        #expect(
+            status.services == [
+                ServiceStatus(name: "Leonardo DCGP", health: .major),
+                ServiceStatus(name: "Leonardo BOOSTER", health: .major),
+            ])
         #expect(status.news.isEmpty)
-        #expect(status.health == nil)
+        // Planned or not: Deucalion's cooling maintenance is a full outage while it runs.
+        #expect(try parse(deucalion).health == .down)
+    }
+
+    @Test func anAnnouncementThatHasNotStartedIsNoHealth() throws {
+        // LUMI-C and LUMI-G are a full outage from January on, and fine as far as the portal says until then.
+        let lumi = try parse(Cluster(name: "LUMI", site: "lumi", match: ["LUMI-C", "LUMI-G"]))
+        #expect(lumi.maintenances.map(\.title) == ["LUMI software upgrade 2027.01.11 - .01.29"])
+        #expect(lumi.services.isEmpty)
+        #expect(lumi.health == nil)
+    }
+
+    @Test func theImpactLevelIsTheHealthAndTheWorseOneWins() throws {
+        func running(_ uuid: String, _ offerings: [(String, String?)]) -> String {
+            let list = offerings.map { name, level in
+                #"{"offering_name": "\#(name)", "impact_level_display": \#(level.map { #""\#($0)""# } ?? "null")}"#
+            }
+            return #"""
+                {"uuid": "\#(uuid)", "name": "Work \#(uuid)", "state": "In progress",
+                 "scheduled_start": "2026-12-2\#(uuid)T08:00:00+00:00", "affected_offerings": [\#(list.joined(separator: ", "))]}
+                """#
+        }
+        let feed = Data(
+            ("["
+                + [
+                    running("0", [("Leonardo BOOSTER", "Degraded performance"), ("Leonardo DCGP", "No impact")]),
+                    running("1", [("Leonardo BOOSTER", "Full outage"), ("Leonardo Cloud", "Something new")]),
+                    running("2", [("Leonardo BOOSTER", "Partial outage"), ("Leonardo Storage", nil)]),
+                ].joined(separator: ",") + "]").utf8)
+        let status = try format.parse(feed, for: leonardo, now: saved)
+        #expect(status.maintenances.count == 3)
+        // "No impact", an unknown level and a missing one are no health, never "operational".
+        #expect(status.services == [ServiceStatus(name: "Leonardo BOOSTER", health: .down)])
     }
 }
 
@@ -446,9 +501,28 @@ private func date(_ string: String) -> Date {
         let status = try site.format.parse([emptyCalendar, fixture("eurohpc")], for: leonardo, now: saved)
         #expect(status.maintenances.map(\.title) == ["Leonardo temporary suspension of access and production"])
         #expect(status.isInMaintenance(at: saved))
+        // The calendar tells no health, so the portal's is shown: access is suspended, a partial outage.
+        #expect(status.health == .major)
         let pitagora = Cluster(name: "Pitagora", site: "cineca", match: ["Pitagora"])
         #expect(
             try site.format.parse([emptyCalendar, fixture("eurohpc")], for: pitagora, now: saved).maintenances.isEmpty)
+        #expect(try site.format.parse([emptyCalendar, fixture("eurohpc")], for: pitagora, now: saved).health == nil)
+    }
+
+    @Test func aSiteThatTellsItsHealthKeepsIt() throws {
+        // A portal announcement in progress with a full outage of LUMI-C, which LUMI's own feed has as it is.
+        let portal = Data(
+            #"""
+            [{"uuid": "a", "name": "LUMI-C down", "state": "In progress", "scheduled_start": "2026-12-20T08:00:00+00:00",
+              "affected_offerings": [{"offering_name": "LUMI-C", "impact_level_display": "Full outage"}]}]
+            """#.utf8)
+        let site = try site("lumi")
+        let cluster = site.cluster(site.clusters[0])
+        let own = try LUMIFormat().parse(siteFixtures(site), for: cluster, now: saved)
+        let status = try site.format.parse(siteFixtures(site) + [portal], for: cluster, now: saved)
+        #expect(!own.services.isEmpty)
+        #expect(status.services == own.services)
+        #expect(status.maintenances.map(\.title).contains("LUMI-C down"))
     }
 
     @Test func theSitesOwnWindowWinsOverTheSameOneAnnouncedAgain() throws {
@@ -1266,14 +1340,18 @@ private func date(_ string: String) -> Date {
         let site = try site(id)
         let documents = try clientFixtures(site)
         #expect(!site.clusters.isEmpty)
-        let everything = try site.format.parse(documents, for: Cluster(name: "All", site: id, match: []), now: now)
         let statuses = try site.clusters.map { try site.format.parse(documents, for: site.cluster($0), now: now) }
         #expect(
             Self.quiet.contains(id)
                 || statuses.contains { !($0.services.isEmpty && $0.maintenances.isEmpty && $0.news.isEmpty) })
+        // The site's own feed alone: a supplement tells the health of the systems it lists only,
+        // and only while something is wrong with them.
+        let own = try siteFixtures(site) + Array(repeating: Data(), count: site.supplementRequests.count)
+        let everything = try site.format.parse(own, for: Cluster(name: "All", site: id, match: []), now: now)
         if !everything.services.isEmpty {
             // The site reports health, so each of its clusters must find its own.
-            for (known, status) in zip(site.clusters, statuses) {
+            let alone = try site.clusters.map { try site.format.parse(own, for: site.cluster($0), now: now) }
+            for (known, status) in zip(site.clusters, alone) {
                 #expect(!status.services.isEmpty, "\(known.name) matches no service at \(site.name)")
             }
         }
@@ -1320,7 +1398,7 @@ private func date(_ string: String) -> Date {
         ("operational", Health.ok), ("UP", .ok), ("Online", .ok), ("active", .ok), ("OPERATIONAL", .ok),
         ("degraded_performance", .degraded), ("Minor", .degraded),
         ("partial_outage", .major), ("major", .major),
-        ("major_outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
+        ("major_outage", .down), ("Full outage", .down), ("critical", .down), ("Down", .down), ("offline", .down),
         // Instatus writes its words without spaces.
         ("HASISSUES", .degraded), ("DEGRADEDPERFORMANCE", .degraded), ("MINOROUTAGE", .degraded),
         ("PARTIALOUTAGE", .major), ("MAJOROUTAGE", .down),

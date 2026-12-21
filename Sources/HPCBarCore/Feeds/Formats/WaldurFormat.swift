@@ -2,11 +2,13 @@ import Foundation
 
 /// The public maintenance announcements of a Waldur portal
 /// (`/api/public-maintenance-announcements/`), as the EuroHPC allocations portal publishes them
-/// for the systems it allocates: scheduled maintenance only, no per-service health.
+/// for the systems it allocates: maintenance, and the health of what a running one affects.
 ///
 /// An announcement lists the offerings it affects ("Leonardo BOOSTER", "Deucalion GPU"), and its
-/// impact on each ("Full outage", "Partial outage"). That impact describes the window, not the
-/// health of a service, so it is not read as health.
+/// impact on each ("Full outage", "Partial outage"). While the announcement is in progress that
+/// impact is the offering's health, planned or not: the portal says outright that the system
+/// cannot be used. An offering no running announcement names has no health, since the portal
+/// never says that a system is fine.
 public struct WaldurFormat: FeedFormat {
     public let summary = String(localized: "Scheduled maintenance")
     public let matchTarget = String(localized: "system names")
@@ -39,16 +41,30 @@ public struct WaldurFormat: FeedFormat {
         var uuids: Set<String> = []
         var ids: Set<String> = []
         var maintenances: [Maintenance] = []
+        var services: [ServiceStatus] = []
         for announcement in announcements {
-            guard let maintenance = Self.maintenance(announcement, for: cluster, now: now),
+            guard let (maintenance, affected) = Self.window(announcement, for: cluster, now: now),
                 uuids.insert(announcement.uuid).inserted, ids.insert(maintenance.id).inserted
             else { continue }
             maintenances.append(maintenance)
+            // An offering named by two running announcements has the worse of the two.
+            for service in affected {
+                if let index = services.firstIndex(where: { $0.name == service.name }) {
+                    services[index].health = max(services[index].health, service.health)
+                } else {
+                    services.append(service)
+                }
+            }
         }
-        return ClusterStatus(maintenances: maintenances.sorted { $0.start < $1.start }, fetchedAt: now)
+        return ClusterStatus(
+            services: services, maintenances: maintenances.sorted { $0.start < $1.start }, fetchedAt: now)
     }
 
-    private static func maintenance(_ announcement: Announcement, for cluster: Cluster, now: Date) -> Maintenance? {
+    /// The window of an announcement that belongs to `cluster`, and the health of the offerings it
+    /// affects while it is in progress.
+    private static func window(
+        _ announcement: Announcement, for cluster: Cluster, now: Date
+    ) -> (Maintenance, [ServiceStatus])? {
         // The feed is asked for these two states only; one added later is not guessed at.
         let inProgress = announcement.state == "In progress"
         guard inProgress || announcement.state == "Scheduled" else { return nil }
@@ -70,13 +86,26 @@ public struct WaldurFormat: FeedFormat {
             return nil
         }
         let url = announcement.external_reference_url.flatMap { $0.isEmpty ? nil : URL(string: $0) }
-        return Maintenance(
-            title: announcement.name, start: start, end: end, url: url, details: details(of: matched))
+        // "No impact", and a level added later, are no health: an unknown word is never guessed at.
+        let affected =
+            inProgress
+            ? matched.compactMap { offering in
+                offering.impact_level_display.flatMap(Health.init(keyword:)).map {
+                    ServiceStatus(name: offering.offering_name, health: $0)
+                }
+            } : []
+        let maintenance = Maintenance(
+            title: announcement.name, start: start, end: end, url: url,
+            details: details(of: matched, inProgress: inProgress))
+        return (maintenance, affected)
     }
 
     /// The matched offerings grouped by their impact: one line naming the offerings and the
     /// impact, then its description. Text from the feed, shown as it is.
-    private static func details(of offerings: [Offering]) -> String? {
+    ///
+    /// While the announcement is in progress the offerings and their impact are already told as
+    /// health, so when they all share one impact only its description is left to tell.
+    private static func details(of offerings: [Offering], inProgress: Bool) -> String? {
         var groups: [(names: [String], level: String, description: String)] = []
         for offering in offerings {
             let level = offering.impact_level_display?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -86,6 +115,9 @@ public struct WaldurFormat: FeedFormat {
             } else {
                 groups.append(([offering.offering_name], level, description))
             }
+        }
+        if inProgress, groups.count == 1, let group = groups.first, Health(keyword: group.level) != nil {
+            return group.description.isEmpty ? nil : group.description
         }
         guard !groups.isEmpty else { return nil }
         return groups.map { group in

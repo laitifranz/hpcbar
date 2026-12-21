@@ -202,7 +202,8 @@ extension Health {
         // is read as the mildest level that is not operational.
         case "hasissues": self = .degraded
         case "partial outage", "partialoutage", "major", "disrupted": self = .major
-        case "major outage", "majoroutage", "outage", "critical", "down", "offline", "unavailable": self = .down
+        case "major outage", "majoroutage", "full outage", "outage", "critical", "down", "offline", "unavailable":
+            self = .down
         default: return nil
         }
     }

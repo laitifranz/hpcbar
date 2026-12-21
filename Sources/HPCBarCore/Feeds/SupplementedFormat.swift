@@ -8,9 +8,11 @@ import Foundation
 /// supplement could not be read. The last `supplementCount` documents are therefore the
 /// supplement's, whatever the site's own feed returned.
 ///
-/// To the user the site is its own feed: health, announcements and every text are its own, and
-/// what is wrong with it is what an error says. The supplement only adds maintenance windows the
-/// site's feed does not already have, and anything wrong with it is passed over in silence.
+/// To the user the site is its own feed: announcements and every text are its own, and what is
+/// wrong with it is what an error says. The supplement adds the maintenance windows the site's
+/// feed does not already have, and its health when the site's feed tells none for the cluster:
+/// a site that publishes health knows better than the portal. Anything wrong with the supplement
+/// is passed over in silence.
 struct SupplementedFormat: FeedFormat {
     let primary: any FeedFormat
     let supplement: any FeedFormat
@@ -36,11 +38,11 @@ struct SupplementedFormat: FeedFormat {
         guard split, let extra = try? supplement.parse(Array(documents.suffix(supplementCount)), for: cluster, now: now)
         else { return status }
 
+        if status.services.isEmpty { status.services = extra.services }
         let added = extra.maintenances.filter { window in
             !status.maintenances.contains { abs($0.start.timeIntervalSince(window.start)) < Self.sameEventWindow }
         }
-        guard !added.isEmpty else { return status }
-        status.maintenances = (status.maintenances + added).sorted { $0.start < $1.start }
+        if !added.isEmpty { status.maintenances = (status.maintenances + added).sorted { $0.start < $1.start } }
         return status
     }
 }
