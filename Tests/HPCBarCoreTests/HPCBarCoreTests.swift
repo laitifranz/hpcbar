@@ -2259,6 +2259,57 @@ private func date(_ string: String) -> Date {
         #expect(OneUptimeFormat.window("Scheduled from Wed, 18 Nov 2026 15:00 to 07:00 UTC.") == nil)
     }
 
+    /// The formatter as it was when every date had its own, which says what the shared one must read.
+    private func readWithNewFormatter(_ string: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        return formatter.date(from: string)
+    }
+
+    @Test func readsEveryDateOfTheFeed() throws {
+        let document = try #require(try siteFixtures("cscs").first)
+        let dates = try XMLFeed(document, root: "rss", item: "item").items.map { try #require($0["pubDate"]) }
+        #expect(dates.count == 112)
+        for text in dates {
+            let read = try #require(OneUptimeFormat.date(text))
+            #expect(read == readWithNewFormatter(text), "\(text)")
+        }
+    }
+
+    /// One after the other and in this order, so a time zone read before must not stay behind.
+    @Test func readsDatesInOtherTimeZones() {
+        let expected = [
+            ("Wed, 25 Nov 2026 06:57:59 PST", "2026-11-25T14:57:59Z"),
+            ("Wed, 25 Nov 2026 06:57:59 GMT", "2026-11-25T06:57:59Z"),
+            ("Wed, 25 Nov 2026 06:57:59 +0100", "2026-11-25T05:57:59Z"),
+            ("Wed, 25 Nov 2026 06:57:59 UTC", "2026-11-25T06:57:59Z"),
+            ("Fri, 03 Jul 2026 14:36:00 EDT", "2026-07-03T18:36:00Z"),
+            ("Fri, 03 Jul 2026 14:36:00 GMT", "2026-07-03T14:36:00Z"),
+        ]
+        for (text, instant) in expected { #expect(OneUptimeFormat.date(text) == date(instant), "\(text)") }
+    }
+
+    @Test(arguments: [
+        "", "soon", "Wed, 25 Nov 2026 06:57:59", "Wed, 25 Nov 2026 06:57:59 XYZ", "Wed, 25 Nov 2026 06:57 GMT",
+        "Wed, 25 Nov 2026 06:57:59 GMT and more", "Tue, 31 Feb 2026 06:57:59 GMT", "Wed, 25 Nov 2026 24:00:00 GMT",
+    ])
+    func rejectsWhatIsNotADate(text: String) {
+        #expect(OneUptimeFormat.date(text) == nil)
+        #expect(readWithNewFormatter(text) == nil)
+    }
+
+    /// Whatever the formatter of the feed is lenient about, sharing it changes nothing.
+    @Test(arguments: [
+        "Thu, 25 Nov 2026 06:57:59 GMT", "Wed, 25 Nov 26 06:57:59 GMT", "Wednesday, 25 November 2026 06:57:59 GMT",
+        "Wed, 5 Nov 2026 6:57:59 GMT", "wed, 25 nov 2026 06:57:59 gmt", " Wed, 25 Nov 2026 06:57:59 GMT ",
+        "Wed,  25 Nov 2026  06:57:59  GMT", "Wed, 25 Nov 2026 06:57:59 CET", "Wed, 25 Nov 2026 06:57:59 GMT+1",
+        "Wed, 25 Nov 2026 23:59:60 GMT", "25 Nov 2026 06:57:59 GMT",
+    ])
+    func readsUnusualDatesAsANewFormatterDoes(text: String) {
+        #expect(OneUptimeFormat.date(text) == readWithNewFormatter(text))
+    }
+
     /// Without a window in its text, a maintenance starts when its item is dated and has no end.
     @Test func fallsBackToTheDateOfTheItem() throws {
         let document = Data(
