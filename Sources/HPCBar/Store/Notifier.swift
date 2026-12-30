@@ -12,10 +12,16 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private let available: Bool
+    /// Replaces macOS as the receiver. Injected so tests can read what would be shown.
+    private let receiver: ((_ title: String, _ body: String) -> Void)?
     private var warnedCertificates: Set<String> = []
 
-    init(available: Bool = Bundle.main.bundleIdentifier != nil) {
+    init(
+        available: Bool = Bundle.main.bundleIdentifier != nil,
+        receiver: ((_ title: String, _ body: String) -> Void)? = nil
+    ) {
         self.available = available
+        self.receiver = receiver
         super.init()
         if available { UNUserNotificationCenter.current().delegate = self }
     }
@@ -71,6 +77,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func post(title: String, body: String) {
+        if let receiver { return receiver(title, body) }
         guard available else { return }
         let content = UNMutableNotificationContent()
         content.title = title

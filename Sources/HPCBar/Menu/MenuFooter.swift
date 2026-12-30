@@ -44,7 +44,7 @@ struct MenuFooter: View {
 
             // The button keeps its place while hidden, so the footer does not move.
             Button("Refresh", systemImage: "arrow.clockwise", action: refresh)
-                .disabled(store.isPaused || isBusy)
+                .disabled(store.isPaused || store.isOffline || isBusy)
                 .opacity(isBusy ? 0 : 1)
                 .help(refreshHelp)
                 .overlay {
