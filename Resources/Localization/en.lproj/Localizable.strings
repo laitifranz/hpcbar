@@ -517,6 +517,8 @@
 "HPCBar does not know the site “%@”" = "HPCBar does not know the site “%@”";
 /* %@ is an error message from ssh or the system. */
 "Jobs unavailable: %@" = "Jobs unavailable: %@";
+/* A banner at the top of the menu while there is no network; nothing is checked then. */
+"This Mac is offline" = "This Mac is offline";
 "Give the cluster a name." = "Give the cluster a name.";
 /* %@ is a cluster's name. */
 "A cluster named “%@” already exists." = "A cluster named “%@” already exists.";

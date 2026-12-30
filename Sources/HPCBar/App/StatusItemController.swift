@@ -51,16 +51,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         // A menu bar app is not active by default; activate so a click elsewhere closes the popover.
         NSApp.activate(ignoringOtherApps: true)
-        Task {
-            await store.refresh(manual: false)
-            await store.refreshJobs(manual: false)
-        }
+        Task { await store.refreshAll(manual: false) }
     }
 
     /// A closed popover keeps no view: one left behind would go on following the store and
     /// work out the whole menu again on every tick, with nobody looking.
     func popoverDidClose(_ notification: Notification) {
         popover.contentViewController = nil
+        store.menuClosed()
     }
 
     /// Redraws the item now and again whenever what it shows or how it should look changes.

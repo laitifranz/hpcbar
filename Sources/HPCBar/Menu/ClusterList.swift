@@ -15,6 +15,8 @@ struct ClusterList: View {
         VStack(alignment: .leading, spacing: Metrics.menuSpacing) {
             if store.isPaused {
                 PausedBanner(text: Phrases.paused(until: store.preferences.pausedUntil), resume: store.resumeNow)
+            } else if store.isOffline {
+                OfflineBanner()
             }
             if let error = store.configError {
                 ErrorLabel(error).font(.callout)

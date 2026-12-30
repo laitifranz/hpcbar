@@ -8,7 +8,7 @@ import SwiftUI
 ///   settings window, the two sheets of the Clusters pane, the whole settings window and the
 ///   welcome window of the first launch to PNG files and exits. Most come from the saved data;
 ///   the menu with jobs, the paused menu, the menu with an outdated status, the menu in the
-///   middle of a refresh and the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
+///   middle of a refresh, the menu without a network and the custom menu bar text come from made-up data. Nothing is requested and no SSH runs.
 /// - `HPCBar --selftest-popover` opens the real popover, hides and shows clusters
 ///   and prints the popover's size at each step. It works on a temporary copy of
 ///   the data folder, so real settings are never touched.
@@ -26,6 +26,7 @@ enum DevTools {
                 await writeJobsSnapshot(to: folder)
                 await writeOutdatedSnapshot(to: folder)
                 await writeLoadingSnapshot(to: folder)
+                await writeOfflineSnapshot(to: folder)
                 exit(0)
             }
             return true
@@ -172,6 +173,31 @@ enum DevTools {
         write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-loading.png"))
         feeds.cancel()
         jobs.cancel()
+    }
+
+    /// The menu of a Mac without a network, with a status from before.
+    private static func writeOfflineSnapshot(to folder: URL) async {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hpcbar-snapshot-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = Storage(directory: directory)
+        let clusters = Array(Cluster.defaults.prefix(2))
+        try? storage.saveClusters(clusters)
+        var cache = Cache()
+        for cluster in clusters {
+            cache.statuses[cluster.name] = ClusterStatus(
+                services: [ServiceStatus(name: cluster.name, health: .ok)],
+                fetchedAt: Date.now.addingTimeInterval(-20 * 60)
+            )
+        }
+        try? storage.saveCache(cache)
+        let store = StatusStore(
+            storage: storage, notifier: Notifier(available: false),
+            fetch: { _ in throw FeedError(message: "sample data") },
+            network: { AsyncStream { $0.yield(false) } }
+        )
+        store.start()
+        try? await Task.sleep(for: .milliseconds(100))
+        write(MenuView(store: store) {}, size: nil, to: folder.appending(path: "menu-offline.png"))
     }
 
     /// A real window with its title bar and toolbar, drawn far off screen.

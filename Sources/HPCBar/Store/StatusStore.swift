@@ -25,8 +25,10 @@ final class StatusStore {
     /// The names of the clusters whose login node is being asked for jobs right now.
     /// Stored apart from `activity`, so a feed answering does not redraw every card.
     private(set) var clustersLoadingJobs: Set<String> = []
+    /// This Mac has no network. Nothing is contacted then, as while paused.
+    private(set) var isOffline = false
     /// Advanced on every tick so relative times in the menu stay current.
-    private(set) var now = Date.now
+    private(set) var now: Date
 
     var preferences: Preferences {
         didSet {
@@ -54,7 +56,12 @@ final class StatusStore {
     /// Last response of each feed, kept in memory so that editing clusters
     /// re-parses it instead of causing a new request. With the time it was downloaded:
     /// reading it again later does not make it any newer.
-    private var lastData: [String: (documents: [Data], fetchedAt: Date)] = [:]
+    private var lastData: [String: Download] = [:]
+    /// While feeds are being read: `statuses`, `lastData` and `lastAttempt` as they were before.
+    /// Answers are shown at once, but notified about together when all are in, and until then
+    /// this is what they are compared with and what is saved.
+    private var beforeRefresh: (statuses: [String: ClusterStatus], data: [String: Download], attempts: [String: Date])?
+    private typealias Download = (documents: [Data], fetchedAt: Date)
     private var loop: Task<Void, Never>?
 
     /// Runs a command on an SSH host. Injected so tests never open a connection.
@@ -64,8 +71,8 @@ final class StatusStore {
     /// Tells cheaply whether a `certificate` setting can have a new validity.
     private let fingerprintCertificate: @Sendable (String) -> String?
     private var certificateCache = CertificateCache()
-    /// The certificate check in progress, if any.
-    private var certificateCheck: Task<Void, Never>?
+    /// The certificate check in progress, if any, and whether a user action asked for it.
+    private var certificateCheck: (task: Task<Void, Never>, onDemand: Bool)?
     /// How old an SSH agent's answer may be before the background loop asks it again. A
     /// certificate file needs no such limit: it is read again as soon as the file changes.
     static let agentCheckInterval: TimeInterval = 5 * 60
@@ -73,6 +80,13 @@ final class StatusStore {
     static let agentCheckIntervalOnDemand: TimeInterval = 15
     private var lastJobAttempt: [String: Date] = [:]
     private var jobFailures: [String: Int] = [:]
+    /// What time it is. Injected so tests can let time pass.
+    private let clock: () -> Date
+    /// Says whether this Mac has a network, now and on every change. Injected so tests do not
+    /// depend on it.
+    private let network: @Sendable () -> AsyncStream<Bool>
+    /// The menu was opened without a network and is still open: it is due a refresh.
+    private var refreshesWhenOnline = false
 
     init(
         storage: Storage = Storage(),
@@ -81,7 +95,9 @@ final class StatusStore {
         fetch: (@Sendable (Site) async throws -> [Data])? = nil,
         runSSH: (@Sendable (String, String, Int) async throws -> String)? = nil,
         inspectCertificate: @escaping @Sendable (String) -> CertificateValidity? = CertificateInspector.validity(of:),
-        fingerprintCertificate: @escaping @Sendable (String) -> String? = CertificateInspector.fingerprint(of:)
+        fingerprintCertificate: @escaping @Sendable (String) -> String? = CertificateInspector.fingerprint(of:),
+        clock: @escaping () -> Date = { .now },
+        network: @escaping @Sendable () -> AsyncStream<Bool> = Connectivity.updates
     ) {
         self.storage = storage
         self.notifier = notifier
@@ -94,6 +110,9 @@ final class StatusStore {
             }
         self.inspectCertificate = inspectCertificate
         self.fingerprintCertificate = fingerprintCertificate
+        self.clock = clock
+        self.network = network
+        now = clock()
         let client = FeedClient(
             version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
         )
@@ -132,28 +151,74 @@ final class StatusStore {
     /// is only requested when the policy allows it. A wake with nothing due costs no
     /// request, no process and no redraw, and the tolerance lets the system fold it into
     /// other wakes instead of leaving idle just for HPCBar.
+    ///
+    /// The first refresh comes once macOS has said whether there is a network, which is at once.
     func start() {
         guard loop == nil else { return }
-        loop = Task { [weak self] in
-            while !Task.isCancelled {
-                await self?.refresh(manual: false)
-                try? await Task.sleep(for: .seconds(60 + Double.random(in: 0..<30)), tolerance: .seconds(30))
+        Task { [weak self, network] in
+            var last: Bool?
+            for await isOnline in network() where isOnline != last {
+                last = isOnline
+                self?.networkChanged(isOnline: isOnline)
             }
         }
+        loop = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60 + Double.random(in: 0..<30)), tolerance: .seconds(30))
+                await self?.refresh(manual: false)
+            }
+        }
+    }
+
+    /// Goes on as soon as there is a network: with what is due, and with the jobs only for a
+    /// menu that was opened meanwhile.
+    private func networkChanged(isOnline: Bool) {
+        isOffline = !isOnline
+        guard isOnline else { return }
+        Task {
+            // Looked at when this runs: the menu can have been closed since the report.
+            if refreshesWhenOnline {
+                await refreshAll(manual: false)
+            } else {
+                await refresh(manual: false)
+            }
+        }
+    }
+
+    /// The menu is closed, so nobody waits for the jobs any more.
+    func menuClosed() {
+        refreshesWhenOnline = false
     }
 
     func refresh(manual: Bool) async {
         await refresh(manual: manual, only: nil)
     }
 
-    /// What the refresh button does: the feeds, then the jobs.
+    /// The feeds and the jobs at the same time, so the jobs do not wait for the slowest feed.
+    /// Only for a user action, since it may contact login nodes.
+    ///
+    /// Without a network, as when the Mac has just woken up, both come when there is one, unless
+    /// the menu is closed before.
+    ///
+    /// Returns whether anything was contacted.
+    @discardableResult
+    func refreshAll(manual: Bool) async -> Bool {
+        if isOffline { refreshesWhenOnline = true }
+        let jobs = Task { await refreshJobs(manual: manual) }
+        let feeds = await refresh(manual: manual, only: nil)
+        let logins = await jobs.value
+        // A slow answer can have taken a minute, and the menu tells ages by this clock.
+        tick()
+        return feeds || logins
+    }
+
+    /// What the refresh button does.
     ///
     /// Returns nil when something was contacted, or when there is nothing to contact.
     /// Otherwise it was pressed too soon, and the date is when pressing it works again.
     func refreshOnDemand() async -> Date? {
-        let feeds = await refresh(manual: true, only: nil)
-        let logins = await refreshJobs(manual: true)
-        guard !feeds, !logins, !isPaused else { return nil }
+        let contacted = await refreshAll(manual: true)
+        guard !contacted, !isPaused, !isOffline else { return nil }
         return nextManualRefresh
     }
 
@@ -176,7 +241,7 @@ final class StatusStore {
 
     /// Pauses all requests until `date`, or until `resume()` when nil.
     func pause(until date: Date?) {
-        now = .now
+        now = clock()
         preferences.pausedUntil = date ?? .distantFuture
     }
 
@@ -192,7 +257,7 @@ final class StatusStore {
 
     /// Moves the clock forward and ends a pause whose time is up.
     private func tick() {
-        now = .now
+        now = clock()
         if let until = preferences.pausedUntil, until <= now { preferences.pausedUntil = nil }
     }
 
@@ -201,7 +266,7 @@ final class StatusStore {
     private func refresh(manual: Bool, only: Set<String>?) async -> Bool {
         tick()
         await refreshCertificates(onDemand: manual)
-        guard !isPaused, !isRefreshing else { return false }
+        guard !isPaused, !isOffline, !isRefreshing else { return false }
         isRefreshing = true
         defer {
             isRefreshing = false
@@ -211,6 +276,7 @@ final class StatusStore {
         // Marked as attempted before any request starts, so nothing that runs while the
         // downloads are awaited finds the same feed due again.
         var due: [Site] = []
+        let attempts = lastAttempt
         for site in sitesInUse where only?.contains(site.id) ?? true {
             let allowed = policy.shouldFetch(
                 lastAttempt: lastAttempt[site.id], failures: failures[site.id, default: 0], manual: manual, now: now
@@ -222,62 +288,76 @@ final class StatusStore {
         guard !due.isEmpty else { return false }
 
         activity.startFeeds(due.map { .init(id: $0.id, name: $0.name) })
-        let downloads = await Self.download(due, with: fetch) { [weak self] id in
-            self?.activity.finishFeed(id)
+        beforeRefresh = (statuses, lastData, attempts)
+        await Self.download(due, with: fetch) { [weak self] site, answer in
+            self?.receive(answer, from: site)
         }
-        // Applied here, on the main actor and in catalog order whichever site answered first,
-        // so the store is written by one result at a time and notifications keep their order.
-        for (site, download) in zip(due, downloads) {
-            do {
-                let documents = try download.get()
-                try apply(documents, from: site, fetchedAt: now, notify: true)
-                lastData[site.id] = (documents, now)
-                failures[site.id] = 0
-                errors[site.id] = nil
-            } catch {
-                // Being offline says nothing about the feed: the next attempt comes after the
-                // usual interval, not after the longer wait a failing site gets.
-                if !FeedClient.isConnectivityFailure(error) { failures[site.id, default: 0] += 1 }
-                errors[site.id] = error.localizedDescription
-            }
-        }
+        notifyAboutChanges(at: due)
+        beforeRefresh = nil
         saveCache()
         return true
     }
 
     /// One download per site, however many clusters share it, all sites at the same time: a
-    /// slow status page does not hold up the others. The answers are in the order of `sites`.
+    /// slow status page does not hold up the others. Returns when all have answered.
     ///
     /// A task per site and not a task group: in an optimized build a group here ended with
     /// downloads still running, which lost their results and crashed when they finished.
-    /// `finished` is told each site as its answer arrives, whichever comes first.
+    /// `received` is given each site's answer as it arrives, whichever comes first.
     private nonisolated static func download(
         _ sites: [Site], with fetch: @escaping @Sendable (Site) async throws -> [Data],
-        finished: @escaping @MainActor @Sendable (String) -> Void
-    ) async -> [Result<[Data], any Error>] {
+        received: @escaping @MainActor @Sendable (Site, Result<[Data], any Error>) -> Void
+    ) async {
         let tasks = sites.map { site in
-            Task { () -> Result<[Data], any Error> in
+            Task {
                 let answer: Result<[Data], any Error>
                 do { answer = .success(try await fetch(site)) } catch { answer = .failure(error) }
-                await finished(site.id)
-                return answer
+                await received(site, answer)
             }
         }
-        var answers: [Result<[Data], any Error>] = []
-        for task in tasks { answers.append(await task.value) }
-        return answers
+        for task in tasks { await task.value }
     }
 
-    /// - Parameter fetchedAt: when `documents` were downloaded, which is what the status says
-    ///   about its age however much later it is read.
-    private func apply(_ documents: [Data], from site: Site, fetchedAt: Date, notify: Bool) throws {
-        for cluster in visibleClusters where cluster.site == site.id {
-            var status = try site.format.parse(documents, for: cluster, now: now)
-            status.fetchedAt = fetchedAt
-            if notify {
-                let events = StatusDiff.events(for: cluster, from: statuses[cluster.name], to: status)
+    /// Shows the answer of one site, without waiting for the others.
+    private func receive(_ answer: Result<[Data], any Error>, from site: Site) {
+        do {
+            let download = Download(documents: try answer.get(), fetchedAt: now)
+            try read(download, from: site, into: &statuses)
+            lastData[site.id] = download
+            failures[site.id] = 0
+            errors[site.id] = nil
+        } catch {
+            // Being offline says nothing about the feed: the next attempt comes after the
+            // usual interval, not after the longer wait a failing site gets.
+            if !FeedClient.isConnectivityFailure(error) { failures[site.id, default: 0] += 1 }
+            errors[site.id] = error.localizedDescription
+        }
+        activity.finishFeed(site.id)
+    }
+
+    /// Notifies about what the refresh of `sites` changed, in catalog and menu order whichever
+    /// site answered first, and only about the clusters that are still shown.
+    private func notifyAboutChanges(at sites: [Site]) {
+        // A file edited by hand can name a cluster twice; it is told about once.
+        var told: Set<String> = []
+        for site in sites {
+            for cluster in visibleClusters where cluster.site == site.id {
+                guard told.insert(cluster.name).inserted, let status = statuses[cluster.name] else { continue }
+                let events = StatusDiff.events(
+                    for: cluster, from: beforeRefresh?.statuses[cluster.name], to: status)
                 notifier.deliver(events, preferences: preferences.notifications)
             }
+        }
+    }
+
+    /// Reads the status of each shown cluster of `site` from `download`. The status says it is
+    /// as old as the download, however much later it is read.
+    private func read(
+        _ download: Download, from site: Site, into statuses: inout [String: ClusterStatus]
+    ) throws {
+        for cluster in visibleClusters where cluster.site == site.id {
+            var status = try site.format.parse(download.documents, for: cluster, now: now)
+            status.fetchedAt = download.fetchedAt
             statuses[cluster.name] = status
         }
     }
@@ -296,7 +376,9 @@ final class StatusStore {
         tick()
         // Always on demand: what is read here decides whether a connection is allowed.
         await refreshCertificates(onDemand: true)
-        guard !isPaused, !isRefreshingJobs else { return false }
+        guard !isPaused, !isOffline, !isRefreshingJobs else { return false }
+        // The menu that was opened offline gets its jobs now, and only now is that settled.
+        refreshesWhenOnline = false
         isRefreshingJobs = true
         defer {
             isRefreshingJobs = false
@@ -519,20 +601,29 @@ final class StatusStore {
                     localized: "clusters.json could not be saved: \(error.localizedDescription)")
             }
         }
-        // Forgetting a hidden cluster's status means showing it again starts quietly, without
-        // a burst of notifications about everything that changed while it was hidden.
-        statuses = statuses.filter { name, _ in visibleClusters.contains { $0.name == name } }
+        followClusters(&statuses, from: lastData)
+        if var before = beforeRefresh {
+            followClusters(&before.statuses, from: before.data)
+            beforeRefresh = before
+        }
         let withJobs = Set(visibleClusters.filter { $0.sshHost != nil }.map(\.name))
         jobs = jobs.filter { withJobs.contains($0.key) }
         jobNotes = jobNotes.filter { withJobs.contains($0.key) }
-        // Re-use feeds already in memory; only feeds never fetched in this run need a request.
-        for site in sitesInUse {
-            guard let last = lastData[site.id] else { continue }
-            try? apply(last.documents, from: site, fetchedAt: last.fetchedAt, notify: false)
-        }
         saveCache()
+        // Only feeds never fetched in this run need a request.
         let missing = Set(sitesInUse.map(\.id)).subtracting(lastData.keys)
         await refresh(manual: true, only: missing)
+    }
+
+    /// Brings `statuses` in line with the clusters now shown, from feeds already in memory.
+    private func followClusters(_ statuses: inout [String: ClusterStatus], from data: [String: Download]) {
+        // Forgetting a hidden cluster's status means showing it again starts quietly, without
+        // a burst of notifications about everything that changed while it was hidden.
+        statuses = statuses.filter { name, _ in visibleClusters.contains { $0.name == name } }
+        for site in sitesInUse {
+            guard let last = data[site.id] else { continue }
+            try? read(last, from: site, into: &statuses)
+        }
     }
 
     private func loadConfig() {
@@ -544,10 +635,13 @@ final class StatusStore {
         }
     }
 
+    /// Also called while feeds are being read, when jobs arrive or a cluster is edited. The
+    /// statuses and attempts saved then are the ones from before: if HPCBar quits before it
+    /// notified about the new ones, the next launch reads the feeds again and sees the change.
     private func saveCache() {
         var cache = Cache()
-        cache.statuses = statuses
-        cache.lastAttempt = lastAttempt
+        cache.statuses = beforeRefresh?.statuses ?? statuses
+        cache.lastAttempt = beforeRefresh?.attempts ?? lastAttempt
         cache.jobs = jobs
         cache.lastJobAttempt = lastJobAttempt
         try? storage.saveCache(cache)
@@ -559,17 +653,23 @@ final class StatusStore {
     /// for a certificate file when the file changed, for an agent when the last answer is too
     /// old. Each setting is inspected once, however many clusters share it.
     ///
-    /// One check at a time: a caller arriving during a check waits for that one, which is as
-    /// fresh as its own would be, and starts no second set of processes.
+    /// One check at a time, so there is never a second set of processes. A caller arriving
+    /// during a check waits for it, and is done if it was as strict as its own would be. After
+    /// a background check a user action still gets its own, which decides whether a connection
+    /// is allowed; that one asks again only where the answer is too old for it.
     private func refreshCertificates(onDemand: Bool) async {
-        if let certificateCheck {
-            await certificateCheck.value
-            return
+        while let check = certificateCheck {
+            await check.task.value
+            if check.onDemand || !onDemand { return }
         }
-        let check = Task { await checkCertificates(onDemand: onDemand) }
-        certificateCheck = check
-        await check.value
-        certificateCheck = nil
+        // The check clears itself as its last step, so whoever waited for it never finds it
+        // here again, nor clears the one that followed.
+        let task = Task {
+            await checkCertificates(onDemand: onDemand)
+            certificateCheck = nil
+        }
+        certificateCheck = (task, onDemand)
+        await task.value
     }
 
     private func checkCertificates(onDemand: Bool) async {
