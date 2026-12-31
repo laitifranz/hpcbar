@@ -16,7 +16,14 @@
 <meta property="og:image" content="https://laitifranz.github.io/hpcbar/screenshots/menu.png">
 <meta property="og:image:alt" content="The HPCBar menu with the status of four clusters">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.classList.add("js");</script>
+<script>
+document.documentElement.classList.add("js");
+// The intro plays on the first visit only. Open the page with ?intro to see it again.
+try {
+  if ((location.search === "?intro" || (!localStorage.getItem("hpcbar-intro") && !location.hash))
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.intro = "wait";
+} catch (e) {}
+</script>
 <style>
 :root {
   --bg: #f7f7f5;
@@ -188,6 +195,7 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
   --tz-link: #4ea1ff;
   --tz-none: #8e8e93;
   --tz-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --tz-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
   --focus: #9db0ff;
   position: relative;
   display: grid;
@@ -201,6 +209,10 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
     radial-gradient(70% 55% at 80% 8%, rgba(24, 170, 155, 0.17), transparent 62%),
     radial-gradient(55% 60% at 8% 100%, rgba(37, 70, 216, 0.16), transparent 64%),
     linear-gradient(180deg, #101012, #0a0a0b);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .teaser { --tz-spring: linear(0, 0.076, 0.247, 0.446, 0.634, 0.789, 0.905, 0.982, 1.028, 1.049, 1.054, 1.05, 1.04, 1.029, 1.019, 1.011, 1.005, 1.001, 0.998, 0.997, 0.997, 0.997, 1); }
 }
 
 /* The copy, on the screen */
@@ -229,12 +241,22 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 .fineprint .soon:hover { color: #f4f4f5; }
 .fineprint .soon code { background: rgba(255, 255, 255, 0.1); color: #d4d4d8; }
 
-/* Load-in of the copy */
+/* Load-in of the copy, on every visit after the first */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-.js .hero-copy > * { animation: rise 600ms var(--ease) both; }
-.js .hero-copy > :nth-child(2) { animation-delay: 70ms; }
-.js .hero-copy > :nth-child(3) { animation-delay: 140ms; }
-.js .hero-copy > :nth-child(4) { animation-delay: 210ms; }
+.js:not([data-intro]) .hero-copy > * { animation: rise 600ms var(--ease) both; }
+.js:not([data-intro]) .hero-copy > :nth-child(2) { animation-delay: 70ms; }
+.js:not([data-intro]) .hero-copy > :nth-child(3) { animation-delay: 140ms; }
+.js:not([data-intro]) .hero-copy > :nth-child(4) { animation-delay: 210ms; }
+
+/* Intro of the first visit. data-intro on <html> is wait (until the script takes over; the copy
+   shows by itself should that never happen), run, then done. The script draws the rest. */
+[data-intro="wait"] .hero-copy > * { animation: rise 600ms var(--ease) 4s both; }
+[data-intro="run"] .teaser-pointer { opacity: 0; }
+/* Drawn by the script: the film of the intro, and the waves a status change sends through the
+   nodes. A canvas exists only while something on it moves. */
+.nodes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.nodes.nodes-film { z-index: 1; }
+.hero h1 .intro-word { display: inline-block; }
 
 /* The scene: menu bar on top, the menu below it */
 .teaser-scene {
@@ -275,6 +297,17 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 }
 .teaser[data-menu="open"] .teaser-item { background: rgba(255, 255, 255, 0.3); }
 .teaser-item i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); transition: background-color 0.45s ease; }
+.teaser-item i { position: relative; }
+.teaser-item i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ok); opacity: 0; }
+.teaser[data-jupiter="down"] .teaser-item i::after { box-shadow: 0 0 0 1.5px var(--down); }
+.teaser.tz-entered[data-jupiter="ok"] .teaser-item .tz-jup { animation: tz-pop-ok 0.6s ease-out; }
+.teaser.tz-entered[data-jupiter="ok"] .teaser-item .tz-jup::after { animation: tz-ring-ok 0.9s var(--tz-ease); }
+.teaser.tz-entered[data-jupiter="down"] .teaser-item .tz-jup { animation: tz-pop-down 0.6s ease-out; }
+.teaser.tz-entered[data-jupiter="down"] .teaser-item .tz-jup::after { animation: tz-ring-down 0.9s var(--tz-ease) 2; }
+@keyframes tz-pop-ok { 22% { transform: scale(1.6); } }
+@keyframes tz-pop-down { 22% { transform: scale(1.9); } }
+@keyframes tz-ring-ok { from { opacity: 0.9; } to { opacity: 0; transform: scale(3.4); } }
+@keyframes tz-ring-down { from { opacity: 1; } to { opacity: 0; transform: scale(4.6); } }
 .teaser-item i.tz-hollow { background: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
 .teaser-clock { white-space: nowrap; }
 @container teaser (max-width: 760px) { .tz-apps { display: none; } }
@@ -302,23 +335,31 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
   border-radius: 13px;
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 24px 50px -14px rgba(0, 0, 0, 0.75);
   transform-origin: 45% 0;
-  transition: opacity 0.25s ease, transform 0.42s var(--tz-ease), visibility 0s;
+  transition: opacity 0.16s ease, transform 0.7s var(--tz-spring), visibility 0s;
 }
 .teaser[data-menu="closed"] .teaser-pop {
   opacity: 0; visibility: hidden;
-  transform: translateY(-6px) scale(0.97);
-  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  transform: translateY(-10px) scale(0.72, 0.6);
+  transition: opacity 0.18s ease-in, transform 0.22s cubic-bezier(0.5, 0, 0.9, 0.4), visibility 0s linear 0.22s;
 }
+/* The camera leans in on the first card while it is the subject. Only where the menu has room. */
+@media (min-width: 1024px) {
+  .teaser[data-mode="play"][data-menu="open"][data-focus="card"] .teaser-pop:not(.tz-sizer) {
+    transform: translate(-1.3em, 0.3em) scale(1.1);
+    transition: opacity 0.16s ease, transform 1.1s cubic-bezier(0.65, 0, 0.2, 1), visibility 0s;
+  }
+}
+.teaser[data-mode="play"][data-menu="open"][data-focus="card"] .teaser-pop > :nth-child(n + 2) { opacity: 0.38; transition-delay: 0s; transition-duration: 0.6s; }
 .teaser .teaser-pop.tz-sizer { visibility: hidden; opacity: 0; transform: none; }
 /* Its contents fill in after it opens */
 .teaser[data-mode="play"] .teaser-pop > * {
-  transition: opacity 0.3s ease, transform 0.42s var(--tz-ease);
-  transition-delay: calc(var(--k, 0) * 60ms + 90ms);
+  transition: opacity 0.25s ease, transform 0.75s var(--tz-spring);
+  transition-delay: calc(var(--k, 0) * 70ms + 60ms);
 }
 .teaser-pop > :nth-child(2) { --k: 1; }
 .teaser-pop > :nth-child(3) { --k: 2; }
 .teaser-pop > :nth-child(4) { --k: 3; }
-.teaser[data-mode="play"][data-menu="closed"] .teaser-pop > * { opacity: 0; transform: translateY(-4px); transition-delay: 0s; transition-duration: 0.15s; }
+.teaser[data-mode="play"][data-menu="closed"] .teaser-pop > * { opacity: 0; transform: translateY(-22px); transition-delay: 0s; transition-duration: 0.15s; }
 
 /* Cards and rows, sized in em so the menu scales with the stage */
 .tz-card { background: var(--tz-card); border-radius: 0.8em; padding: 0.72em 0.8em 0.78em; }
@@ -349,6 +390,15 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 }
 .teaser[data-jobs="on"] .tz-jobs, .teaser .tz-sizer .tz-jobs { grid-template-rows: 1fr; opacity: 1; }
 .tz-jobs-in { overflow: hidden; min-height: 0; }
+.teaser[data-mode="play"] .tz-jobs-in > * {
+  transition: opacity 0.3s ease, transform 0.6s var(--tz-ease);
+  transition-delay: calc(var(--j, 0) * 55ms + 120ms);
+}
+.tz-jobs-in > :nth-child(2) { --j: 1; }
+.tz-jobs-in > :nth-child(3) { --j: 2; }
+.tz-jobs-in > :nth-child(4) { --j: 3; }
+.tz-jobs-in > :nth-child(5) { --j: 4; }
+.teaser[data-mode="play"][data-jobs="off"] .tz-jobs-in > * { opacity: 0; transform: translateX(-14px); }
 .tz-job { display: flex; justify-content: space-between; gap: 1em; font-size: 0.88em; padding-left: 2.05em; }
 .tz-job span:last-child { color: var(--tz-dim); white-space: nowrap; }
 .tz-job.tz-more { color: var(--tz-dim); }
@@ -382,7 +432,7 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 }
 .teaser[data-banner="on"] .teaser-banner {
   opacity: 1; transform: none;
-  transition: transform 0.6s var(--tz-ease), opacity 0.2s ease;
+  transition: transform 0.8s var(--tz-spring), opacity 0.2s ease;
 }
 .teaser-banner svg { flex: none; width: 2.6em; height: 2.6em; }
 .tz-note { flex: 1; min-width: 0; }
@@ -391,17 +441,22 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 .tz-note small { color: var(--tz-dim); font-size: 0.85em; }
 .tz-note p { margin: 0.1em 0 0; color: rgba(235, 235, 245, 0.78); }
 
-/* Pointer */
+/* Pointer. It travels in a straight line: slow off the mark, fast on the way, slow into the target. */
 .teaser-pointer {
   position: absolute; left: 0; top: 0; z-index: 3;
   width: 15px; height: 22px;
-  transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1);
-  will-change: transform;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
   pointer-events: none;
 }
 .teaser-pointer svg { width: 100%; height: 100%; transform-origin: 1px 1px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5)); }
-.teaser-pointer.tz-click svg { animation: tz-click 0.28s ease; }
-@keyframes tz-click { 40% { transform: scale(0.82); } }
+.teaser-pointer::after {
+  content: ""; position: absolute; left: -14px; top: -14px; width: 30px; height: 30px;
+  border-radius: 50%; border: 1.5px solid #fff; opacity: 0;
+}
+.teaser-pointer.tz-click svg { animation: tz-click 0.34s ease; }
+.teaser-pointer.tz-click::after { animation: tz-tap 0.55s var(--tz-ease); }
+@keyframes tz-click { 35% { transform: scale(0.76); } }
+@keyframes tz-tap { from { opacity: 0.8; transform: scale(0.2); } to { opacity: 0; transform: scale(1.25); } }
 
 /* Caption and pause button, under the copy */
 .teaser-bar {
@@ -412,9 +467,10 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 }
 .teaser-caption {
   margin: 0; color: #a1a1aa; font-size: 14px; font-weight: 500;
-  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+  transition: opacity 0.35s ease, transform 0.5s var(--tz-spring);
 }
-.teaser-caption.tz-out { opacity: 0; transform: translateY(3px); }
+.teaser-caption.tz-out { opacity: 0; transform: translateY(-0.7em); transition: opacity 0.16s ease-in, transform 0.18s ease-in; }
+.teaser-caption.tz-below { transform: translateY(0.9em); transition: none; }
 .teaser-toggle {
   order: -1; flex: none; display: grid; place-items: center;
   width: 30px; height: 30px; padding: 0;
@@ -432,10 +488,9 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 
 /* Static frame: no pointer, no caption */
 .teaser[data-mode="static"] .teaser-pointer, .teaser[data-mode="static"] .teaser-bar { display: none; }
-.teaser.tz-instant *, .teaser.tz-instant *::before { transition: none !important; }
+.teaser.tz-instant *, .teaser.tz-instant *::before, .teaser.tz-instant *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .teaser *, .teaser *::before { transition: none !important; animation: none !important; }
-  .js .hero-copy > * { animation: none; }
+  .teaser *, .teaser *::before, .teaser *::after { transition: none !important; animation: none !important; }
 }
 
 /* Narrower screens: the copy first, then the caption, then the menu bar and the menu */
@@ -1135,29 +1190,33 @@ document.querySelectorAll(".copy").forEach(function (button) {
   sizer.classList.add("tz-sizer");
   pop.before(sizer);
 
-  const STATIC = { menu: "open", jobs: "on", jupiter: "down", banner: "off", updated: "new" };
-  const RESET = { menu: "closed", jobs: "off", jupiter: "ok", banner: "off", updated: "old" };
-  const LOOP = 15200;
+  const STATIC = { menu: "open", jobs: "on", jupiter: "down", banner: "off", updated: "new", focus: "none" };
+  const RESET = { menu: "closed", jobs: "off", jupiter: "ok", banner: "off", updated: "old", focus: "none" };
+  const GREY = [128, 134, 146], GREEN = [52, 199, 89], WHITE = [236, 236, 240], RED = [255, 59, 48];
+  const LOOP = 15400;
   // The menu bar items drop in before the first loop starts.
   const ENTER = 900;
   // at: ms from the loop start. point: where the pointer goes. click: press it there.
+  // wave: the colour a status change sends through the nodes behind the page.
   const STEPS = [
     { at: 0, set: RESET, point: "rest", caption: "One dot per cluster" },
     { at: 300, point: "item" },
-    { at: 1400, click: true, set: { menu: "open" }, caption: "Health and maintenance" },
-    { at: 3300, point: "refresh" },
-    { at: 4400, click: true, set: { jobs: "on", updated: "new" }, caption: "Your Slurm jobs" },
-    { at: 4600, point: "refresh" }, // follow the button down as the jobs unfold
-    { at: 6900, point: "item" },
-    { at: 7900, click: true, set: { menu: "closed" } },
-    { at: 8400, set: { jupiter: "down", banner: "on" }, caption: "Know when it breaks" },
-    { at: 10500, click: true, set: { menu: "open", banner: "off" } },
-    { at: 11900, set: { jupiter: "ok" }, caption: "And when it’s back" },
-    { at: 13700, click: true, set: { menu: "closed" } },
-    { at: 14100, point: "rest" },
+    { at: 1350, click: true, set: { menu: "open" }, caption: "Health and maintenance" },
+    { at: 2050, set: { focus: "card" } },
+    { at: 3700, set: { focus: "none" }, point: "refresh" },
+    { at: 4700, click: true, set: { jobs: "on", updated: "new" }, caption: "Your Slurm jobs" },
+    { at: 4850, point: "refresh" }, // follow the button down as the jobs unfold
+    { at: 7000, point: "item" },
+    { at: 7950, click: true, set: { menu: "closed" } },
+    { at: 8450, set: { jupiter: "down", banner: "on" }, wave: RED, caption: "Know when it breaks" },
+    { at: 10600, click: true, set: { menu: "open", banner: "off" } },
+    { at: 12000, set: { jupiter: "ok" }, wave: GREEN, caption: "And when it’s back" },
+    { at: 13900, click: true, set: { menu: "closed" } },
+    { at: 14300, point: "rest" },
   ];
 
   let index = 0, start = 0, elapsed = 0, timer = 0, running = false;
+  let intro = null;
   let userPaused = false, onScreen = true, target = "rest", captionTimer = 0;
 
   const setState = (state) => { for (const key in state) root.dataset[key] = state[key]; };
@@ -1171,6 +1230,19 @@ document.querySelectorAll(".copy").forEach(function (button) {
       const r = el.getBoundingClientRect();
       x = r.left - box.left + r.width * 0.55;
       y = r.top - box.top + r.height * 0.6;
+      if (el === refresh) {
+        // Where it is once the menu is at rest, whatever the camera or the unfolding jobs are
+        // doing to it now: the pointer sets off once and does not have to correct its course.
+        if (root.dataset.jobs === "on") {
+          const end = sizer.querySelector(".tz-refresh").getBoundingClientRect();
+          x = end.left - box.left + end.width * 0.55;
+          y = end.top - box.top + end.height * 0.6;
+        } else {
+          const p = pop.getBoundingClientRect(), q = sizer.getBoundingClientRect();
+          x = q.left - box.left + ((r.left - p.left + r.width * 0.55) * pop.offsetWidth) / p.width;
+          y = q.top - box.top + ((r.top - p.top + r.height * 0.6) * pop.offsetHeight) / p.height;
+        }
+      }
     } else {
       // On a wide screen the copy fills the left: rest just left of the menu instead.
       const left = sizer.getBoundingClientRect().left - box.left;
@@ -1190,16 +1262,85 @@ document.querySelectorAll(".copy").forEach(function (button) {
     clearTimeout(captionTimer);
     caption.classList.add("tz-out");
     captionTimer = setTimeout(() => {
+      // Out over the top, in from below.
       caption.textContent = text;
-      caption.classList.remove("tz-out");
-    }, 200);
+      caption.classList.replace("tz-out", "tz-below");
+      void caption.offsetWidth;
+      caption.classList.remove("tz-below");
+    }, 190);
   }
 
   function apply(step) {
     if (step.click) click();
     if (step.set) setState(step.set);
+    if (step.wave) sendWave(step.wave);
     if (step.point) pointAt(step.point);
     if (step.caption) setCaption(step.caption);
+  }
+
+  // A canvas over the whole screen, in CSS pixels.
+  function layer(name, ratio) {
+    const canvas = document.createElement("canvas");
+    canvas.className = name;
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.width = root.clientWidth * ratio;
+    canvas.height = root.clientHeight * ratio;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.lineCap = "round";
+    return { canvas, ctx };
+  }
+
+  function centre(el) {
+    const r = el.getBoundingClientRect(), box = root.getBoundingClientRect();
+    return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+  }
+
+  // One frame of a wave: a ring of light that runs outward through a field of nodes.
+  const WAVE = 1900;
+  function drawWave(ctx, age, from, rgb) {
+    const W = root.clientWidth, H = root.clientHeight, gap = W < 600 ? 24 : 30;
+    const p = age / WAVE;
+    if (p <= 0 || p >= 1) return;
+    const front = (1 - Math.pow(1 - p, 1.7)) * Math.hypot(W, H) * 0.95;
+    const wide = W >= 1024;
+    ctx.strokeStyle = `rgb(${rgb})`;
+    for (let y = gap / 2; y < H; y += gap) {
+      for (let x = gap / 2; x < W; x += gap) {
+        const dx = x - from.x, dy = y - from.y, d = Math.hypot(dx, dy) || 1;
+        const lag = front - d;
+        // A sharp leading edge and a long tail.
+        const glow = lag < 0 ? Math.exp(-(lag * lag) / 700) : Math.exp(-lag / 120);
+        // Fainter behind the copy, so it stays easy to read.
+        const calm = wide ? (x < W * 0.58 ? 0.4 : 1) : (y < from.y - 20 ? 0.35 : 1);
+        const alpha = glow * calm * (1 - p) * 0.95;
+        if (alpha < 0.02) continue;
+        const push = glow * 7;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.5 + glow * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(x + (dx / d) * push, y + (dy / d) * push);
+        ctx.lineTo(x + (dx / d) * push + 0.01, y + (dy / d) * push);
+        ctx.stroke();
+      }
+    }
+  }
+
+  let endWave = null;
+  function sendWave(rgb) {
+    if (endWave) endWave();
+    const { canvas, ctx } = layer("nodes", 1.5);
+    const from = centre(item.firstElementChild), born = performance.now();
+    let frame = 0;
+    root.prepend(canvas);
+    endWave = () => { cancelAnimationFrame(frame); canvas.remove(); endWave = null; };
+    (function next() {
+      const age = performance.now() - born;
+      if (age >= WAVE) return endWave();
+      ctx.clearRect(0, 0, root.clientWidth, root.clientHeight);
+      drawWave(ctx, age, from, rgb);
+      frame = requestAnimationFrame(next);
+    })();
   }
 
   function tick() {
@@ -1221,11 +1362,12 @@ document.querySelectorAll(".copy").forEach(function (button) {
     if (!running) return;
     running = false;
     clearTimeout(timer);
+    if (endWave) endWave();
     elapsed = performance.now() - start;
   }
 
   function update() {
-    const go = root.dataset.mode === "play" && !userPaused && onScreen && !document.hidden;
+    const go = root.dataset.mode === "play" && !intro && !userPaused && onScreen && !document.hidden;
     go ? play() : pause();
   }
 
@@ -1246,18 +1388,263 @@ document.querySelectorAll(".copy").forEach(function (button) {
       return;
     }
     toggle.hidden = false;
-    index = 0;
-    // A negative elapsed time holds the first step back while the menu bar enters.
-    elapsed = -ENTER;
     instantly(() => {
       root.classList.remove("tz-entered");
       root.dataset.mode = "play";
       setState(RESET);
       pointAt("rest");
     });
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("tz-entered")));
     caption.textContent = STEPS[0].caption;
+    if (document.documentElement.dataset.intro === "wait") {
+      intro = playIntro(() => {
+        intro = null;
+        instantly(() => root.classList.add("tz-entered"));
+        begin(500);
+      });
+      return;
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("tz-entered")));
+    begin(ENTER);
+  }
+
+  function begin(wait) {
+    index = 0;
+    // A negative elapsed time holds the first step back while the menu bar enters.
+    elapsed = -wait;
     update();
+  }
+
+  // The intro, one shot in three beats:
+  //   hall     the camera glides low over rows of racks, and a wave of light checks them
+  //   flow     the racks lift off and stream into the dots of the HPCBar item in the menu bar
+  //   landing  the answer, the copy and the rest of the menu bar arrive
+  // Everything is a function of one clock, so it can be paused, sped up or set to any time as a
+  // whole. Calls done() once, at the end or when the returned stop() cuts it short.
+  function playIntro(done) {
+    const html = document.documentElement;
+    const CHECK = 520, LIFT = 1480, LAND = 2620, END = 3800;
+    const OUT = "cubic-bezier(0.16, 1, 0.3, 1)", INOUT = "cubic-bezier(0.76, 0, 0.18, 1)";
+    const SPRING = getComputedStyle(root).getPropertyValue("--tz-spring").trim();
+    const COLS = 45, ROWS = 15;
+    const W = root.clientWidth, H = root.clientHeight;
+    const box = root.getBoundingClientRect();
+    const view = Math.min(H, innerHeight - box.top);
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const mix = (a, b, p) => a + (b - a) * p;
+    const span = (t, from, length) => clamp((t - from) / length);
+    // Slow off the mark, fast on the way, slow at the end.
+    const glide = (p) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(p));
+
+    // Where everything ends up, measured before anything moves.
+    const title = root.querySelector("h1"), markup = title.innerHTML;
+    const [ask, answer] = title.children;
+    const range = document.createRange();
+    range.selectNodeContents(ask);
+    const text = range.getBoundingClientRect();
+    const menubar = root.querySelector(".teaser-menubar");
+    const bar = [...menubar.querySelectorAll(".tz-mb-i")];
+    const lights = [...item.children];
+    let spots;
+    instantly(() => {
+      root.classList.add("tz-entered");
+      spots = lights.map(centre);
+      root.classList.remove("tz-entered");
+    });
+
+    // The question: large, centred, above the horizon.
+    const zoom = Math.max(1, Math.min(1.7, (W * 0.86) / text.width));
+    const dx = (W - text.width * zoom) / 2 - (text.left - box.left);
+    const dy = view * 0.2 - (text.height * zoom) / 2 - (text.top - box.top);
+    const words = [ask, answer].map((line) => {
+      const spans = line.textContent.trim().split(/\s+/).map((word) => {
+        const el = document.createElement("span");
+        el.className = "intro-word";
+        el.textContent = word;
+        return el;
+      });
+      line.replaceChildren(...spans.flatMap((el, i) => (i ? [" ", el] : [el])));
+      return spans;
+    });
+
+    const parts = [];
+    const move = (el, frames, delay, duration, easing) =>
+      parts.push(el.animate(frames, { delay, duration, easing, fill: "both" }));
+
+    // Each word rises from behind its own baseline.
+    words[0].forEach((el, i) => move(el, [
+      { transform: "translateY(115%)", clipPath: "inset(-15% -10% 100% -10%)" },
+      { transform: "none", clipPath: "inset(-15% -10% -15% -10%)" },
+    ], 160 + i * 90, 800, OUT));
+    ask.style.transformOrigin = `${text.left - ask.getBoundingClientRect().left}px 0`;
+    // It leaves for its place as the racks lift off.
+    move(ask, [{ transform: `translate(${dx}px, ${dy}px) scale(${zoom})` }, { transform: "none" }], LIFT - 80, 820, INOUT);
+    // The answer is wiped in left to right, the way the eye has to go.
+    words[1].forEach((el, i) => move(el, [
+      { transform: "translateX(-0.4em)", clipPath: "inset(-15% 100% -15% -10%)", opacity: 0 },
+      { opacity: 1, offset: 0.04 },
+      { transform: "none", clipPath: "inset(-15% -10% -15% -10%)", opacity: 1 },
+    ], LAND - 200 + i * 70, 560, OUT));
+    move(root.querySelector(".lede"), [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], LAND + 60, 650, OUT);
+    [...root.querySelector(".ctas").children].forEach((el, i) =>
+      move(el, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], LAND + 160 + i * 70, 650, SPRING));
+    move(root.querySelector(".fineprint"), [{ opacity: 0 }, { opacity: 1 }], LAND + 400, 500, "linear");
+    move(root.querySelector(".teaser-bar"), [{ opacity: 0 }, { opacity: 1 }], LAND + 500, 400, "linear");
+
+    // The dots swell as the racks reach them, then the rest of the menu bar drops in around them.
+    move(menubar, [{ opacity: 0 }, { opacity: 1 }], LIFT + 250, 450, "linear");
+    lights.forEach((el, i) => move(el, [
+      { transform: "scale(0)" }, { transform: "scale(1.55)", offset: 0.6 }, { transform: "none" },
+    ], LAND - 480 + i * 50, 760, "ease-in-out"));
+    move(item, [{ backgroundColor: "rgba(255, 255, 255, 0)" }, {}], LAND - 100, 450, "ease-out");
+    const home = item.closest(".tz-mb-i"), from = bar.indexOf(home);
+    move(home, [{ opacity: 1, transform: "none" }, { opacity: 1, transform: "none" }], 0, END, "linear");
+    bar.forEach((el, i) => {
+      if (el !== home) move(el, [{ opacity: 0, transform: "translateY(-1.4em)" }, { opacity: 1, transform: "none" }], LAND - 60 + Math.abs(i - from) * 45, 600, SPRING);
+    });
+
+    // The racks.
+    const small = W < 600;
+    const LENS = 900, PITCH = 0.17, floor = view * 0.68;
+    const racks = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const noise = Math.abs(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453) % 1;
+        const u = c - (COLS - 1) / 2, v = r - (ROWS - 1) / 2;
+        racks.push({
+          noise,
+          x: u * (small ? 46 : 72), z: v * 150,
+          lit: CHECK + r * 52 + noise * 90 + Math.abs(u) * 3,
+          tall: 0.65 + noise * 0.7,
+        });
+      }
+    }
+
+    // Foot and top of a rack on the screen, through the lens of a camera that keeps gliding
+    // forward. Null once the camera has passed it.
+    function project(k, t) {
+      const yaw = mix(0.2, 0.02, glide(t / (LIFT + 900))), ys = Math.sin(yaw), yc = Math.cos(yaw);
+      const sin = Math.sin(PITCH), cos = Math.cos(PITCH);
+      const x = k.x * yc + k.z * ys, z = k.z * yc - k.x * ys + mix(-420, 40, t / (LIFT + 1000));
+      const swell = Math.sin(Math.PI * span(t, k.lit - 60, 460));
+      const height = 34 * k.tall + swell * 95;
+      const near = LENS - z * cos, nearTop = near - height * sin;
+      if (near < 90 || nearTop < 90) return null;
+      const scale = LENS / near, scaleTop = LENS / nearTop;
+      return {
+        near, scale, swell,
+        foot: { x: W / 2 + x * scale, y: floor + z * sin * scale },
+        top: { x: W / 2 + x * scaleTop, y: floor + (z * sin - height * cos) * scaleTop },
+      };
+    }
+
+    // Each third of the picture streams into one dot. The racks closest to it leave first, so the
+    // field empties like a stream; those out of the picture stay where they are.
+    const reach = Math.hypot(W, view);
+    for (const k of racks) {
+      const p = project(k, LIFT);
+      k.stays = !p || p.foot.x < -30 || p.foot.x > W + 30 || p.top.y > view + 30;
+      if (k.stays) continue;
+      k.group = Math.min(2, Math.max(0, Math.floor((p.foot.x / W) * 3)));
+      k.to = spots[k.group];
+      k.leave = LIFT + Math.min(1, Math.hypot(p.top.x - k.to.x, p.top.y - k.to.y) / reach) * 360 + k.noise * 110;
+    }
+
+    // A curve that crosses first and then turns up into the dot.
+    function fly(from, to, p) {
+      const e = glide(p), q = 1 - e;
+      const mx = mix(from.x, to.x, 0.7), my = mix(from.y, to.y, 0.2);
+      return { x: q * q * from.x + 2 * q * e * mx + e * e * to.x, y: q * q * from.y + 2 * q * e * my + e * e * to.y };
+    }
+
+    const { canvas, ctx } = layer("nodes nodes-film", Math.min(2, devicePixelRatio || 1));
+    root.querySelector(".teaser-scene").after(canvas);
+
+    function drawRacks(t) {
+      // Light on the horizon, gone with the racks.
+      const dawn = span(t, 0, 700) * (1 - glide((t - LIFT) / 800));
+      if (dawn > 0) {
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.55);
+        glow.addColorStop(0, "rgba(52, 190, 160, 0.34)");
+        glow.addColorStop(1, "rgba(52, 190, 160, 0)");
+        ctx.save();
+        ctx.globalAlpha = dawn;
+        ctx.translate(W / 2, floor - LENS * Math.tan(PITCH));
+        ctx.scale(1, 0.22);
+        ctx.fillStyle = glow;
+        ctx.fillRect(-W, -W, W * 2, W * 2);
+        ctx.restore();
+      }
+
+      for (const k of racks) {
+        const shown = span(t, 80 + k.noise * 260, 420), gone = k.stays ? 0 : (t - k.leave) / 800;
+        const left = k.stays ? span(t, LIFT, 300) : 0;
+        if (!shown || gone >= 1 || left >= 1) continue;
+        const at = project(k, k.stays ? t : Math.min(t, k.leave));
+        if (!at) continue;
+        const off = clamp(gone * 2.2);
+        // The top leads and the foot follows, so a rack stretches as it speeds up.
+        const head = k.stays ? at.top : fly(at.top, k.to, gone);
+        const tail = k.stays ? at.foot : fly(at.foot, k.to, gone - 0.05);
+        const known = span(t, k.lit, 160);
+        // The middle cluster turns white, like the hollow dot it becomes in the menu bar.
+        const pale = k.group === 1 ? off : 0;
+        const rgb = GREY.map((v, i) => Math.round(mix(v, mix(GREEN[i], WHITE[i], pale), known)));
+        const fog = clamp((at.scale - 0.3) / 0.55) * clamp((at.near - 90) / 160);
+        const still = fog * Math.min(1, mix(0.34, 0.78, known) + at.swell * 0.4);
+        ctx.strokeStyle = `rgb(${rgb})`;
+        ctx.globalAlpha = shown * (1 - left) * mix(still, 0.85, off) * (1 - span(gone, 0.86, 0.14));
+        ctx.lineWidth = mix(Math.min(16, 4.6 * at.scale * (1 + at.swell * 0.5)), 1.8, glide(gone * 1.3));
+        ctx.beginPath();
+        ctx.moveTo(tail.x, tail.y);
+        ctx.lineTo(head.x + 0.01, head.y);
+        ctx.stroke();
+      }
+    }
+
+    function draw(t) {
+      ctx.clearRect(0, 0, W, H);
+      drawRacks(t);
+      drawWave(ctx, t - LAND, spots[1], GREEN);
+    }
+
+    // The clock. It outlasts every part, and the canvas reads its time from it.
+    const clock = root.animate(null, { duration: END });
+    parts.push(clock);
+    let frame = 0;
+    const loop = () => { draw(clock.currentTime || 0); frame = requestAnimationFrame(loop); };
+    // Any sign of impatience plays the rest five times faster.
+    const HURRY = ["wheel", "touchstart", "pointerdown", "keydown", "scroll"];
+    const hurry = () => parts.forEach((part) => part.updatePlaybackRate(5));
+    // Only what is under way stops and resumes: play() would start a finished part over.
+    const visible = () => parts.forEach((part) => {
+      if (document.hidden && part.playState === "running") part.pause();
+      if (!document.hidden && part.playState === "paused") part.play();
+    });
+
+    function stop() {
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      HURRY.forEach((name) => removeEventListener(name, hurry));
+      removeEventListener("resize", stop);
+      document.removeEventListener("visibilitychange", visible);
+      clock.onfinish = null;
+      html.dataset.intro = "done";
+      canvas.remove();
+      title.innerHTML = markup;
+      done();
+      parts.forEach((part) => part.cancel());
+      try { localStorage.setItem("hpcbar-intro", "seen"); } catch (e) {}
+    }
+
+    HURRY.forEach((name) => addEventListener(name, hurry, { passive: true }));
+    addEventListener("resize", stop);
+    document.addEventListener("visibilitychange", visible);
+    clock.onfinish = stop;
+    html.dataset.intro = "run";
+    if (document.hidden) visible();
+    loop();
+    return stop;
   }
 
   toggle.addEventListener("click", () => {
@@ -1272,7 +1659,10 @@ document.querySelectorAll(".copy").forEach(function (button) {
     update();
   }, { threshold: 0.15 }).observe(root);
   document.addEventListener("visibilitychange", update);
-  reduce.addEventListener("change", setMode);
+  reduce.addEventListener("change", () => {
+    if (intro) intro();
+    setMode();
+  });
   // Keep the pointer on its target when the scene changes size.
   new ResizeObserver(() => {
     if (root.dataset.mode === "play") instantly(() => pointAt(target));
