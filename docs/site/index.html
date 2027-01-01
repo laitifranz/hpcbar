@@ -18,9 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>
 document.documentElement.classList.add("js");
-// The intro plays on the first visit only. Open the page with ?intro to see it again.
+// The intro plays once per browser session. Open the page with ?intro to see it again.
 try {
-  if ((location.search === "?intro" || (!localStorage.getItem("hpcbar-intro") && !location.hash))
+  if ((location.search === "?intro" || (!sessionStorage.getItem("hpcbar-intro") && !location.hash))
     && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.intro = "wait";
 } catch (e) {}
 </script>
@@ -241,14 +241,14 @@ main > section + section:not(.hero + section) { border-top: 1px solid var(--line
 .fineprint .soon:hover { color: #f4f4f5; }
 .fineprint .soon code { background: rgba(255, 255, 255, 0.1); color: #d4d4d8; }
 
-/* Load-in of the copy, on every visit after the first */
+/* Load-in of the copy, on every later visit in the same browser session */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .js:not([data-intro]) .hero-copy > * { animation: rise 600ms var(--ease) both; }
 .js:not([data-intro]) .hero-copy > :nth-child(2) { animation-delay: 70ms; }
 .js:not([data-intro]) .hero-copy > :nth-child(3) { animation-delay: 140ms; }
 .js:not([data-intro]) .hero-copy > :nth-child(4) { animation-delay: 210ms; }
 
-/* Intro of the first visit. data-intro on <html> is wait (until the script takes over; the copy
+/* Intro, once per browser session. data-intro on <html> is wait (until the script takes over; the copy
    shows by itself should that never happen), run, then done. The script draws the rest. */
 [data-intro="wait"] .hero-copy > * { animation: rise 600ms var(--ease) 4s both; }
 [data-intro="run"] .teaser-pointer { opacity: 0; }
@@ -1634,7 +1634,7 @@ document.querySelectorAll(".copy").forEach(function (button) {
       title.innerHTML = markup;
       done();
       parts.forEach((part) => part.cancel());
-      try { localStorage.setItem("hpcbar-intro", "seen"); } catch (e) {}
+      try { sessionStorage.setItem("hpcbar-intro", "seen"); } catch (e) {}
     }
 
     HURRY.forEach((name) => addEventListener(name, hurry, { passive: true }));
